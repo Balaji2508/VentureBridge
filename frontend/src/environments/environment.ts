@@ -1,7 +1,6 @@
 export const environment = {
-  production: false,
-  apiUrl: 'http://localhost:8080/api/v1',
-  wsUrl: 'http://localhost:8080/ws',
-  razorpayKey: '',
-  gstRate: 0.18
+  production: true,
+  apiUrl: 'https://venturebridge-backend-zya0.onrender.com/api/v1',
+  wsUrl: 'https://venturebridge-backend-zya0.onrender.com/ws',
+  razorpayKey: ''
 };
