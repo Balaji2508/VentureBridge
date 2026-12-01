@@ -6,6 +6,7 @@ import com.venturebridge.modules.auth.AuthDto;
 import com.venturebridge.modules.auth.AuthService;
 import com.venturebridge.modules.payment.PaymentTransaction;
 import com.venturebridge.modules.payment.PaymentTransactionRepository;
+import com.venturebridge.modules.startup.PitchDeckStorageService;
 import com.venturebridge.modules.startup.Startup;
 import com.venturebridge.modules.startup.StartupDocument;
 import com.venturebridge.modules.startup.StartupDocumentRepository;
@@ -62,6 +63,9 @@ class SecurityPaymentsAndPitchDeckTests {
 
     @Autowired
     private SubscriptionPlanRepository planRepository;
+
+    @Autowired
+    private PitchDeckStorageService pitchDeckStorageService;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -256,7 +260,18 @@ class SecurityPaymentsAndPitchDeckTests {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data.sha256Checksum").isNotEmpty())
                     .andReturn();
-            Long docId = objectMapper.readTree(upRes.getResponse().getContentAsString()).path("data").path("id").asLong();
+            JsonNode uploadedData = objectMapper.readTree(upRes.getResponse().getContentAsString()).path("data");
+            Long docId = uploadedData.path("id").asLong();
+
+            if (pitchDeckStorageService.isSupabaseConfigured()) {
+                assertEquals("SUPABASE", uploadedData.path("storageProvider").asText());
+                assertEquals(pitchDeckStorageService.getConfiguredBucketName(), uploadedData.path("storageBucket").asText());
+                StartupDocument storedDoc = documentRepository.findById(docId).orElseThrow();
+                String signedUrl = pitchDeckStorageService.createShortLivedSignedUrl(storedDoc, 60);
+                assertNotNull(signedUrl, "Expected short-lived Supabase signed URL for private pitch deck");
+                assertTrue(signedUrl.contains("token="), "Signed URL should carry a time-limited token");
+                assertFalse(upRes.getResponse().getContentAsString().contains("storageObjectPath"));
+            }
 
             // 4. Public startup listing never leaks pitch deck metadata
             MvcResult pubRes = mockMvc.perform(get("/api/v1/startups/public/" + startup.getSlug()))

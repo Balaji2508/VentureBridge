@@ -1,5 +1,6 @@
 package com.venturebridge.modules.auth;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.venturebridge.common.BadRequestException;
 import com.venturebridge.common.TooManyRequestsException;
 import com.venturebridge.modules.user.RoleName;
@@ -18,6 +19,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.util.HtmlUtils;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
@@ -26,6 +31,9 @@ import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.Deque;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedDeque;
 
@@ -48,9 +56,23 @@ public class PasswordResetService {
     private final PasswordEncoder passwordEncoder;
     private final UserDetailsServiceImpl userDetailsService;
     private final ObjectProvider<JavaMailSender> mailSenderProvider;
+    private final ObjectMapper objectMapper;
+
+    private final HttpClient httpClient = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(10))
+            .build();
 
     @Value("${spring.mail.username:}")
     private String mailUsername;
+
+    @Value("${app.email.resend.api-key:}")
+    private String resendApiKey;
+
+    @Value("${app.email.resend.from-email:}")
+    private String resendFromEmail;
+
+    @Value("${app.email.resend.api-url:https://api.resend.com/emails}")
+    private String resendApiUrl;
 
     // Uniform rate tracking per normalized email so rate limits behave consistently regardless of existence/role
     private final ConcurrentHashMap<String, Deque<LocalDateTime>> requestRateMap = new ConcurrentHashMap<>();
@@ -235,49 +257,104 @@ public class PasswordResetService {
     }
 
     private void dispatchOtpEmail(User user, String otp) {
-        JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
-        if (mailSender == null || mailUsername == null || mailUsername.isBlank()) {
-            log.warn("SMTP mail sender or MAIL_USERNAME is not configured; cannot deliver OTP email for userId={}", user.getId());
-            throw new BadRequestException("Email delivery service is currently unavailable. Please try again later.");
+        String subject = "VentureBridge Founder Password Reset OTP";
+        String html = buildOtpEmailHtml(user, otp);
+
+        if (resendApiKey != null && !resendApiKey.isBlank()) {
+            sendOtpViaResend(user, subject, html);
+            return;
         }
 
+        JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
+        if (mailSender != null && mailUsername != null && !mailUsername.isBlank()) {
+            sendOtpViaSmtp(mailSender, user, subject, html);
+            return;
+        }
+
+        log.warn("Neither RESEND_API_KEY nor SMTP mail sender is configured; cannot deliver OTP email for userId={}", user.getId());
+        throw new BadRequestException("Email delivery service is currently unavailable. Please configure Resend API or SMTP credentials.");
+    }
+
+    private void sendOtpViaResend(User user, String subject, String html) {
+        if (resendFromEmail == null || resendFromEmail.isBlank()) {
+            log.warn("RESEND_FROM_EMAIL is not configured; cannot dispatch OTP email for userId={}", user.getId());
+            throw new BadRequestException("Email sender address is not configured. Set RESEND_FROM_EMAIL.");
+        }
+
+        try {
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("from", resendFromEmail.trim());
+            payload.put("to", List.of(user.getEmail()));
+            payload.put("subject", subject);
+            payload.put("html", html);
+
+            String endpoint = (resendApiUrl != null && !resendApiUrl.isBlank())
+                    ? resendApiUrl.trim()
+                    : "https://api.resend.com/emails";
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint))
+                    .timeout(Duration.ofSeconds(15))
+                    .header("Authorization", "Bearer " + resendApiKey.trim())
+                    .header("Content-Type", "application/json")
+                    .header("User-Agent", "VentureBridge-Backend/1.0")
+                    .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(payload)))
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                log.error("Resend API rejected OTP email for userId={} with HTTP {}", user.getId(), response.statusCode());
+                throw new BadRequestException("Unable to send verification email right now. Please try again shortly.");
+            }
+            log.info("Password reset OTP email dispatched via Resend HTTPS API for userId={}", user.getId());
+        } catch (BadRequestException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            log.error("Failed to dispatch OTP email via Resend for userId={}: {}", user.getId(), ex.getMessage());
+            throw new BadRequestException("Unable to send verification email right now. Please try again shortly.");
+        }
+    }
+
+    private void sendOtpViaSmtp(JavaMailSender mailSender, User user, String subject, String html) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
             helper.setFrom(mailUsername);
             helper.setTo(user.getEmail());
-            helper.setSubject("VentureBridge Founder Password Reset OTP");
-
-            String rawFirst = user.getFirstName() != null && !user.getFirstName().isBlank()
-                    ? user.getFirstName() : "Founder";
-            String safeFirstName = HtmlUtils.htmlEscape(rawFirst);
-            String html = """
-                <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 540px; margin: 0 auto; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 28px; color: #101D36;">
-                  <h2 style="margin: 0 0 8px 0; color: #101D36;">Venture<span style="color: #C58A28;">Bridge</span></h2>
-                  <p style="margin: 0 0 18px 0; font-size: 13px; color: #64748b;">Founder Security &amp; Account Recovery</p>
-                  <p style="font-size: 15px;">Hello %s,</p>
-                  <p style="font-size: 14px; line-height: 1.6; color: #334155;">
-                    We received a request to reset the password for your VentureBridge Founder account. Use the 6-digit verification code below:
-                  </p>
-                  <div style="margin: 22px 0; padding: 16px; background: #f8f6f1; border: 1px solid #e6d5b2; border-radius: 10px; text-align: center;">
-                    <span style="font-size: 30px; font-weight: 700; letter-spacing: 8px; color: #101D36; font-family: monospace;">%s</span>
-                  </div>
-                  <p style="font-size: 13px; color: #475569; margin: 0 0 10px 0;">
-                    • This OTP is valid for <strong>5 minutes</strong> and can only be used once.<br/>
-                    • Never share this code with anyone, including VentureBridge staff.
-                  </p>
-                  <p style="font-size: 12px; color: #94a3b8; margin-top: 20px; border-top: 1px solid #f1f5f9; padding-top: 12px;">
-                    If you did not request a password reset, you can safely ignore this email — your password will remain unchanged.
-                  </p>
-                </div>
-                """.formatted(safeFirstName, otp);
+            helper.setSubject(subject);
             helper.setText(html, true);
             mailSender.send(message);
-            log.info("Password reset OTP email dispatched for userId={}", user.getId());
+            log.info("Password reset OTP email dispatched via SMTP for userId={}", user.getId());
         } catch (Exception ex) {
-            log.error("Failed to dispatch OTP email for userId={}: {}", user.getId(), ex.getMessage());
+            log.error("Failed to dispatch OTP email via SMTP for userId={}: {}", user.getId(), ex.getMessage());
             throw new BadRequestException("Unable to send verification email right now. Please try again shortly.");
         }
+    }
+
+    private String buildOtpEmailHtml(User user, String otp) {
+        String rawFirst = user.getFirstName() != null && !user.getFirstName().isBlank()
+                ? user.getFirstName() : "Founder";
+        String safeFirstName = HtmlUtils.htmlEscape(rawFirst);
+        return """
+            <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 540px; margin: 0 auto; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 28px; color: #101D36;">
+              <h2 style="margin: 0 0 8px 0; color: #101D36;">Venture<span style="color: #C58A28;">Bridge</span></h2>
+              <p style="margin: 0 0 18px 0; font-size: 13px; color: #64748b;">Founder Security &amp; Account Recovery</p>
+              <p style="font-size: 15px;">Hello %s,</p>
+              <p style="font-size: 14px; line-height: 1.6; color: #334155;">
+                We received a request to reset the password for your VentureBridge Founder account. Use the 6-digit verification code below:
+              </p>
+              <div style="margin: 22px 0; padding: 16px; background: #f8f6f1; border: 1px solid #e6d5b2; border-radius: 10px; text-align: center;">
+                <span style="font-size: 30px; font-weight: 700; letter-spacing: 8px; color: #101D36; font-family: monospace;">%s</span>
+              </div>
+              <p style="font-size: 13px; color: #475569; margin: 0 0 10px 0;">
+                • This OTP is valid for <strong>5 minutes</strong> and can only be used once.<br/>
+                • Never share this code with anyone, including VentureBridge staff.
+              </p>
+              <p style="font-size: 12px; color: #94a3b8; margin-top: 20px; border-top: 1px solid #f1f5f9; padding-top: 12px;">
+                If you did not request a password reset, you can safely ignore this email — your password will remain unchanged.
+              </p>
+            </div>
+            """.formatted(safeFirstName, otp);
     }
 
     private String sha256Hex(String input) {

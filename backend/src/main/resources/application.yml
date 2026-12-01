@@ -82,6 +82,12 @@ app:
       url: ${SUPABASE_URL:}
       service-role-key: ${SUPABASE_SERVICE_ROLE_KEY:}
       pitch-deck-bucket: ${SUPABASE_PITCH_DECK_BUCKET:venturebridge-pitch-decks}
+      require-persistent: ${REQUIRE_PERSISTENT_STORAGE:false}
+  email:
+    resend:
+      api-key: ${RESEND_API_KEY:}
+      from-email: ${RESEND_FROM_EMAIL:}
+      api-url: ${RESEND_API_URL:https://api.resend.com/emails}
   tax:
     gst-rate: ${GST_RATE:0.18}
 

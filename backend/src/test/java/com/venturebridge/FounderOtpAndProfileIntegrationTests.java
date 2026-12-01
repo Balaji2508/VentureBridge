@@ -2,12 +2,15 @@ package com.venturebridge;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sun.net.httpserver.HttpServer;
 import com.venturebridge.modules.auth.AuthDto;
 import com.venturebridge.modules.auth.AuthService;
 import com.venturebridge.modules.auth.PasswordResetOtp;
 import com.venturebridge.modules.auth.PasswordResetOtpRepository;
+import com.venturebridge.modules.auth.PasswordResetService;
 import com.venturebridge.modules.auth.RefreshTokenRepository;
 import com.venturebridge.modules.founder.FounderProfileRepository;
+import com.venturebridge.modules.startup.PitchDeckStorageService;
 import com.venturebridge.modules.user.Role;
 import com.venturebridge.modules.user.RoleName;
 import com.venturebridge.modules.user.RoleRepository;
@@ -29,12 +32,17 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Properties;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -44,7 +52,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = {
-        "spring.mail.username=noreply-test@venturebridge.in"
+        "spring.mail.username=noreply-test@venturebridge.in",
+        "app.email.resend.api-key=",
+        "app.email.resend.from-email="
 })
 @AutoConfigureMockMvc
 class FounderOtpAndProfileIntegrationTests {
@@ -72,6 +82,12 @@ class FounderOtpAndProfileIntegrationTests {
 
     @Autowired
     private AuthService authService;
+
+    @Autowired
+    private PasswordResetService passwordResetService;
+
+    @Autowired
+    private PitchDeckStorageService pitchDeckStorageService;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -282,6 +298,66 @@ class FounderOtpAndProfileIntegrationTests {
             } finally {
                 deleteUserCascade(created.getId());
             }
+        }
+    }
+
+    @Test
+    void founderForgotPasswordDispatchesViaResendHttpsApiAndProductionStorageGuardBlocksEphemeralDisk() throws Exception {
+        long ts = System.currentTimeMillis();
+        String tempPwd = "EphemeralPass#" + ts;
+        String email = "otp.resend." + ts + "@venturebridge.in";
+        AuthDto.AuthResponse reg = authService.register(AuthDto.RegisterRequest.builder()
+                .email(email).password(tempPwd).firstName("Rohan").lastName("Kapoor")
+                .phone("9876543299").role("FOUNDER").build());
+        Long userId = reg.getUser().getId();
+
+        AtomicReference<String> capturedAuthHeader = new AtomicReference<>("");
+        AtomicReference<String> capturedBody = new AtomicReference<>("");
+        HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
+        server.createContext("/emails", exchange -> {
+            capturedAuthHeader.set(exchange.getRequestHeaders().getFirst("Authorization"));
+            capturedBody.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            byte[] resp = "{\"id\":\"re_mock_123\"}".getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, resp.length);
+            exchange.getResponseBody().write(resp);
+            exchange.close();
+        });
+        server.start();
+        String localEndpoint = "http://localhost:" + server.getAddress().getPort() + "/emails";
+
+        try {
+            ReflectionTestUtils.setField(passwordResetService, "resendApiKey", "re_test_mock_key");
+            ReflectionTestUtils.setField(passwordResetService, "resendFromEmail", "VentureBridge <noreply@venturebridge.in>");
+            ReflectionTestUtils.setField(passwordResetService, "resendApiUrl", localEndpoint);
+
+            mockMvc.perform(post("/api/v1/auth/forgot-password")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"email\":\"" + email + "\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true));
+
+            verify(mailSender, never()).send(any(MimeMessage.class));
+            assertEquals("Bearer re_test_mock_key", capturedAuthHeader.get());
+
+            JsonNode json = objectMapper.readTree(capturedBody.get());
+            assertEquals("VentureBridge <noreply@venturebridge.in>", json.path("from").asText());
+            assertEquals(email, json.path("to").get(0).asText());
+            assertEquals("VentureBridge Founder Password Reset OTP", json.path("subject").asText());
+            assertTrue(Pattern.compile(">\\s*\\d{6}\\s*<").matcher(json.path("html").asText()).find());
+
+            // Production persistent storage guard prevents ephemeral local fallback when required without Supabase keys
+            if (!pitchDeckStorageService.isSupabaseConfigured()) {
+                ReflectionTestUtils.setField(pitchDeckStorageService, "requirePersistentStorage", true);
+                assertThrows(com.venturebridge.common.BadRequestException.class,
+                        () -> pitchDeckStorageService.storePdf(1L, "%PDF-1.4\n%%EOF".getBytes(StandardCharsets.US_ASCII)));
+            }
+        } finally {
+            ReflectionTestUtils.setField(passwordResetService, "resendApiKey", "");
+            ReflectionTestUtils.setField(passwordResetService, "resendFromEmail", "");
+            ReflectionTestUtils.setField(passwordResetService, "resendApiUrl", "https://api.resend.com/emails");
+            ReflectionTestUtils.setField(pitchDeckStorageService, "requirePersistentStorage", false);
+            server.stop(0);
+            deleteUserCascade(userId);
         }
     }
 

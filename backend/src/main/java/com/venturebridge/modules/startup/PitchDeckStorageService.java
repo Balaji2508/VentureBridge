@@ -52,6 +52,9 @@ public class PitchDeckStorageService {
     @Value("${app.storage.supabase.pitch-deck-bucket:venturebridge-pitch-decks}")
     private String pitchDeckBucket;
 
+    @Value("${app.storage.supabase.require-persistent:false}")
+    private boolean requirePersistentStorage;
+
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10))
             .build();
@@ -64,6 +67,10 @@ public class PitchDeckStorageService {
     public boolean isSupabaseConfigured() {
         return supabaseUrl != null && !supabaseUrl.isBlank()
                 && supabaseServiceRoleKey != null && !supabaseServiceRoleKey.isBlank();
+    }
+
+    public boolean isPersistentStorageRequired() {
+        return requirePersistentStorage || "true".equalsIgnoreCase(System.getenv("RENDER"));
     }
 
     public String getConfiguredProviderName() {
@@ -140,6 +147,12 @@ public class PitchDeckStorageService {
             return new StoredObject("SUPABASE", bucket, objectPath, "supabase:" + bucket + "/" + objectPath);
         }
 
+        if (isPersistentStorageRequired()) {
+            throw new BadRequestException(
+                    "Supabase private storage (SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY) is required in Render production; local filesystem uploads are ephemeral.");
+        }
+
+        log.warn("Supabase Storage credentials not configured — falling back to ephemeral LOCAL_PRIVATE disk for local development only.");
         Path target = resolveLocalPrivatePath(objectPath);
         try {
             Files.createDirectories(target.getParent());
@@ -414,7 +427,14 @@ public class PitchDeckStorageService {
 
     private String normalizeSupabaseUrl() {
         String trimmed = supabaseUrl.trim();
-        return trimmed.endsWith("/") ? trimmed.substring(0, trimmed.length() - 1) : trimmed;
+        if (!trimmed.startsWith("http://") && !trimmed.startsWith("https://")) {
+            trimmed = "https://" + trimmed;
+        }
+        if (trimmed.endsWith("/")) {
+            trimmed = trimmed.substring(0, trimmed.length() - 1);
+        }
+        // Normalize accidental DB host (https://db.<ref>.supabase.co) to Storage/REST API host (https://<ref>.supabase.co)
+        return trimmed.replaceFirst("^(https?://)db\\.([a-zA-Z0-9-]+\\.supabase\\.co)$", "$1$2");
     }
 
     private String encodePathSegments(String path) {
