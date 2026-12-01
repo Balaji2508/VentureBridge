@@ -1,0 +1,74 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.env.local
+*.env.production
+
+# Local secret configurations
+application-local.yml
+application-local.yaml
+application-local.properties
+application-secret.yml
+application-secret.yaml
+application-secret.properties
+**/application-local.yml
+**/application-local.yaml
+**/application-local.properties
+**/application-secret.yml
+**/application-secret.yaml
+**/application-secret.properties
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.jks
+credentials.json
+service-account.json
+
+# Angular
+node_modules/
+dist/
+.angular/
+coverage/
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# Java / Maven
+target/
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+*.class
+
+# Local runtime uploads and database dumps (keep Flyway migrations!)
+backend/uploads/
+backend/private-uploads/
+private-uploads/
+mysql_backup_*.sql
+*backup*.sql
+!backend/src/main/resources/db/migration/*.sql
+
+# Local sample/test PDFs in repo root
+/downloaded_deck.pdf
+/test_deck.pdf
+
+# IDE and operating system
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Eclipse IDE
+.classpath
+.project
+.factorypath
+.settings/

@@ -1,0 +1,12 @@
+target/
+uploads/
+private-uploads/
+.settings/
+.classpath
+.project
+.factorypath
+.env
+.env.*
+*.log
+application-local.*
+application-secret.*

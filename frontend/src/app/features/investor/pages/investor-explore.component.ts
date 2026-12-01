@@ -1,0 +1,756 @@
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { StartupService } from '../../../core/services/startup.service';
+import { PitchRequestService } from '../../../core/services/pitch-request.service';
+import { Startup } from '../../../core/models/startup.models';
+import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
+
+@Component({
+  selector: 'app-investor-explore',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterModule, InrCurrencyPipe],
+  template: `
+    <div class="investor-explore-page">
+      <!-- Page Header & Section Switcher -->
+      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4 pb-3 border-bottom">
+        <div>
+          <h3 class="font-serif fw-bold text-navy mb-1">Explore Investment Opportunities</h3>
+          <p class="text-slate small mb-0">Discover high-growth Indian startups raising capital with verified compliance</p>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="btn-group rounded-pill p-1 bg-light border" role="tablist" aria-label="Startup discovery sections">
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="activeTab() === 'discover'"
+              class="btn btn-sm rounded-pill px-3 fw-semibold"
+              [ngClass]="activeTab() === 'discover' ? 'btn-navy' : 'btn-light border-0 text-slate'"
+              (click)="setActiveTab('discover')">
+              Discover Startups ({{ allStartups().length }})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="activeTab() === 'saved'"
+              class="btn btn-sm rounded-pill px-3 fw-semibold"
+              [ngClass]="activeTab() === 'saved' ? 'btn-navy' : 'btn-light border-0 text-slate'"
+              (click)="setActiveTab('saved')">
+              ★ Saved Startups ({{ savedStartups().length }})
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status / Error Toast -->
+      @if (actionFeedback()) {
+        <div class="alert border-0 rounded-4 shadow-sm py-2 px-3 mb-3 small d-flex justify-content-between align-items-center"
+          [ngClass]="actionFeedback()!.type === 'error' ? 'alert-danger' : 'alert-success'">
+          <span>{{ actionFeedback()!.text }}</span>
+          <button type="button" class="btn-close btn-sm" (click)="actionFeedback.set(null)"></button>
+        </div>
+      }
+
+      <!-- Prioritization Notice (Only when investor has matching startups from saved mandate) -->
+      @if (activeTab() === 'discover' && matchedCount() > 0) {
+        <div class="mandate-match-banner rounded-4 px-3 py-2 mb-3 small d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge badge-interest-match rounded-pill px-2 py-1 fw-semibold">✨ Mandate Match</span>
+            <span class="text-slate">
+              Showing <strong>{{ matchedCount() }}</strong> startup(s) prioritized for your saved investment interests first.
+            </span>
+          </div>
+          <a routerLink="/investor/portfolio" [queryParams]="{ tab: 'interests' }" class="text-gold fw-semibold text-decoration-none flex-shrink-0">
+            Update Interests →
+          </a>
+        </div>
+      }
+
+      <!-- Filter Controls -->
+      <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+        <div class="row g-3 align-items-center">
+          <div class="col-12 col-md-6 col-xl-4">
+            <div class="input-group">
+              <span class="input-group-text bg-transparent border-end-0 text-muted">🔍</span>
+              <input
+                type="text"
+                class="form-control border-start-0 ps-0"
+                placeholder="Search by startup name, sector, city..."
+                [(ngModel)]="searchQuery"
+                (ngModelChange)="onFilterChange()" />
+            </div>
+          </div>
+
+          <div class="col-6 col-md-3 col-xl-2">
+            <select class="form-select" [(ngModel)]="selectedIndustry" (ngModelChange)="onFilterChange()" aria-label="Filter by sector">
+              <option value="">All Sectors</option>
+              @for (ind of availableIndustries(); track ind) {
+                <option [value]="ind">{{ ind }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="col-6 col-md-3 col-xl-2">
+            <select class="form-select" [(ngModel)]="selectedStage" (ngModelChange)="onFilterChange()" aria-label="Filter by stage">
+              <option value="">All Stages</option>
+              <option value="PRE_SEED">Pre-Seed</option>
+              <option value="SEED">Seed Round</option>
+              <option value="PRE_SERIES_A">Pre-Series A</option>
+              <option value="SERIES_A">Series A</option>
+              <option value="SERIES_B">Series B+</option>
+            </select>
+          </div>
+
+          <div class="col-12 col-md-6 col-xl-2">
+            <button
+              type="button"
+              class="btn btn-sm w-100 rounded-pill px-3 py-2 fw-semibold transition-all"
+              [ngClass]="verifiedOnly() ? 'btn-verified-active' : 'btn-outline-secondary'"
+              (click)="toggleVerifiedOnly()">
+              {{ verifiedOnly() ? '✓ MCA Verified Only' : '🛡️ Verified Only' }}
+            </button>
+          </div>
+
+          <div class="col-12 col-md-6 col-xl-2 d-flex justify-content-between justify-content-xl-end align-items-center gap-2">
+            <span class="text-muted small">
+              Showing: <strong>{{ displayedStartups().length }}</strong>
+            </span>
+            @if (hasActiveFilters()) {
+              <button type="button" class="btn btn-link btn-sm text-gold p-0 text-decoration-none fw-semibold" (click)="resetFilters()">
+                Reset
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Startups Grid -->
+      @if (isLoading()) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-gold" role="status"></div>
+          <div class="text-muted mt-2">Loading deal opportunities...</div>
+        </div>
+      } @else if (displayedStartups().length === 0) {
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+          <div class="fs-1 text-muted mb-3">{{ activeTab() === 'saved' && savedStartups().length === 0 ? '⭐' : '🔍' }}</div>
+          @if (activeTab() === 'saved' && savedStartups().length === 0) {
+            <h5 class="fw-bold text-navy">No saved startups yet</h5>
+            <p class="text-slate small mb-3">
+              Shortlist high-potential startups from Discover Startups to track them here.
+            </p>
+            <button type="button" class="btn btn-gold btn-sm mx-auto rounded-pill px-4" (click)="setActiveTab('discover')">
+              Browse Discover Startups
+            </button>
+          } @else {
+            <h5 class="fw-bold text-navy">No matching startups found</h5>
+            <p class="text-slate small mb-3">Try adjusting your search criteria, sector, stage, or verification filter.</p>
+            <button type="button" class="btn btn-outline-secondary btn-sm mx-auto rounded-pill px-4" (click)="resetFilters()">
+              Clear Filters
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="row g-4">
+          @for (startup of displayedStartups(); track startup.id) {
+            <div class="col-md-6 col-xl-4">
+              <div class="card border-0 shadow-sm rounded-4 h-100 bg-white startup-deal-card transition-all"
+                [class.verified-deal-border]="isStartupVerified(startup)">
+                <div class="card-body p-4 d-flex flex-column">
+
+                  <!-- Top Row: Sector & Verification Badge -->
+                  <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                    <div class="min-w-0">
+                      <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
+                        <span class="badge bg-light text-navy border small">{{ startup.industry || 'Technology' }}</span>
+                        @if (startup.matchesInterests) {
+                          <span
+                            class="badge badge-interest-match rounded-pill small"
+                            [title]="(startup.matchReasons || []).join(' • ')">
+                            ✨ Matches Your Interests
+                          </span>
+                        }
+                      </div>
+                      <h5 class="fw-bold text-navy mb-0 text-truncate" [title]="startup.name">{{ startup.name }}</h5>
+                    </div>
+                    <div class="flex-shrink-0">
+                      @if (isStartupVerified(startup)) {
+                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small" title="MCA & PAN Verified">
+                          ✓ MCA Verified
+                        </span>
+                      } @else {
+                        <span class="badge bg-light text-muted border rounded-pill small">
+                          Compliance Pending
+                        </span>
+                      }
+                    </div>
+                  </div>
+
+                  <!-- Elevator Pitch -->
+                  <p class="text-slate small mb-3 flex-grow-1">
+                    {{ startup.shortDescription || 'Innovative Indian startup revolutionizing operations' }}
+                  </p>
+
+                  <!-- Statutory Compliance Mini-Summary for Verified Startups -->
+                  @if (isStartupVerified(startup) && (startup.cinLlpin || startup.dpiitRecognitionNumber)) {
+                    <div class="verified-meta-strip rounded-3 px-3 py-2 mb-3 small d-flex flex-wrap justify-content-between gap-2">
+                      @if (startup.cinLlpin) {
+                        <span class="text-success fw-medium font-monospace" style="font-size: 0.72rem;">CIN: {{ startup.cinLlpin }}</span>
+                      }
+                      @if (startup.dpiitRecognitionNumber) {
+                        <span class="text-navy fw-medium font-monospace" style="font-size: 0.72rem;">DPIIT: {{ startup.dpiitRecognitionNumber }}</span>
+                      }
+                    </div>
+                  }
+
+                  <!-- Location & Stage -->
+                  <div class="d-flex justify-content-between small text-slate py-2 border-top border-bottom mb-3">
+                    <span>📍 {{ startup.city || 'India' }}{{ startup.state ? ', ' + startup.state : '' }}</span>
+                    <span class="fw-semibold text-navy">{{ startup.fundingStage || 'SEED' }}</span>
+                  </div>
+
+                  <!-- Financial Metrics -->
+                  <div class="bg-subtle p-3 rounded-3 mb-3" style="background-color: var(--color-bg-secondary);">
+                    <div class="row g-2 text-center">
+                      <div class="col-6 border-end">
+                        <small class="text-muted d-block" style="font-size: 0.72rem;">TARGET RAISE</small>
+                        <span class="fw-bold text-gold fs-6">
+                          {{ (startup.fundingAmountRequired || 15000000) | inrCurrency }}
+                        </span>
+                      </div>
+                      <div class="col-6">
+                        <small class="text-muted d-block" style="font-size: 0.72rem;">VALUATION (PRE)</small>
+                        <span class="fw-bold text-navy fs-6">
+                          {{ (startup.valuation || 100000000) | inrCurrency }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Card Action Buttons -->
+                  <div class="d-flex flex-wrap gap-2 mt-auto">
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm rounded-pill px-3"
+                      [class.btn-saved]="isSaved(startup.id)"
+                      [disabled]="savingStartupId() === startup.id"
+                      (click)="toggleSave(startup)">
+                      {{ isSaved(startup.id) ? '★ Saved' : '☆ Save' }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-outline-navy btn-sm rounded-pill px-3"
+                      (click)="openDetailModal(startup)">
+                      Details
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-gold btn-sm flex-grow-1 rounded-pill"
+                      (click)="openMeetingModal(startup)">
+                      Request Pitch
+                    </button>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Startup Details Modal -->
+      @if (selectedStartupForDetails) {
+        <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(16, 29, 54, 0.6); backdrop-filter: blur(2px);">
+          <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+              <div class="modal-header border-bottom px-4 pt-4 pb-3">
+                <div>
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge bg-light text-navy border small">{{ selectedStartupForDetails.industry }}</span>
+                    @if (isStartupVerified(selectedStartupForDetails)) {
+                      <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small">
+                        ✓ MCA Verified
+                      </span>
+                    }
+                  </div>
+                  <h5 class="modal-title font-serif fw-bold text-navy mb-0">{{ selectedStartupForDetails.name }}</h5>
+                </div>
+                <button type="button" class="btn-close" (click)="selectedStartupForDetails = null"></button>
+              </div>
+              <div class="modal-body p-4">
+                <p class="text-slate mb-3">
+                  {{ selectedStartupForDetails.fullDescription || selectedStartupForDetails.shortDescription }}
+                </p>
+
+                <div class="row g-3 mb-4">
+                  <div class="col-sm-4">
+                    <div class="p-3 rounded-3 bg-light">
+                      <small class="text-muted d-block" style="font-size: 0.7rem;">TARGET RAISE</small>
+                      <strong class="text-gold">{{ (selectedStartupForDetails.fundingAmountRequired || 15000000) | inrCurrency }}</strong>
+                    </div>
+                  </div>
+                  <div class="col-sm-4">
+                    <div class="p-3 rounded-3 bg-light">
+                      <small class="text-muted d-block" style="font-size: 0.7rem;">PRE-MONEY VALUATION</small>
+                      <strong class="text-navy">{{ (selectedStartupForDetails.valuation || 100000000) | inrCurrency }}</strong>
+                    </div>
+                  </div>
+                  <div class="col-sm-4">
+                    <div class="p-3 rounded-3 bg-light">
+                      <small class="text-muted d-block" style="font-size: 0.7rem;">STAGE & LOCATION</small>
+                      <strong class="text-navy">{{ selectedStartupForDetails.fundingStage || 'SEED' }} • {{ selectedStartupForDetails.city || 'India' }}</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row g-3 mb-3 small">
+                  @if (selectedStartupForDetails.founderName) {
+                    <div class="col-sm-6">
+                      <span class="text-muted d-block">Founder</span>
+                      <strong class="text-navy">{{ selectedStartupForDetails.founderName }}</strong>
+                    </div>
+                  }
+                  @if (selectedStartupForDetails.currentTraction) {
+                    <div class="col-sm-6">
+                      <span class="text-muted d-block">Current Traction</span>
+                      <strong class="text-navy">{{ selectedStartupForDetails.currentTraction }}</strong>
+                    </div>
+                  }
+                  @if (selectedStartupForDetails.businessModel) {
+                    <div class="col-sm-6">
+                      <span class="text-muted d-block">Business Model</span>
+                      <strong class="text-navy">{{ selectedStartupForDetails.businessModel }}</strong>
+                    </div>
+                  }
+                  @if (selectedStartupForDetails.website) {
+                    <div class="col-sm-6">
+                      <span class="text-muted d-block">Website</span>
+                      <a [href]="selectedStartupForDetails.website" target="_blank" rel="noopener noreferrer" class="text-gold fw-semibold text-decoration-none">
+                        {{ selectedStartupForDetails.website }} ↗
+                      </a>
+                    </div>
+                  }
+                </div>
+
+                @if (isStartupVerified(selectedStartupForDetails)) {
+                  <div class="p-3 rounded-3 verified-meta-strip small">
+                    <div class="fw-semibold text-success mb-2">Statutory Verification Identity</div>
+                    <div class="d-flex justify-content-between py-1 border-bottom border-light">
+                      <span class="text-slate">MCA CIN / LLPIN</span>
+                      <strong class="text-navy font-monospace">{{ selectedStartupForDetails.cinLlpin || 'Verified on Registry' }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 border-bottom border-light">
+                      <span class="text-slate">Company PAN</span>
+                      <strong class="text-navy font-monospace">{{ selectedStartupForDetails.companyPan || 'Authenticated' }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between pt-1">
+                      <span class="text-slate">DPIIT Recognition</span>
+                      <strong class="text-navy font-monospace">{{ selectedStartupForDetails.dpiitRecognitionNumber || 'Verified' }}</strong>
+                    </div>
+                  </div>
+                }
+              </div>
+              <div class="modal-footer border-top px-4 py-3 d-flex justify-content-between">
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary rounded-pill px-4"
+                  [class.btn-saved]="isSaved(selectedStartupForDetails.id)"
+                  (click)="toggleSave(selectedStartupForDetails)">
+                  {{ isSaved(selectedStartupForDetails.id) ? '★ Remove from Saved' : '☆ Save Startup' }}
+                </button>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-outline-secondary rounded-pill px-3" (click)="selectedStartupForDetails = null">Close</button>
+                  <button type="button" class="btn btn-gold rounded-pill px-4" (click)="openPitchFromDetails(selectedStartupForDetails)">
+                    Request Pitch
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Meeting Request Modal -->
+      @if (activeStartupForMeeting) {
+        <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(16, 29, 54, 0.6); backdrop-filter: blur(2px);">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+              <div class="modal-header border-bottom px-4 pt-4 pb-3">
+                <h5 class="modal-title fw-bold text-navy">Schedule Pitch Session</h5>
+                <button type="button" class="btn-close" (click)="closeMeetingModal()"></button>
+              </div>
+              <div class="modal-body p-4">
+                <p class="text-slate small mb-3">
+                  Request an introductory pitch and investment discussion with the founders of <strong>{{ activeStartupForMeeting.name }}</strong>.
+                </p>
+
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold text-navy">
+                    Preferred Date & Time (IST) <span class="text-danger">*</span>
+                  </label>
+                  <input
+                    type="datetime-local"
+                    class="form-control rounded-3"
+                    [(ngModel)]="meetingDateTime"
+                    [min]="minMeetingDateTime"
+                    [class.is-invalid]="meetingFormError()" />
+                  @if (meetingFormError()) {
+                    <div class="invalid-feedback d-block small">{{ meetingFormError() }}</div>
+                  }
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold text-navy">Duration</label>
+                  <select class="form-select rounded-3" [(ngModel)]="meetingDuration">
+                    <option [value]="30">30 Minutes (Introduction)</option>
+                    <option [value]="45">45 Minutes (Pitch & Q&A)</option>
+                    <option [value]="60">60 Minutes (Deep Dive & Cap Table)</option>
+                  </select>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold text-navy">Meeting Notes / Investment Thesis</label>
+                  <textarea rows="3" class="form-control rounded-3" [(ngModel)]="meetingNotes" placeholder="Share your firm's typical check size, domain focus, or specific questions..."></textarea>
+                </div>
+
+                @if (meetingSuccessMessage()) {
+                  <div class="alert alert-success small py-2 mb-0">
+                    {{ meetingSuccessMessage() }}
+                  </div>
+                }
+                @if (meetingErrorMessage()) {
+                  <div class="alert alert-danger small py-2 mb-0">
+                    {{ meetingErrorMessage() }}
+                  </div>
+                }
+              </div>
+              <div class="modal-footer border-top px-4 py-3">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" (click)="closeMeetingModal()">Cancel</button>
+                <button type="button" class="btn btn-gold rounded-pill px-4" (click)="submitMeetingRequest()" [disabled]="isSubmittingMeeting()">
+                  {{ isSubmittingMeeting() ? 'Sending Request...' : 'Send Pitch Request' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  `,
+  styles: [`
+    :host {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .startup-deal-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      border: 1px solid var(--border-light) !important;
+    }
+    .startup-deal-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -10px rgba(16, 29, 54, 0.12) !important;
+      border-color: var(--color-gold) !important;
+    }
+    .verified-deal-border {
+      border-top: 3px solid #10B981 !important;
+    }
+    .verified-meta-strip {
+      background-color: rgba(16, 185, 129, 0.08);
+      border: 1px dashed rgba(16, 185, 129, 0.32);
+    }
+    .mandate-match-banner {
+      background-color: var(--color-card-subtle);
+      border: 1px solid var(--border-color);
+    }
+    .badge-interest-match {
+      background-color: rgba(197, 138, 40, 0.14);
+      color: var(--color-gold-dark);
+      border: 1px solid rgba(197, 138, 40, 0.35);
+      font-weight: 600;
+    }
+    :host-context([data-theme="dark"]) .badge-interest-match {
+      background-color: rgba(233, 184, 95, 0.18);
+      color: #E9B85F;
+      border-color: rgba(233, 184, 95, 0.4);
+    }
+    .btn-saved {
+      background-color: rgba(197, 138, 40, 0.15) !important;
+      color: var(--color-gold-dark) !important;
+      border-color: var(--color-gold) !important;
+      font-weight: 600;
+    }
+    .btn-verified-active {
+      background-color: rgba(16, 185, 129, 0.14) !important;
+      color: #059669 !important;
+      border: 1px solid rgba(16, 185, 129, 0.45) !important;
+    }
+    :host-context([data-theme="dark"]) .btn-saved {
+      color: #E9B85F !important;
+      border-color: #E9B85F !important;
+    }
+    :host-context([data-theme="dark"]) .btn-verified-active {
+      background-color: rgba(74, 222, 128, 0.16) !important;
+      color: #4ADE80 !important;
+      border-color: rgba(74, 222, 128, 0.45) !important;
+    }
+  `]
+})
+export class InvestorExploreComponent implements OnInit {
+  private startupService = inject(StartupService);
+  private pitchRequestService = inject(PitchRequestService);
+  private route = inject(ActivatedRoute);
+
+  allStartups = signal<Startup[]>([]);
+  savedStartups = signal<Startup[]>([]);
+  isLoading = signal(true);
+  savingStartupId = signal<number | null>(null);
+  actionFeedback = signal<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  activeTab = signal<'discover' | 'saved'>('discover');
+  verifiedOnly = signal(false);
+
+  searchQuery = '';
+  selectedIndustry = '';
+  selectedStage = '';
+  private filterTrigger = signal(0);
+
+  selectedStartupForDetails: Startup | null = null;
+  activeStartupForMeeting: Startup | null = null;
+  meetingDateTime = '';
+  minMeetingDateTime = new Date().toISOString().slice(0, 16);
+  meetingDuration = 45;
+  meetingNotes = '';
+  isSubmittingMeeting = signal(false);
+  meetingFormError = signal<string | null>(null);
+  meetingSuccessMessage = signal<string | null>(null);
+  meetingErrorMessage = signal<string | null>(null);
+
+  savedIdSet = computed(() => new Set(this.savedStartups().map(s => s.id)));
+  matchedCount = computed(() => this.allStartups().filter(s => s.matchesInterests).length);
+
+  availableIndustries = computed(() => {
+    const defaults = ['AI & DeepTech', 'FinTech', 'Enterprise SaaS', 'HealthTech', 'AgriTech', 'CleanTech & EV', 'Logistics'];
+    const dynamic = [...this.allStartups(), ...this.savedStartups()]
+      .map(s => (s.industry || '').trim())
+      .filter(Boolean);
+    return Array.from(new Set([...dynamic, ...defaults]));
+  });
+
+  displayedStartups = computed(() => {
+    this.filterTrigger();
+    const source = this.activeTab() === 'saved' ? this.savedStartups() : this.allStartups();
+    return this.filterList(source);
+  });
+
+  ngOnInit(): void {
+    this.route.queryParams.subscribe(params => {
+      if (params['tab'] === 'saved') {
+        this.activeTab.set('saved');
+      } else if (params['tab'] === 'discover') {
+        this.activeTab.set('discover');
+      }
+      if (params['verified'] === 'true') {
+        this.verifiedOnly.set(true);
+      }
+    });
+
+    this.loadData();
+  }
+
+  loadData(): void {
+    this.isLoading.set(true);
+    forkJoin({
+      publicRes: this.startupService.getInvestorExploreStartups(undefined, undefined, undefined, 0, 100).pipe(catchError(() => of(null))),
+      savedRes: this.startupService.getSavedStartups().pipe(catchError(() => of(null)))
+    }).subscribe({
+      next: ({ publicRes, savedRes }) => {
+        if (publicRes?.success && publicRes.data) {
+          const list: Startup[] = publicRes.data.content || (publicRes.data as unknown as Startup[]);
+          this.allStartups.set(list);
+        }
+        if (savedRes?.success && savedRes.data) {
+          this.savedStartups.set(savedRes.data);
+        }
+        this.isLoading.set(false);
+      },
+      error: () => this.isLoading.set(false)
+    });
+  }
+
+  setActiveTab(tab: 'discover' | 'saved'): void {
+    this.activeTab.set(tab);
+  }
+
+  toggleVerifiedOnly(): void {
+    this.verifiedOnly.update(v => !v);
+  }
+
+  onFilterChange(): void {
+    this.filterTrigger.update(n => n + 1);
+  }
+
+  hasActiveFilters(): boolean {
+    return !!(this.searchQuery.trim() || this.selectedIndustry || this.selectedStage || this.verifiedOnly());
+  }
+
+  resetFilters(): void {
+    this.searchQuery = '';
+    this.selectedIndustry = '';
+    this.selectedStage = '';
+    this.verifiedOnly.set(false);
+    this.onFilterChange();
+  }
+
+  isStartupVerified(startup: Startup): boolean {
+    return startup.verificationStatus === 'VERIFIED' || !!startup.isVerified;
+  }
+
+  isSaved(id: number): boolean {
+    return this.savedIdSet().has(id);
+  }
+
+  toggleSave(startup: Startup): void {
+    const currentlySaved = this.isSaved(startup.id);
+    const previousSaved = this.savedStartups();
+    this.savingStartupId.set(startup.id);
+    this.actionFeedback.set(null);
+
+    if (currentlySaved) {
+      this.savedStartups.update(list => list.filter(x => x.id !== startup.id));
+      this.startupService.unsaveStartup(startup.id).subscribe({
+        next: () => {
+          this.savingStartupId.set(null);
+        },
+        error: () => {
+          this.savedStartups.set(previousSaved);
+          this.savingStartupId.set(null);
+          this.actionFeedback.set({ type: 'error', text: `Could not remove ${startup.name} from saved startups.` });
+        }
+      });
+    } else {
+      this.savedStartups.update(list => [startup, ...list]);
+      this.startupService.saveStartup(startup.id).subscribe({
+        next: () => {
+          this.savingStartupId.set(null);
+        },
+        error: () => {
+          this.savedStartups.set(previousSaved);
+          this.savingStartupId.set(null);
+          this.actionFeedback.set({ type: 'error', text: `Could not save ${startup.name}. Please try again.` });
+        }
+      });
+    }
+  }
+
+  private filterList(source: Startup[]): Startup[] {
+    let list = source;
+
+    if (this.verifiedOnly()) {
+      list = list.filter(s => this.isStartupVerified(s));
+    }
+
+    if (this.searchQuery.trim()) {
+      const q = this.searchQuery.trim().toLowerCase();
+      list = list.filter(s =>
+        s.name.toLowerCase().includes(q) ||
+        (s.shortDescription && s.shortDescription.toLowerCase().includes(q)) ||
+        (s.industry && s.industry.toLowerCase().includes(q)) ||
+        (s.city && s.city.toLowerCase().includes(q)) ||
+        (s.state && s.state.toLowerCase().includes(q))
+      );
+    }
+
+    if (this.selectedIndustry) {
+      const target = this.selectedIndustry.toLowerCase();
+      list = list.filter(s => {
+        const ind = (s.industry || '').toLowerCase();
+        return ind === target || ind.includes(target) || target.includes(ind);
+      });
+    }
+
+    if (this.selectedStage) {
+      const targetNorm = this.normalizeStage(this.selectedStage);
+      list = list.filter(s => this.normalizeStage(s.fundingStage || '') === targetNorm);
+    }
+
+    return list;
+  }
+
+  private normalizeStage(stage: string): string {
+    const raw = stage.trim().toUpperCase().replace(/[\s-]+/g, '_');
+    if (raw.includes('PRE_SEED')) return 'PRE_SEED';
+    if (raw.includes('PRE_SERIES_A')) return 'PRE_SERIES_A';
+    if (raw.includes('SERIES_A')) return 'SERIES_A';
+    if (raw.includes('SERIES_B')) return 'SERIES_B';
+    if (raw.includes('SEED')) return 'SEED';
+    return raw;
+  }
+
+  openDetailModal(startup: Startup): void {
+    this.selectedStartupForDetails = startup;
+  }
+
+  openPitchFromDetails(startup: Startup): void {
+    this.selectedStartupForDetails = null;
+    this.openMeetingModal(startup);
+  }
+
+  openMeetingModal(startup: Startup): void {
+    this.activeStartupForMeeting = startup;
+    this.meetingFormError.set(null);
+    this.meetingSuccessMessage.set(null);
+    this.meetingErrorMessage.set(null);
+    this.minMeetingDateTime = new Date().toISOString().slice(0, 16);
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(15, 0, 0, 0);
+    this.meetingDateTime = tomorrow.toISOString().slice(0, 16);
+  }
+
+  closeMeetingModal(): void {
+    this.activeStartupForMeeting = null;
+    this.meetingFormError.set(null);
+    this.meetingSuccessMessage.set(null);
+    this.meetingErrorMessage.set(null);
+  }
+
+  submitMeetingRequest(): void {
+    this.meetingFormError.set(null);
+    this.meetingErrorMessage.set(null);
+    if (!this.activeStartupForMeeting) return;
+    if (!this.meetingDateTime) {
+      this.meetingFormError.set('Please select a preferred date and time.');
+      return;
+    }
+    if (new Date(this.meetingDateTime).getTime() <= Date.now()) {
+      this.meetingFormError.set('Preferred date and time must be in the future.');
+      return;
+    }
+    this.isSubmittingMeeting.set(true);
+
+    this.pitchRequestService.createPitchRequest({
+      startupId: this.activeStartupForMeeting.id,
+      preferredDate: new Date(this.meetingDateTime).toISOString(),
+      scheduledTime: new Date(this.meetingDateTime).toISOString(),
+      durationMinutes: this.meetingDuration,
+      investmentRange: '₹50 Lakhs - ₹5 Crores',
+      notes: this.meetingNotes || 'Pitch presentation requested by accredited investor',
+      meetingType: 'Online Pitch (Google Meet)'
+    }).subscribe({
+      next: () => {
+        this.isSubmittingMeeting.set(false);
+        this.meetingSuccessMessage.set('Pitch session requested successfully! The founder has been notified.');
+        setTimeout(() => this.closeMeetingModal(), 1500);
+      },
+      error: (err) => {
+        this.isSubmittingMeeting.set(false);
+        this.meetingErrorMessage.set(err.error?.message || 'Unable to submit pitch request. Please check your date and try again.');
+      }
+    });
+  }
+}
