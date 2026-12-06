@@ -35,30 +35,33 @@ interface ConversationThread {
   template: `
     <div class="founder-messages-page">
       <!-- Page Header -->
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <h3 class="fw-bold text-navy mb-1">Messages & Deal Communications</h3>
-          <p class="text-slate small mb-0">Direct encrypted channels with accredited venture funds, angel syndicates, and enterprise buyers</p>
+          <div class="vb-eyebrow">Direct Messaging</div>
+          <h1 class="vb-page-title">Messages &amp; Deal Communications</h1>
+          <p class="vb-page-subtitle">Direct encrypted channels with venture funds, angel syndicates, and enterprise buyers</p>
         </div>
       </div>
 
       <!-- Main Two-Panel Chat UI -->
-      <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden chat-container" style="height: 640px;">
+      <div class="vb-surface overflow-hidden chat-container" style="height: 640px;">
         <div class="row g-0 h-100">
 
           <!-- LEFT PANEL: Conversations List -->
-          <div class="col-md-4 col-lg-4 border-end d-flex flex-column h-100 bg-subtle" style="background-color: #FAFAF8;">
+          <div class="col-md-4 col-lg-4 border-end d-flex flex-column h-100 vb-subtle-card">
             <!-- Thread Search & Filter -->
             <div class="p-3 border-bottom bg-white">
               <div class="d-flex justify-content-between align-items-center mb-2">
-                <h6 class="fw-bold text-navy mb-0">Conversations</h6>
-                <span class="badge bg-gold-subtle text-dark border small">{{ filteredThreads().length }} Threads</span>
+                <h6 class="fw-semibold text-navy mb-0">Conversations</h6>
+                <span class="badge-gold-subtle" style="font-size: 0.7rem;">{{ filteredThreads().length }} Threads</span>
               </div>
               <div class="input-group input-group-sm">
-                <span class="input-group-text bg-light border-end-0 text-muted">🔍</span>
+                <span class="input-group-text">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </span>
                 <input
                   type="text"
-                  class="form-control border-start-0 bg-light"
+                  class="form-control"
                   placeholder="Search investors or topics..."
                   [(ngModel)]="searchQuery"
                   (ngModelChange)="applySearch()" />
@@ -69,8 +72,7 @@ interface ConversationThread {
             <div class="flex-grow-1 overflow-y-auto p-2">
               @if (filteredThreads().length === 0) {
                 <div class="text-center py-5 text-muted small">
-                  <div class="fs-2 text-gold mb-1">💬</div>
-                  <p>No conversations match your search.</p>
+                  <p class="mb-0">No conversations match your search.</p>
                 </div>
               } @else {
                 <div class="d-flex flex-column gap-1">
@@ -110,24 +112,26 @@ interface ConversationThread {
           </div>
 
           <!-- RIGHT PANEL: Active Chat Window -->
-          <div class="col-md-8 col-lg-8 d-flex flex-column h-100 bg-white">
+          <div class="col-md-8 col-lg-8 d-flex flex-column h-100">
             @if (!activeThread) {
-              <div class="d-flex flex-column align-items-center justify-content-center h-100 text-muted p-5 text-center">
-                <div class="fs-1 text-gold mb-3">💬</div>
-                <h5 class="fw-bold text-navy">Select a Conversation Thread</h5>
+              <div class="vb-empty-state h-100 border-0 p-5">
+                <div class="vb-empty-icon mb-3">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                </div>
+                <h5 class="fw-semibold text-navy mb-1">Select a Conversation Thread</h5>
                 <p class="text-slate small mb-0" style="max-width: 320px;">
                   Choose an institutional investor or prospective customer from the left list to review history and send secure messages.
                 </p>
               </div>
             } @else {
               <!-- Chat Header -->
-              <div class="chat-header d-flex justify-content-between align-items-center px-4 py-3 border-bottom bg-white">
+              <div class="chat-header d-flex justify-content-between align-items-center px-4 py-3 border-bottom">
                 <div class="d-flex align-items-center gap-3">
                   <div class="partner-avatar flex-shrink-0 d-flex align-items-center justify-content-center fw-bold text-navy">
                     {{ activeThread.partnerName.slice(0, 2).toUpperCase() }}
                   </div>
                   <div>
-                    <h6 class="fw-bold text-navy mb-0">{{ activeThread.partnerName }}</h6>
+                    <h6 class="fw-semibold text-navy mb-0">{{ activeThread.partnerName }}</h6>
                     <div class="d-flex align-items-center gap-2">
                       <span class="text-slate small" style="font-size: 0.75rem;">{{ activeThread.partnerFirm }}</span>
                       <span class="badge-status-accepted status-badge" style="font-size: 0.65rem; padding: 0.15rem 0.5rem;">
@@ -138,14 +142,15 @@ interface ConversationThread {
                 </div>
 
                 <div class="d-flex gap-2">
-                  <button type="button" class="btn btn-outline-navy btn-sm py-1 px-3 rounded-pill fw-semibold" (click)="openScheduleModal()">
-                    📅 Schedule Call
+                  <button type="button" class="btn btn-outline-navy btn-sm py-1 px-3 fw-semibold d-inline-flex align-items-center gap-1" (click)="openScheduleModal()">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    Schedule Call
                   </button>
                 </div>
               </div>
 
               <!-- Message History Scroll Area -->
-              <div class="message-feed flex-grow-1 overflow-y-auto p-4 pe-3 bg-subtle" style="background-color: #FCFBF9;">
+              <div class="message-feed flex-grow-1 overflow-y-auto p-4 pe-3 vb-subtle-surface">
                 <div class="text-center mb-3">
                   <span class="badge bg-light text-muted border small px-3 py-1 rounded-pill">End-to-End Encrypted Deal Room Communication</span>
                 </div>

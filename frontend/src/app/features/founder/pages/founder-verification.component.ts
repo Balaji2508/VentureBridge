@@ -13,25 +13,25 @@ import { StatutoryVerificationModalComponent } from '../../../shared/components/
   template: `
     <div class="founder-verification-page">
       <!-- Header -->
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <div class="d-flex align-items-center gap-2 mb-1">
-            <span class="badge-gold-subtle">MCA & DPIIT Compliance Desk</span>
-            <a href="https://www.mca.gov.in/content/mca/global/en/home.html" target="_blank" class="small text-gold text-decoration-none fw-semibold">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <span class="vb-eyebrow mb-0">MCA &amp; DPIIT Compliance Desk</span>
+            <a href="https://www.mca.gov.in/content/mca/global/en/home.html" target="_blank" rel="noopener" class="small text-gold text-decoration-none fw-medium">
               Check MCA21 ↗
             </a>
-            <span>•</span>
-            <a href="https://www.startupindia.gov.in/" target="_blank" class="small text-gold text-decoration-none fw-semibold">
+            <span class="text-muted">&middot;</span>
+            <a href="https://www.startupindia.gov.in/" target="_blank" rel="noopener" class="small text-gold text-decoration-none fw-medium">
               Startup India ↗
             </a>
           </div>
-          <h3 class="fw-bold text-navy mb-0">Statutory Startup Verification</h3>
-          <p class="text-slate small mb-0">Track compliance status and MCA21 corporate identity verification for all your registered startup entities</p>
+          <h1 class="vb-page-title">Statutory Startup Verification</h1>
+          <p class="vb-page-subtitle">Track compliance status and MCA21 corporate identity verification for your registered startup entities</p>
         </div>
 
-        <div class="mt-3 mt-md-0 d-flex gap-2">
-          <a routerLink="/founder/startups" class="btn btn-outline-navy btn-sm px-3 rounded-pill">
-            + Register New Startup
+        <div class="d-flex gap-2">
+          <a routerLink="/founder/startups" class="btn btn-outline-navy btn-sm">
+            Register Startup
           </a>
         </div>
       </div>
@@ -39,47 +39,46 @@ import { StatutoryVerificationModalComponent } from '../../../shared/components/
       <!-- Quick Metrics Overview -->
       <div class="row g-3 mb-4">
         <div class="col-md-3 col-6">
-          <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
-            <span class="text-slate small fw-semibold">Total Entities</span>
-            <h3 class="fw-bold text-navy mb-0 mt-1">{{ startups().length }}</h3>
+          <div class="vb-surface p-3 h-100">
+            <span class="text-muted small fw-medium">Total Entities</span>
+            <h3 class="fw-bold text-navy mb-0 mt-1 tabular-nums">{{ startups().length }}</h3>
             <span class="text-muted" style="font-size: 0.72rem;">Registered startups</span>
           </div>
         </div>
         <div class="col-md-3 col-6">
-          <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
-            <span class="text-slate small fw-semibold">MCA Verified</span>
-            <h3 class="fw-bold text-success mb-0 mt-1">{{ countVerified() }}</h3>
+          <div class="vb-surface p-3 h-100">
+            <span class="text-muted small fw-medium">MCA Verified</span>
+            <h3 class="fw-bold text-success mb-0 mt-1 tabular-nums">{{ countVerified() }}</h3>
             <span class="text-muted" style="font-size: 0.72rem;">Deal room active</span>
           </div>
         </div>
         <div class="col-md-3 col-6">
-          <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
-            <span class="text-slate small fw-semibold">Under Review</span>
-            <h3 class="fw-bold text-warning-emphasis mb-0 mt-1">{{ countPending() }}</h3>
+          <div class="vb-surface p-3 h-100">
+            <span class="text-muted small fw-medium">Under Review</span>
+            <h3 class="fw-bold text-warning-emphasis mb-0 mt-1 tabular-nums">{{ countPending() }}</h3>
             <span class="text-muted" style="font-size: 0.72rem;">Screening in progress</span>
           </div>
         </div>
         <div class="col-md-3 col-6">
-          <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
-            <span class="text-slate small fw-semibold">Action Required</span>
-            <h3 class="fw-bold text-danger mb-0 mt-1">{{ countActionRequired() }}</h3>
+          <div class="vb-surface p-3 h-100">
+            <span class="text-muted small fw-medium">Action Required</span>
+            <h3 class="fw-bold text-danger mb-0 mt-1 tabular-nums">{{ countActionRequired() }}</h3>
             <span class="text-muted" style="font-size: 0.72rem;">Resubmission needed</span>
           </div>
         </div>
       </div>
 
-      <!-- Startup Verification Cards Grid (Requirement 9) -->
+      <!-- Startup Verification Cards Grid -->
       @if (isLoading()) {
         <div class="text-center py-5">
-          <div class="spinner-border text-gold" role="status"></div>
+          <div class="spinner-border spinner-border-sm text-gold" role="status"></div>
           <div class="text-muted mt-2 small">Loading startup verification records...</div>
         </div>
       } @else if (startups().length === 0) {
-        <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
-          <div class="fs-1 text-gold mb-2">🏢</div>
-          <h5 class="fw-bold text-navy">No startups registered yet</h5>
+        <div class="vb-empty-state">
+          <h5 class="fw-semibold text-navy mb-1">No startups registered yet</h5>
           <p class="text-slate small mb-3">Register your first Indian startup company to submit statutory verification details.</p>
-          <a routerLink="/founder/startups" class="btn btn-gold btn-sm px-4 mx-auto">Register Startup</a>
+          <a routerLink="/founder/startups" class="btn btn-gold btn-sm">Register Startup</a>
         </div>
       } @else {
         <div class="row g-4">

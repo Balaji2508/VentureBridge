@@ -12,27 +12,27 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
   standalone: true,
   imports: [CommonModule, RouterModule, FormsModule, InrCurrencyPipe],
   template: `
-    <div class="explore-page py-5 bg-subtle min-vh-100" style="background-color: var(--color-bg-subtle);">
+    <div class="explore-page py-4 py-lg-5 min-vh-100">
       <div class="container-xl">
 
         <!-- Header -->
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-5 pb-3 border-bottom">
+        <div class="vb-page-header">
           <div>
-            <span class="badge-gold-subtle mb-2">Marketplace</span>
-            <h1 class="display-6 font-serif fw-bold text-navy mb-1">Innovative Enterprise Products</h1>
-            <p class="text-slate small mb-0">Discover cutting-edge SaaS, AI tools and hardware built by Indian startups</p>
+            <div class="vb-eyebrow">Enterprise Marketplace</div>
+            <h1 class="vb-page-title">Innovative Enterprise Products</h1>
+            <p class="vb-page-subtitle">Discover software, AI tooling, and enterprise infrastructure built by Indian startups</p>
           </div>
         </div>
 
         <!-- Filter Bar -->
-        <div class="card border-0 shadow-sm rounded-4 p-3 mb-5 bg-white">
-          <div class="row g-3 align-items-center">
-            <div class="col-md-6">
-              <label class="form-label small fw-semibold text-navy mb-1">Category</label>
-              <select class="form-select rounded-3" [(ngModel)]="selectedCategory" (change)="loadProducts()">
+        <div class="vb-surface p-3 mb-4">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+              <label class="form-label">Category</label>
+              <select class="form-select form-select-sm" [(ngModel)]="selectedCategory" (change)="loadProducts()">
                 <option value="">All Categories</option>
                 <option value="Enterprise SaaS">Enterprise SaaS</option>
-                <option value="AI Tools & ML">AI Tools & ML</option>
+                <option value="AI Tools & ML">AI Tools &amp; ML</option>
                 <option value="FinTech Infrastructure">FinTech Infrastructure</option>
                 <option value="Healthcare Systems">Healthcare Systems</option>
               </select>
@@ -42,42 +42,53 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
 
         <!-- Products Grid -->
         @if (isLoading()) {
-          <div class="text-center py-5">
-            <div class="spinner-border text-gold" role="status"></div>
-            <p class="text-slate small mt-2">Loading products...</p>
+          <div class="row g-4">
+            @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+              <div class="col-lg-4 col-md-6">
+                <div class="vb-surface p-4" style="height: 240px;">
+                  <div class="vb-skeleton mb-3" style="width: 45%; height: 18px;"></div>
+                  <div class="vb-skeleton mb-2" style="width: 75%; height: 22px;"></div>
+                  <div class="vb-skeleton mb-4" style="width: 100%; height: 48px;"></div>
+                  <div class="vb-skeleton" style="width: 100%; height: 44px;"></div>
+                </div>
+              </div>
+            }
           </div>
         } @else if (products().length === 0) {
-          <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white my-4">
-            <h4 class="fw-bold text-navy">No Products Found</h4>
-            <p class="text-slate small">Check back soon for new product additions from verified startups.</p>
+          <div class="vb-empty-state my-4">
+            <h5 class="fw-semibold text-navy mb-1">No Products Found</h5>
+            <p class="text-slate small mb-0">Try selecting another category or check back as verified startups publish new releases.</p>
           </div>
         } @else {
           <div class="row g-4">
             @for (product of products(); track product.id) {
               <div class="col-lg-4 col-md-6">
-                <div class="card h-100 border-0 rounded-4 shadow-sm p-4 card-hover bg-white d-flex flex-column justify-content-between">
+                <div class="vb-surface vb-dash-card-hover h-100 p-4 d-flex flex-column justify-content-between">
                   <div>
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                      <span class="badge bg-light text-navy border px-2 py-1 rounded-pill small">{{ product.category }}</span>
-                      <span class="text-muted small">by {{ product.startupName }}</span>
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                      <span class="badge bg-light text-navy border px-2 py-1 rounded-pill" style="font-size: 0.72rem;">{{ product.category }}</span>
+                      <span class="text-muted small text-truncate">by {{ product.startupName }}</span>
                     </div>
 
-                    <h4 class="fw-bold text-navy mb-2">{{ product.name }}</h4>
-                    <p class="text-slate small mb-4" style="line-height: 1.6; min-height: 50px;">{{ product.description }}</p>
+                    <h5 class="fw-bold text-navy mb-2">{{ product.name }}</h5>
+                    <p class="text-slate small mb-3 text-truncate-2" style="min-height: 40px;">{{ product.description }}</p>
 
-                    <div class="bg-light p-3 rounded-3 mb-3 d-flex justify-content-between align-items-center">
-                      <span class="text-slate small">Pricing:</span>
-                      <strong class="text-navy fs-6">{{ product.price ? (product.price | inrCurrency) + ' / mo' : 'Custom Enterprise' }}</strong>
+                    <div class="vb-subtle-card border rounded-3 p-3 mb-3 d-flex justify-content-between align-items-center">
+                      <span class="text-muted small">Pricing</span>
+                      <strong class="text-navy tabular-nums">{{ product.price ? (product.price | inrCurrency) + ' / mo' : 'Custom Enterprise' }}</strong>
                     </div>
                   </div>
 
-                  <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                  <div class="pt-3 border-top d-flex justify-content-between align-items-center gap-2">
                     @if (product.demoUrl) {
-                      <a [href]="product.demoUrl" target="_blank" class="btn btn-outline-navy btn-sm rounded-pill px-3">Live Demo ↗</a>
+                      <a [href]="product.demoUrl" target="_blank" rel="noopener" class="btn btn-outline-navy btn-sm">
+                        Live Demo
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                      </a>
                     } @else {
                       <span></span>
                     }
-                    <button class="btn btn-gold btn-sm rounded-pill px-3" (click)="openEnquiryModal(product)">
+                    <button type="button" class="btn btn-gold btn-sm" (click)="openEnquiryModal(product)">
                       Request Demo
                     </button>
                   </div>

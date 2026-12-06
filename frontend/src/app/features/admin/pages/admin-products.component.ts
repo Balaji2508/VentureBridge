@@ -10,64 +10,66 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
   imports: [CommonModule, InrCurrencyPipe],
   template: `
     <div class="admin-products-page">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <h3 class="fw-bold text-navy mb-1">Product Catalog Moderation</h3>
-          <p class="text-slate small mb-0">Review software products, SaaS listings, and B2B solution pricing</p>
+          <span class="vb-eyebrow">Catalog Governance</span>
+          <h1 class="vb-page-title">Product Catalog Moderation</h1>
+          <p class="vb-page-subtitle">Review software products, SaaS listings, and B2B solution pricing</p>
         </div>
       </div>
 
-      <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+      <div class="vb-surface overflow-hidden">
         @if (isLoading()) {
-          <div class="text-center py-5">
-            <div class="spinner-border text-primary" role="status"></div>
-            <div class="text-muted mt-2">Loading marketplace products...</div>
+          <div class="p-4">
+            @for (i of [1,2,3]; track i) {
+              <div class="vb-skeleton mb-2" style="height: 50px;"></div>
+            }
           </div>
         } @else if (products().length === 0) {
-          <div class="p-5 text-center text-muted">
-            <h5>No products listed yet</h5>
+          <div class="vb-empty-state">
+            <h5 class="fw-semibold text-navy mb-0">No products listed yet</h5>
           </div>
         } @else {
           <div class="table-responsive">
-            <table class="table align-middle mb-0">
-              <thead class="bg-light">
-                <tr class="small text-navy">
-                  <th class="ps-4">PRODUCT NAME</th>
-                  <th>STARTUP VENDOR</th>
-                  <th>CATEGORY</th>
-                  <th>PRICING (INR)</th>
-                  <th>STATUS</th>
-                  <th class="text-end pe-4">FEATURE</th>
+            <table class="table vb-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th class="ps-4">Product Name</th>
+                  <th>Startup Vendor</th>
+                  <th>Category</th>
+                  <th>Pricing (INR)</th>
+                  <th>Status</th>
+                  <th class="text-end pe-4">Feature</th>
                 </tr>
               </thead>
               <tbody>
                 @for (p of products(); track p.id) {
                   <tr>
                     <td class="ps-4">
-                      <div class="fw-bold text-navy">{{ p.name }}</div>
+                      <div class="fw-semibold text-navy">{{ p.name }}</div>
                       <small class="text-slate text-truncate d-block" style="max-width: 250px;">{{ p.tagline || p.description }}</small>
                     </td>
                     <td>
                       <span class="fw-semibold text-navy small">{{ p.startupName || 'Startup Entity' }}</span>
                     </td>
                     <td>
-                      <span class="badge bg-light text-navy border small">{{ p.category }}</span>
+                      <span class="badge bg-subtle text-navy border small">{{ p.category }}</span>
                     </td>
-                    <td class="text-gold small fw-bold">
+                    <td class="text-gold small fw-semibold font-mono">
                       {{ p.price || 4999 | inrCurrency }} <small class="text-muted fw-normal">/mo</small>
                     </td>
                     <td>
                       <span class="badge rounded-pill small px-2 py-1"
                         [ngClass]="p.isActive ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'">
-                        {{ p.isActive ? '● Active' : '○ Suspended' }}
+                        {{ p.isActive ? 'Active' : 'Suspended' }}
                       </span>
                     </td>
                     <td class="text-end pe-4">
                       <button
-                        class="btn btn-sm rounded-pill px-3"
-                        [ngClass]="p.isFeatured ? 'btn-outline-warning' : 'btn-outline-secondary'"
+                        class="btn btn-sm px-3"
+                        [ngClass]="p.isFeatured ? 'btn-outline-warning' : 'btn-outline-navy'"
                         (click)="toggleFeatured(p)">
-                        {{ p.isFeatured ? '★ Featured' : '☆ Feature' }}
+                        {{ p.isFeatured ? 'Featured' : 'Feature' }}
                       </button>
                     </td>
                   </tr>

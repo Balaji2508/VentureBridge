@@ -16,52 +16,51 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
   template: `
     <div class="investor-explore-page">
       <!-- Page Header & Section Switcher -->
-      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <h3 class="font-serif fw-bold text-navy mb-1">Explore Investment Opportunities</h3>
-          <p class="text-slate small mb-0">Discover high-growth Indian startups raising capital with verified compliance</p>
+          <div class="vb-eyebrow">Deal Sourcing</div>
+          <h1 class="vb-page-title">Explore Investment Opportunities</h1>
+          <p class="vb-page-subtitle">Discover high-growth Indian startups raising capital with verified compliance</p>
         </div>
 
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <div class="btn-group rounded-pill p-1 bg-light border" role="tablist" aria-label="Startup discovery sections">
-            <button
-              type="button"
-              role="tab"
-              [attr.aria-selected]="activeTab() === 'discover'"
-              class="btn btn-sm rounded-pill px-3 fw-semibold"
-              [ngClass]="activeTab() === 'discover' ? 'btn-navy' : 'btn-light border-0 text-slate'"
-              (click)="setActiveTab('discover')">
-              Discover Startups ({{ allStartups().length }})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              [attr.aria-selected]="activeTab() === 'saved'"
-              class="btn btn-sm rounded-pill px-3 fw-semibold"
-              [ngClass]="activeTab() === 'saved' ? 'btn-navy' : 'btn-light border-0 text-slate'"
-              (click)="setActiveTab('saved')">
-              ★ Saved Startups ({{ savedStartups().length }})
-            </button>
-          </div>
+        <div class="vb-segmented" role="tablist" aria-label="Startup discovery sections">
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="activeTab() === 'discover'"
+            class="btn btn-sm"
+            [class.active]="activeTab() === 'discover'"
+            (click)="setActiveTab('discover')">
+            Discover Startups ({{ allStartups().length }})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="activeTab() === 'saved'"
+            class="btn btn-sm"
+            [class.active]="activeTab() === 'saved'"
+            (click)="setActiveTab('saved')">
+            Saved Startups ({{ savedStartups().length }})
+          </button>
         </div>
       </div>
 
       <!-- Status / Error Toast -->
       @if (actionFeedback()) {
-        <div class="alert border-0 rounded-4 shadow-sm py-2 px-3 mb-3 small d-flex justify-content-between align-items-center"
+        <div class="alert border rounded-3 py-2 px-3 mb-3 small d-flex justify-content-between align-items-center"
           [ngClass]="actionFeedback()!.type === 'error' ? 'alert-danger' : 'alert-success'">
           <span>{{ actionFeedback()!.text }}</span>
           <button type="button" class="btn-close btn-sm" (click)="actionFeedback.set(null)"></button>
         </div>
       }
 
-      <!-- Prioritization Notice (Only when investor has matching startups from saved mandate) -->
+      <!-- Prioritization Notice -->
       @if (activeTab() === 'discover' && matchedCount() > 0) {
-        <div class="mandate-match-banner rounded-4 px-3 py-2 mb-3 small d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+        <div class="mandate-match-banner rounded-3 px-3 py-2 mb-3 small d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
           <div class="d-flex align-items-center gap-2">
-            <span class="badge badge-interest-match rounded-pill px-2 py-1 fw-semibold">✨ Mandate Match</span>
+            <span class="badge-gold-subtle" style="font-size: 0.7rem;">Mandate Match</span>
             <span class="text-slate">
-              Showing <strong>{{ matchedCount() }}</strong> startup(s) prioritized for your saved investment interests first.
+              Showing <strong class="text-navy">{{ matchedCount() }}</strong> startup(s) prioritized for your saved investment interests first.
             </span>
           </div>
           <a routerLink="/investor/portfolio" [queryParams]="{ tab: 'interests' }" class="text-gold fw-semibold text-decoration-none flex-shrink-0">
@@ -71,14 +70,16 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
       }
 
       <!-- Filter Controls -->
-      <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+      <div class="vb-surface p-3 mb-4">
         <div class="row g-3 align-items-center">
           <div class="col-12 col-md-6 col-xl-4">
-            <div class="input-group">
-              <span class="input-group-text bg-transparent border-end-0 text-muted">🔍</span>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </span>
               <input
                 type="text"
-                class="form-control border-start-0 ps-0"
+                class="form-control"
                 placeholder="Search by startup name, sector, city..."
                 [(ngModel)]="searchQuery"
                 (ngModelChange)="onFilterChange()" />
@@ -86,7 +87,7 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
           </div>
 
           <div class="col-6 col-md-3 col-xl-2">
-            <select class="form-select" [(ngModel)]="selectedIndustry" (ngModelChange)="onFilterChange()" aria-label="Filter by sector">
+            <select class="form-select form-select-sm" [(ngModel)]="selectedIndustry" (ngModelChange)="onFilterChange()" aria-label="Filter by sector">
               <option value="">All Sectors</option>
               @for (ind of availableIndustries(); track ind) {
                 <option [value]="ind">{{ ind }}</option>
@@ -95,7 +96,7 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
           </div>
 
           <div class="col-6 col-md-3 col-xl-2">
-            <select class="form-select" [(ngModel)]="selectedStage" (ngModelChange)="onFilterChange()" aria-label="Filter by stage">
+            <select class="form-select form-select-sm" [(ngModel)]="selectedStage" (ngModelChange)="onFilterChange()" aria-label="Filter by stage">
               <option value="">All Stages</option>
               <option value="PRE_SEED">Pre-Seed</option>
               <option value="SEED">Seed Round</option>
@@ -108,16 +109,16 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
           <div class="col-12 col-md-6 col-xl-2">
             <button
               type="button"
-              class="btn btn-sm w-100 rounded-pill px-3 py-2 fw-semibold transition-all"
-              [ngClass]="verifiedOnly() ? 'btn-verified-active' : 'btn-outline-secondary'"
+              class="btn btn-sm w-100 fw-semibold"
+              [ngClass]="verifiedOnly() ? 'btn-navy' : 'btn-pill-subtle'"
               (click)="toggleVerifiedOnly()">
-              {{ verifiedOnly() ? '✓ MCA Verified Only' : '🛡️ Verified Only' }}
+              {{ verifiedOnly() ? 'MCA Verified Only' : 'Verified Only' }}
             </button>
           </div>
 
           <div class="col-12 col-md-6 col-xl-2 d-flex justify-content-between justify-content-xl-end align-items-center gap-2">
-            <span class="text-muted small">
-              Showing: <strong>{{ displayedStartups().length }}</strong>
+            <span class="text-muted small tabular-nums">
+              Showing: <strong class="text-navy">{{ displayedStartups().length }}</strong>
             </span>
             @if (hasActiveFilters()) {
               <button type="button" class="btn btn-link btn-sm text-gold p-0 text-decoration-none fw-semibold" (click)="resetFilters()">
@@ -130,25 +131,31 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
 
       <!-- Startups Grid -->
       @if (isLoading()) {
-        <div class="text-center py-5">
-          <div class="spinner-border text-gold" role="status"></div>
-          <div class="text-muted mt-2">Loading deal opportunities...</div>
+        <div class="row g-4">
+          @for (n of [1, 2, 3]; track n) {
+            <div class="col-md-6 col-xl-4">
+              <div class="vb-surface p-4" style="height: 260px;">
+                <div class="vb-skeleton mb-3" style="width: 45%; height: 18px;"></div>
+                <div class="vb-skeleton mb-2" style="width: 75%; height: 22px;"></div>
+                <div class="vb-skeleton" style="width: 100%; height: 90px;"></div>
+              </div>
+            </div>
+          }
         </div>
       } @else if (displayedStartups().length === 0) {
-        <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
-          <div class="fs-1 text-muted mb-3">{{ activeTab() === 'saved' && savedStartups().length === 0 ? '⭐' : '🔍' }}</div>
+        <div class="vb-empty-state">
           @if (activeTab() === 'saved' && savedStartups().length === 0) {
-            <h5 class="fw-bold text-navy">No saved startups yet</h5>
+            <h5 class="fw-semibold text-navy mb-1">No saved startups yet</h5>
             <p class="text-slate small mb-3">
               Shortlist high-potential startups from Discover Startups to track them here.
             </p>
-            <button type="button" class="btn btn-gold btn-sm mx-auto rounded-pill px-4" (click)="setActiveTab('discover')">
+            <button type="button" class="btn btn-gold btn-sm" (click)="setActiveTab('discover')">
               Browse Discover Startups
             </button>
           } @else {
-            <h5 class="fw-bold text-navy">No matching startups found</h5>
+            <h5 class="fw-semibold text-navy mb-1">No matching startups found</h5>
             <p class="text-slate small mb-3">Try adjusting your search criteria, sector, stage, or verification filter.</p>
-            <button type="button" class="btn btn-outline-secondary btn-sm mx-auto rounded-pill px-4" (click)="resetFilters()">
+            <button type="button" class="btn btn-pill-subtle btn-sm" (click)="resetFilters()">
               Clear Filters
             </button>
           }
@@ -157,32 +164,33 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
         <div class="row g-4">
           @for (startup of displayedStartups(); track startup.id) {
             <div class="col-md-6 col-xl-4">
-              <div class="card border-0 shadow-sm rounded-4 h-100 bg-white startup-deal-card transition-all"
+              <div class="vb-surface h-100 startup-deal-card transition-all"
                 [class.verified-deal-border]="isStartupVerified(startup)">
-                <div class="card-body p-4 d-flex flex-column">
+                <div class="card-body p-4 d-flex flex-column h-100">
 
                   <!-- Top Row: Sector & Verification Badge -->
                   <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
                     <div class="min-w-0">
                       <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
-                        <span class="badge bg-light text-navy border small">{{ startup.industry || 'Technology' }}</span>
+                        <span class="badge bg-subtle text-navy border small">{{ startup.industry || 'Technology' }}</span>
                         @if (startup.matchesInterests) {
                           <span
                             class="badge badge-interest-match rounded-pill small"
                             [title]="(startup.matchReasons || []).join(' • ')">
-                            ✨ Matches Your Interests
+                            Matches Your Interests
                           </span>
                         }
                       </div>
-                      <h5 class="fw-bold text-navy mb-0 text-truncate" [title]="startup.name">{{ startup.name }}</h5>
+                      <h5 class="fw-semibold text-navy mb-0 text-truncate" [title]="startup.name">{{ startup.name }}</h5>
                     </div>
                     <div class="flex-shrink-0">
                       @if (isStartupVerified(startup)) {
-                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small" title="MCA & PAN Verified">
-                          ✓ MCA Verified
+                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small d-inline-flex align-items-center gap-1" title="MCA & PAN Verified">
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                          MCA Verified
                         </span>
                       } @else {
-                        <span class="badge bg-light text-muted border rounded-pill small">
+                        <span class="badge bg-subtle text-muted border rounded-pill small">
                           Compliance Pending
                         </span>
                       }
@@ -198,22 +206,25 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
                   @if (isStartupVerified(startup) && (startup.cinLlpin || startup.dpiitRecognitionNumber)) {
                     <div class="verified-meta-strip rounded-3 px-3 py-2 mb-3 small d-flex flex-wrap justify-content-between gap-2">
                       @if (startup.cinLlpin) {
-                        <span class="text-success fw-medium font-monospace" style="font-size: 0.72rem;">CIN: {{ startup.cinLlpin }}</span>
+                        <span class="text-success fw-medium font-mono" style="font-size: 0.72rem;">CIN: {{ startup.cinLlpin }}</span>
                       }
                       @if (startup.dpiitRecognitionNumber) {
-                        <span class="text-navy fw-medium font-monospace" style="font-size: 0.72rem;">DPIIT: {{ startup.dpiitRecognitionNumber }}</span>
+                        <span class="text-navy fw-medium font-mono" style="font-size: 0.72rem;">DPIIT: {{ startup.dpiitRecognitionNumber }}</span>
                       }
                     </div>
                   }
 
                   <!-- Location & Stage -->
                   <div class="d-flex justify-content-between small text-slate py-2 border-top border-bottom mb-3">
-                    <span>📍 {{ startup.city || 'India' }}{{ startup.state ? ', ' + startup.state : '' }}</span>
+                    <span class="d-inline-flex align-items-center gap-1">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                      {{ startup.city || 'India' }}{{ startup.state ? ', ' + startup.state : '' }}
+                    </span>
                     <span class="fw-semibold text-navy">{{ startup.fundingStage || 'SEED' }}</span>
                   </div>
 
                   <!-- Financial Metrics -->
-                  <div class="bg-subtle p-3 rounded-3 mb-3" style="background-color: var(--color-bg-secondary);">
+                  <div class="vb-subtle-card p-3 rounded-3 mb-3">
                     <div class="row g-2 text-center">
                       <div class="col-6 border-end">
                         <small class="text-muted d-block" style="font-size: 0.72rem;">TARGET RAISE</small>

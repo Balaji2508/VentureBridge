@@ -15,58 +15,57 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
   imports: [CommonModule, RouterModule, IstDatePipe, StatusBadgeComponent],
   template: `
     <div class="investor-pitch-requests-page">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <span class="badge-gold-subtle mb-2 d-inline-block">Deal Flow Vault</span>
-          <h3 class="font-serif fw-bold text-navy mb-1">Pitch Deck &amp; Deal Room Requests</h3>
-          <p class="text-slate small mb-0">Track submitted pitch requests, founder approvals, confidential pitch decks, and pitch sessions</p>
+          <div class="vb-eyebrow">Deal Flow Vault</div>
+          <h1 class="vb-page-title">Pitch Deck &amp; Deal Room Requests</h1>
+          <p class="vb-page-subtitle">Track submitted pitch requests, founder approvals, confidential pitch decks, and pitch sessions</p>
         </div>
-        <div class="mt-3 mt-md-0">
-          <a routerLink="/investor/explore" class="btn btn-gold btn-sm rounded-pill px-4 py-2">
-            + Request New Pitch Session
+        <div>
+          <a routerLink="/investor/explore" class="btn btn-gold btn-sm">
+            Request Pitch Session
           </a>
         </div>
       </div>
 
       @if (deckError()) {
-        <div class="alert alert-warning border-0 rounded-4 shadow-sm py-2 px-3 mb-3 small d-flex justify-content-between align-items-center">
+        <div class="alert alert-warning border rounded-3 py-2 px-3 mb-3 small d-flex justify-content-between align-items-center">
           <span>{{ deckError() }}</span>
           <button type="button" class="btn-close btn-sm" (click)="deckError.set(null)"></button>
         </div>
       }
 
-      <div class="card border-0 shadow-sm rounded-4 vb-dash-card overflow-hidden">
+      <div class="vb-surface overflow-hidden">
         @if (isLoading()) {
           <div class="text-center py-5">
-            <div class="spinner-border text-gold" role="status"></div>
+            <div class="spinner-border spinner-border-sm text-gold" role="status"></div>
             <div class="text-muted small mt-2">Loading pitch deck requests...</div>
           </div>
         } @else if (requests().length === 0) {
-          <div class="text-center py-5 text-muted">
-            <div class="fs-1 mb-2">📂</div>
-            <h5 class="fw-bold text-navy">No pitch requests sent yet</h5>
+          <div class="vb-empty-state border-0">
+            <h5 class="fw-semibold text-navy mb-1">No pitch requests sent yet</h5>
             <p class="text-slate small mb-3">Explore MCA-verified Indian startups and submit a pitch session request to access confidential deal rooms.</p>
-            <a routerLink="/investor/explore" class="btn btn-outline-navy btn-sm rounded-pill px-4">Explore Verified Startups</a>
+            <a routerLink="/investor/explore" class="btn btn-outline-navy btn-sm">Explore Verified Startups</a>
           </div>
         } @else {
           <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-              <thead class="bg-light">
-                <tr class="small text-navy">
-                  <th class="ps-4">STARTUP ENTITY</th>
-                  <th>FOUNDER</th>
-                  <th>TARGET CHECK SIZE</th>
-                  <th>PREFERRED DATE (IST)</th>
-                  <th>STATUS</th>
-                  <th class="text-end pe-4">MEETING / PITCH DECK</th>
+            <table class="table vb-table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th class="ps-4">Startup Entity</th>
+                  <th>Founder</th>
+                  <th>Target Check Size</th>
+                  <th>Preferred Date (IST)</th>
+                  <th>Status</th>
+                  <th class="text-end pe-4">Meeting / Pitch Deck</th>
                 </tr>
               </thead>
               <tbody>
                 @for (req of requests(); track req.id) {
                   <tr>
                     <td class="ps-4">
-                      <div class="fw-bold text-navy">{{ req.startupName }}</div>
-                      <small class="text-slate">{{ req.meetingType || 'Online Pitch' }}</small>
+                      <div class="fw-semibold text-navy">{{ req.startupName }}</div>
+                      <small class="text-muted">{{ req.meetingType || 'Online Pitch' }}</small>
                     </td>
                     <td>
                       <div class="fw-semibold text-navy small">{{ req.founderName }}</div>
@@ -75,29 +74,29 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
                     <td>
                       <span class="badge bg-light text-navy border font-monospace">{{ req.investmentRange || 'Custom Mandate' }}</span>
                     </td>
-                    <td class="text-slate small">
+                    <td class="text-slate small tabular-nums">
                       {{ req.preferredDate ? (req.preferredDate | istDate:'datetime') : (req.createdAt | istDate:'date') }}
                     </td>
                     <td>
                       <app-status-badge [status]="req.status"></app-status-badge>
                     </td>
                     <td class="text-end pe-4">
-                      <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+                      <div class="d-inline-flex flex-wrap justify-content-end gap-2 align-items-center">
                         @if (req.status === 'ACCEPTED' || req.status === 'COMPLETED') {
-                          <button type="button" class="btn btn-outline-navy btn-sm rounded-pill px-3" (click)="openApprovedDeck(req)">
-                            📑 View Pitch Deck
+                          <button type="button" class="btn btn-outline-navy btn-sm" (click)="openApprovedDeck(req)">
+                            View Pitch Deck
                           </button>
                         }
                         @if (req.status === 'ACCEPTED' && req.meetingLink) {
-                          <a [href]="req.meetingLink" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm rounded-pill px-3">
+                          <a [href]="req.meetingLink" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm">
                             Join Pitch Room ↗
                           </a>
                         } @else if (req.status === 'REVOKED') {
-                          <span class="text-danger small fw-semibold">🔒 {{ req.revocationReason || 'Access revoked by founder' }}</span>
+                          <span class="text-danger small fw-semibold">{{ req.revocationReason || 'Access revoked by founder' }}</span>
                         } @else if (req.status === 'REJECTED') {
                           <span class="text-muted small">{{ req.responseNotes || 'Declined by founder' }}</span>
                         } @else if (req.status === 'PENDING') {
-                          <span class="text-muted small">⏳ Awaiting Founder Review</span>
+                          <span class="text-muted small">Awaiting Founder Review</span>
                         }
                       </div>
                     </td>

@@ -1,0 +1,128 @@
+/* ==========================================================================
+   VENTUREBRIDGE DESIGN SYSTEM – CANONICAL TOKENS (LIGHT & DARK)
+   ========================================================================== */
+
+:root {
+  /* Surface & Canvas Hierarchy – Warm Alabaster */
+  --vb-canvas: #FAF9F7;
+  --vb-surface: #FFFFFF;
+  --vb-surface-elevated: #FFFFFF;
+  --vb-surface-subtle: #F3F1EC;
+  --vb-surface-hover: #EFECE5;
+
+  /* Ink & Text Hierarchy */
+  --vb-ink: #0F172A;
+  --vb-ink-secondary: #475569;
+  --vb-ink-muted: #64748B;
+  --vb-ink-faint: #94A3B8;
+
+  /* Hairline Border System */
+  --vb-border: #E4E2DC;
+  --vb-border-subtle: #EEECE6;
+  --vb-border-strong: #D0CCC2;
+
+  /* Brand Signature Accent – Burnished Champagne Brass */
+  --vb-accent: #B57B1C;
+  --vb-accent-bright: #C58A28;
+  --vb-accent-soft: #E2B051;
+  --vb-accent-hover: #9E6814;
+  --vb-accent-tint: rgba(181, 123, 28, 0.1);
+  --vb-accent-border: rgba(181, 123, 28, 0.28);
+
+  /* Focus Ring */
+  --vb-ring: rgba(181, 123, 28, 0.22);
+
+  /* Semantic Palette */
+  --vb-success: #047857;
+  --vb-success-bg: #ECFDF5;
+  --vb-success-border: #A7F3D0;
+  --vb-warning: #B45309;
+  --vb-warning-bg: #FFFBEB;
+  --vb-warning-border: #FDE68A;
+  --vb-danger: #B91C1C;
+  --vb-danger-bg: #FEF2F2;
+  --vb-danger-border: #FECACA;
+  --vb-info: #1D4ED8;
+  --vb-info-bg: #EFF6FF;
+  --vb-info-border: #BFDBFE;
+  --vb-violet: #6D28D9;
+  --vb-violet-bg: #F5F3FF;
+  --vb-violet-border: #DDD6FE;
+
+  /* Typography */
+  --vb-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --vb-font-serif: 'Playfair Display', Georgia, serif;
+  --vb-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radius Scale */
+  --vb-radius-xs: 6px;
+  --vb-radius-sm: 8px;
+  --vb-radius-md: 12px;
+  --vb-radius-lg: 16px;
+  --vb-radius-xl: 20px;
+  --vb-radius-pill: 9999px;
+
+  /* Grounded Elevation (Hairline-first, restrained depth) */
+  --vb-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --vb-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --vb-shadow-md: 0 6px 20px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+  --vb-shadow-lg: 0 16px 40px -8px rgba(15, 23, 42, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+  --vb-shadow-accent: 0 2px 6px rgba(158, 104, 20, 0.22);
+
+  /* Layout Dimensions */
+  --vb-sidebar-width: 256px;
+  --vb-sidebar-collapsed: 72px;
+  --vb-topbar-height: 60px;
+
+  /* Motion */
+  --vb-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --vb-transition: 160ms var(--vb-ease);
+
+  /* Canonical Compatibility Aliases */
+  --color-bg-app: var(--vb-canvas);
+  --color-bg-secondary: var(--vb-surface-subtle);
+  --color-bg-subtle: var(--vb-canvas);
+  --color-bg-white: var(--vb-surface);
+  --color-card-primary: var(--vb-surface);
+  --color-card-elevated: var(--vb-surface-elevated);
+  --color-card-subtle: var(--vb-surface-subtle);
+  --color-text-primary: var(--vb-ink);
+  --color-text-secondary: var(--vb-ink-secondary);
+  --color-text-muted: var(--vb-ink-muted);
+  --color-text-navy: var(--vb-ink);
+  --color-text-slate: var(--vb-ink-secondary);
+  --border-color: var(--vb-border);
+  --border-color-subtle: var(--vb-border-subtle);
+  --border-light: var(--vb-border);
+  --border-subtle: var(--vb-border-subtle);
+  --border-gold-subtle: var(--vb-accent-border);
+  --color-gold: var(--vb-accent-bright);
+  --color-gold-accent: var(--vb-accent);
+  --color-gold-light: var(--vb-accent-soft);
+  --color-gold-dark: var(--vb-accent-hover);
+  --color-success: var(--vb-success);
+  --color-success-bg: var(--vb-success-bg);
+  --color-success-border: var(--vb-success-border);
+  --color-warning: var(--vb-warning);
+  --color-warning-bg: var(--vb-warning-bg);
+  --color-warning-border: var(--vb-warning-border);
+  --color-danger: var(--vb-danger);
+  --color-danger-bg: var(--vb-danger-bg);
+  --color-danger-border: var(--vb-danger-border);
+  --color-info: var(--vb-info);
+  --color-info-bg: var(--vb-info-bg);
+  --color-info-border: var(--vb-info-border);
+  --gradient-gold: linear-gradient(135deg, #D49A3A 0%, #B57B1C 100%);
+  --gradient-gold-hover: linear-gradient(135deg, #DFAA4C 0%, #9E6814 100%);
+  --shadow-sm: var(--vb-shadow-xs);
+  --shadow-md: var(--vb-shadow-sm);
+  --shadow-lg: var(--vb-shadow-md);
+  --shadow-floating: var(--vb-shadow-lg);
+  --shadow-gold: var(--vb-shadow-accent);
+  --font-serif: var(--vb-font-serif);
+  --font-sans: var(--vb-font-sans);
+  --radius-sm: var(--vb-radius-sm);
+  --radius-md: var(--vb-radius-md);
+  --radius-lg: var(--vb-radius-lg);
+  --radius-pill: var(--vb-radius-pill);
+}

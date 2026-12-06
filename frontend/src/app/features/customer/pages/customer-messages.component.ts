@@ -14,47 +14,48 @@ import { Subscription, interval } from 'rxjs';
   imports: [CommonModule, FormsModule, RouterModule, IstDatePipe],
   template: `
     <div class="customer-messages-page">
-      <!-- Header -->
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <h3 class="fw-bold text-navy mb-1">Procurement Messages & Vendor Chat</h3>
-          <p class="text-slate small mb-0">Direct, accredited communication with startup founders and enterprise solution leads</p>
+          <span class="vb-eyebrow">Vendor Inbox</span>
+          <h1 class="vb-page-title">Procurement Messages &amp; Vendor Chat</h1>
+          <p class="vb-page-subtitle">Direct, accredited communication with startup founders and enterprise solution leads</p>
         </div>
-        <div class="mt-3 mt-md-0 d-flex gap-2">
-          <a routerLink="/customer/startups" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+        <div class="d-flex gap-2">
+          <a routerLink="/customer/startups" class="btn btn-outline-navy btn-sm">
             Explore Startups
           </a>
-          <a routerLink="/customer/products" class="btn btn-gold btn-sm rounded-pill px-3">
+          <a routerLink="/customer/products" class="btn btn-gold btn-sm">
             Discover Products
           </a>
         </div>
       </div>
 
       <!-- Main Chat Container -->
-      <div class="card border-0 shadow-sm rounded-4 vb-dash-card overflow-hidden" style="min-height: 600px; height: calc(100vh - 250px); max-height: 800px;">
+      <div class="vb-surface overflow-hidden" style="min-height: 600px; height: calc(100vh - 250px); max-height: 800px;">
         <div class="row g-0 h-100">
 
           <!-- LEFT PANEL: Conversations List -->
           <div
             class="col-12 col-md-5 col-lg-4 border-end d-flex flex-column h-100"
-            [class.d-none]="activePartnerId() && isMobileView()"
-            style="border-color: var(--border-color) !important;">
+            [class.d-none]="activePartnerId() && isMobileView()">
 
             <!-- Search & Filter Bar -->
-            <div class="p-3 border-bottom" style="border-color: var(--border-color) !important;">
+            <div class="p-3 border-bottom">
               <div class="d-flex justify-content-between align-items-center mb-2">
-                <h6 class="fw-bold text-navy mb-0">Conversations</h6>
+                <h6 class="fw-semibold text-navy mb-0">Conversations</h6>
                 @if (unreadTotal() > 0) {
-                  <span class="badge bg-danger rounded-pill px-2 py-1" style="font-size: 0.72rem;">
+                  <span class="badge bg-danger rounded-pill px-2 py-1 font-mono" style="font-size: 0.72rem;">
                     {{ unreadTotal() }} unread
                   </span>
                 }
               </div>
               <div class="input-group input-group-sm">
-                <span class="input-group-text bg-light border-end-0 rounded-start-pill text-muted px-3">🔍</span>
+                <span class="input-group-text bg-transparent border-end-0 text-muted px-3">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </span>
                 <input
                   type="text"
-                  class="form-control bg-light border-start-0 rounded-end-pill ps-0"
+                  class="form-control border-start-0 ps-0"
                   placeholder="Search founder or startup..."
                   [(ngModel)]="searchQuery" />
               </div>
@@ -63,16 +64,19 @@ import { Subscription, interval } from 'rxjs';
             <!-- Thread List -->
             <div class="flex-grow-1 overflow-y-auto p-2 d-flex flex-column gap-1">
               @if (isLoadingList()) {
-                <div class="text-center py-5 text-muted">
-                  <div class="spinner-border spinner-border-sm text-gold mb-2" role="status"></div>
-                  <div class="small">Loading conversations...</div>
+                <div class="p-3">
+                  @for (i of [1,2,3]; track i) {
+                    <div class="vb-skeleton mb-2" style="height: 54px;"></div>
+                  }
                 </div>
               } @else if (filteredConversations().length === 0) {
-                <div class="text-center py-5 px-3 my-auto text-muted">
-                  <div class="fs-2 text-gold mb-2">💬</div>
-                  <h6 class="fw-bold text-navy">No conversations yet</h6>
-                  <p class="text-slate small mb-3">You haven't started any conversations yet. Explore startups and contact a founder to begin.</p>
-                  <a routerLink="/customer/startups" class="btn btn-gold btn-sm rounded-pill px-4">
+                <div class="vb-empty-state my-auto border-0 px-3">
+                  <div class="vb-empty-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                  </div>
+                  <h6 class="fw-semibold text-navy mb-1">No conversations yet</h6>
+                  <p class="text-slate small mb-3">Explore startups and contact a founder to start a vendor thread.</p>
+                  <a routerLink="/customer/startups" class="btn btn-gold btn-sm">
                     Explore Startups
                   </a>
                 </div>
@@ -112,11 +116,11 @@ import { Subscription, interval } from 'rxjs';
                         </span>
                       </div>
                       @if (c.partnerStartupName) {
-                        <div class="small text-gold fw-semibold text-truncate mb-1">
-                          🏢 {{ c.partnerStartupName }}
+                        <div class="small text-gold fw-medium text-truncate mb-1">
+                          {{ c.partnerStartupName }}
                         </div>
                       }
-                      <p class="small mb-0 text-truncate" [class.fw-bold]="c.unreadCount > 0" [class.text-navy]="c.unreadCount > 0" [class.text-slate]="c.unreadCount === 0">
+                      <p class="small mb-0 text-truncate" [class.fw-semibold]="c.unreadCount > 0" [class.text-navy]="c.unreadCount > 0" [class.text-slate]="c.unreadCount === 0">
                         {{ c.lastMessage || 'Click to view messages' }}
                       </p>
                     </div>
@@ -135,23 +139,25 @@ import { Subscription, interval } from 'rxjs';
 
             @if (!activePartnerId()) {
               <!-- Empty State: No Thread Selected -->
-              <div class="text-center py-5 my-auto px-4 text-muted">
-                <div class="fs-1 text-gold mb-3">💬</div>
-                <h4 class="fw-bold text-navy mb-2">Customer Procurement Communications</h4>
+              <div class="vb-empty-state my-auto px-4 border-0">
+                <div class="vb-empty-icon mb-3">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                </div>
+                <h5 class="fw-semibold text-navy mb-2">Customer Procurement Communications</h5>
                 <p class="text-slate small mb-4" style="max-width: 440px; margin: 0 auto;">
                   Select a vendor conversation from the left to start messaging, negotiate enterprise RFPs, or inquire about technical specifications.
                 </p>
                 <div class="d-inline-flex gap-2">
-                  <a routerLink="/customer/startups" class="btn btn-outline-secondary btn-sm rounded-pill px-4">Browse Startups</a>
-                  <a routerLink="/customer/products" class="btn btn-gold btn-sm rounded-pill px-4">Browse Products</a>
+                  <a routerLink="/customer/startups" class="btn btn-outline-navy btn-sm">Browse Startups</a>
+                  <a routerLink="/customer/products" class="btn btn-gold btn-sm">Browse Products</a>
                 </div>
               </div>
             } @else {
               <!-- Thread Header -->
-              <div class="d-flex justify-content-between align-items-center p-3 border-bottom bg-header" style="border-color: var(--border-color) !important;">
+              <div class="d-flex justify-content-between align-items-center p-3 border-bottom bg-header">
                 <div class="d-flex align-items-center gap-3">
                   <!-- Mobile Back Button -->
-                  <button type="button" class="btn btn-sm btn-outline-secondary d-md-none rounded-circle p-1 px-2" (click)="clearActiveThread()">
+                  <button type="button" class="btn btn-sm btn-outline-navy d-md-none rounded-circle p-1 px-2" (click)="clearActiveThread()">
                     ←
                   </button>
                   <div class="vendor-avatar rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
@@ -163,10 +169,10 @@ import { Subscription, interval } from 'rxjs';
                     }
                   </div>
                   <div>
-                    <h6 class="fw-bold text-navy mb-0">{{ activePartnerName() }}</h6>
+                    <h6 class="fw-semibold text-navy mb-0">{{ activePartnerName() }}</h6>
                     <div class="d-flex align-items-center gap-2 small">
                       @if (activePartnerStartup()) {
-                        <span class="text-gold fw-semibold">🏢 {{ activePartnerStartup() }}</span>
+                        <span class="text-gold fw-medium">{{ activePartnerStartup() }}</span>
                         <span class="text-muted">•</span>
                       }
                       <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-0" style="font-size: 0.65rem;">
@@ -177,8 +183,9 @@ import { Subscription, interval } from 'rxjs';
                 </div>
 
                 <div class="d-flex gap-2">
-                  <a routerLink="/customer/demos" class="btn btn-sm btn-outline-secondary rounded-pill d-none d-sm-inline-flex">
-                    📅 Schedule Demo
+                  <a routerLink="/customer/demos" class="btn btn-sm btn-outline-navy d-none d-sm-inline-flex align-items-center gap-1">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    Schedule Demo
                   </a>
                 </div>
               </div>

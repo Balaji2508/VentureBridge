@@ -131,28 +131,31 @@ import { IstDatePipe } from '../../pipes/ist-date.pipe';
   `,
   styles: [`
     .btn-bell {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: 1px solid var(--border-light);
-      background: var(--color-card-primary);
-      color: var(--color-text-navy);
-      transition: all 0.2s ease;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--vb-radius-sm);
+      border: 1px solid var(--vb-border);
+      background: var(--vb-surface);
+      color: var(--vb-ink);
+      padding: 0;
+      transition: all var(--vb-transition);
     }
     .btn-bell:hover {
-      background: var(--color-bg-secondary);
-      border-color: var(--color-gold);
-      color: var(--color-gold);
+      background: var(--vb-surface-subtle);
+      border-color: var(--vb-border-strong);
+      color: var(--vb-accent);
     }
     .notification-panel {
       position: absolute;
-      top: calc(100% + 10px);
+      top: calc(100% + 8px);
       right: 0;
       width: 360px;
       max-width: calc(100vw - 24px);
       z-index: 1065;
-      border-color: var(--border-light) !important;
-      animation: fadeIn 0.15s ease-out;
+      border: 1px solid var(--vb-border) !important;
+      border-radius: var(--vb-radius-md) !important;
+      box-shadow: var(--vb-shadow-md) !important;
+      animation: fadeIn 0.14s ease-out;
     }
     .notification-item {
       cursor: pointer;

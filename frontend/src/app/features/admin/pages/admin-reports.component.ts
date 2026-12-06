@@ -23,34 +23,34 @@ type AdminTab = 'SUPPORT' | 'REPORTS' | 'PROCUREMENT';
   imports: [CommonModule, FormsModule, IstDatePipe, InrCurrencyPipe, StatusBadgeComponent],
   template: `
     <div class="admin-reports-page">
-      <!-- Header -->
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <span class="badge-gold-subtle mb-2 d-inline-block">Governance &amp; Support Operations</span>
-          <h3 class="font-serif fw-bold text-navy mb-1">Reports, Complaints &amp; Procurement Desk</h3>
-          <p class="text-slate small mb-0">
+          <span class="vb-eyebrow">Governance &amp; Support Operations</span>
+          <h1 class="vb-page-title">Reports, Complaints &amp; Procurement Desk</h1>
+          <p class="vb-page-subtitle">
             Centralized desk for user support tickets (Founder, Investor, Customer), platform complaints, and enterprise procurement enquiries
           </p>
         </div>
-        <div class="mt-3 mt-md-0">
-          <button type="button" class="btn btn-outline-navy btn-sm rounded-pill px-3" (click)="refreshCurrentTab()">
-            🔄 Refresh Queue
+        <div>
+          <button type="button" class="btn btn-outline-navy btn-sm d-inline-flex align-items-center gap-1" (click)="refreshCurrentTab()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            Refresh Queue
           </button>
         </div>
       </div>
 
       <!-- Top Navigation Tabs -->
       <div class="d-flex flex-wrap gap-2 mb-4 align-items-center justify-content-between">
-        <div class="btn-group p-1 bg-light rounded-pill border flex-wrap" role="tablist">
+        <div class="vb-segmented" role="tablist">
           <button
             type="button"
             role="tab"
             [attr.aria-selected]="activeTab() === 'SUPPORT'"
-            class="btn btn-sm rounded-pill px-4 py-2 fw-semibold d-flex align-items-center gap-2"
-            [ngClass]="activeTab() === 'SUPPORT' ? 'btn-navy' : 'btn-light border-0 text-slate'"
+            class="d-inline-flex align-items-center gap-2"
+            [class.active]="activeTab() === 'SUPPORT'"
             (click)="activeTab.set('SUPPORT')">
-            <span>🎫 Support Tickets</span>
-            <span class="badge rounded-pill bg-gold text-navy" style="font-size: 0.72rem;">
+            <span>Support Tickets</span>
+            <span class="badge rounded-pill bg-gold text-navy font-mono" style="font-size: 0.7rem;">
               {{ openSupportCount() }}
             </span>
           </button>
@@ -59,11 +59,11 @@ type AdminTab = 'SUPPORT' | 'REPORTS' | 'PROCUREMENT';
             type="button"
             role="tab"
             [attr.aria-selected]="activeTab() === 'REPORTS'"
-            class="btn btn-sm rounded-pill px-4 py-2 fw-semibold d-flex align-items-center gap-2"
-            [ngClass]="activeTab() === 'REPORTS' ? 'btn-navy' : 'btn-light border-0 text-slate'"
+            class="d-inline-flex align-items-center gap-2"
+            [class.active]="activeTab() === 'REPORTS'"
             (click)="activeTab.set('REPORTS')">
-            <span>🛡️ Complaints</span>
-            <span class="badge rounded-pill bg-light text-navy border" style="font-size: 0.72rem;">
+            <span>Complaints</span>
+            <span class="badge rounded-pill bg-subtle text-navy border font-mono" style="font-size: 0.7rem;">
               {{ openReportsCount() }}
             </span>
           </button>
@@ -72,11 +72,11 @@ type AdminTab = 'SUPPORT' | 'REPORTS' | 'PROCUREMENT';
             type="button"
             role="tab"
             [attr.aria-selected]="activeTab() === 'PROCUREMENT'"
-            class="btn btn-sm rounded-pill px-4 py-2 fw-semibold d-flex align-items-center gap-2"
-            [ngClass]="activeTab() === 'PROCUREMENT' ? 'btn-navy' : 'btn-light border-0 text-slate'"
+            class="d-inline-flex align-items-center gap-2"
+            [class.active]="activeTab() === 'PROCUREMENT'"
             (click)="activeTab.set('PROCUREMENT')">
-            <span>📦 Procurement Enquiries</span>
-            <span class="badge rounded-pill bg-light text-navy border" style="font-size: 0.72rem;">
+            <span>Procurement Enquiries</span>
+            <span class="badge rounded-pill bg-subtle text-navy border font-mono" style="font-size: 0.7rem;">
               {{ pendingQueriesCount() }}
             </span>
           </button>
@@ -87,8 +87,8 @@ type AdminTab = 'SUPPORT' | 'REPORTS' | 'PROCUREMENT';
       <!-- TAB 1: SUPPORT TICKETS                     -->
       <!-- ========================================== -->
       @if (activeTab() === 'SUPPORT') {
-        <div class="card border-0 shadow-sm rounded-4 vb-dash-card overflow-hidden">
-          <div class="p-3 border-bottom bg-light d-flex flex-column flex-xl-row gap-3 justify-content-between align-items-xl-center">
+        <div class="vb-surface overflow-hidden">
+          <div class="p-3 border-bottom d-flex flex-column flex-xl-row gap-3 justify-content-between align-items-xl-center">
             <div class="d-flex flex-wrap gap-2 align-items-center">
               <select class="form-select form-select-sm rounded-pill px-3" style="width: 175px;" [(ngModel)]="ticketStatusFilter" (change)="loadSupportTickets()">
                 <option value="ALL">All Statuses</option>
@@ -114,43 +114,48 @@ type AdminTab = 'SUPPORT' | 'REPORTS' | 'PROCUREMENT';
 
             <div class="d-flex gap-2">
               <div class="input-group input-group-sm" style="max-width: 300px;">
-                <span class="input-group-text bg-white border-end-0 rounded-start-pill text-muted">🔍</span>
+                <span class="input-group-text bg-transparent border-end-0 text-muted">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </span>
                 <input
                   type="text"
-                  class="form-control border-start-0 rounded-end-pill"
+                  class="form-control border-start-0"
                   placeholder="Search Ticket ID, user, subject..."
                   [(ngModel)]="ticketSearchQuery"
                   (keyup.enter)="loadSupportTickets()" />
               </div>
-              <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" (click)="loadSupportTickets()">
+              <button type="button" class="btn btn-outline-navy btn-sm" (click)="loadSupportTickets()">
                 Search
               </button>
             </div>
           </div>
 
           @if (isLoadingTickets()) {
-            <div class="text-center py-5">
-              <div class="spinner-border text-gold" role="status"></div>
-              <div class="small text-muted mt-2">Loading support tickets from PostgreSQL...</div>
+            <div class="p-4">
+              @for (i of [1,2,3]; track i) {
+                <div class="vb-skeleton mb-2" style="height: 52px;"></div>
+              }
             </div>
           } @else if (supportTickets().length === 0) {
-            <div class="text-center py-5 text-muted p-4">
-              <div class="fs-1 text-gold mb-2">🎫</div>
-              <h5 class="fw-bold text-navy">No support tickets found</h5>
+            <div class="vb-empty-state">
+              <div class="vb-empty-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+              </div>
+              <h5 class="fw-semibold text-navy mb-1">No support tickets found</h5>
               <p class="text-slate small mb-0">No user Help &amp; Support requests match your current filters.</p>
             </div>
           } @else {
             <div class="table-responsive">
-              <table class="table table-hover align-middle mb-0">
-                <thead class="bg-light">
-                  <tr class="small text-navy">
-                    <th class="ps-4">TICKET ID</th>
-                    <th>REQUESTER &amp; ROLE</th>
-                    <th>CATEGORY</th>
-                    <th>SUBJECT &amp; SUMMARY</th>
-                    <th>STATUS</th>
-                    <th>CREATED (IST)</th>
-                    <th class="text-end pe-4">ACTION</th>
+              <table class="table vb-table table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th class="ps-4">Ticket ID</th>
+                    <th>Requester &amp; Role</th>
+                    <th>Category</th>
+                    <th>Subject &amp; Summary</th>
+                    <th>Status</th>
+                    <th>Created (IST)</th>
+                    <th class="text-end pe-4">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -202,15 +207,19 @@ type AdminTab = 'SUPPORT' | 'REPORTS' | 'PROCUREMENT';
       <!-- TAB 2: COMPLAINTS                          -->
       <!-- ========================================== -->
       @if (activeTab() === 'REPORTS') {
-        <div class="card border-0 shadow-sm rounded-4 vb-dash-card overflow-hidden">
+        <div class="vb-surface overflow-hidden">
           @if (isLoadingReports()) {
-            <div class="text-center py-5">
-              <div class="spinner-border text-gold" role="status"></div>
+            <div class="p-4">
+              @for (i of [1,2,3]; track i) {
+                <div class="vb-skeleton mb-2" style="height: 52px;"></div>
+              }
             </div>
           } @else if (reports().length === 0) {
-            <div class="text-center py-5 text-muted p-4">
-              <div class="fs-1 mb-2">🛡️</div>
-              <h5 class="fw-bold text-navy">All Clear – Zero Complaints</h5>
+            <div class="vb-empty-state">
+              <div class="vb-empty-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+              </div>
+              <h5 class="fw-semibold text-navy mb-1">All Clear — Zero Complaints</h5>
               <p class="text-slate small mb-0">There are currently no platform complaints or moderation reports in the queue.</p>
             </div>
           } @else {
@@ -275,11 +284,11 @@ type AdminTab = 'SUPPORT' | 'REPORTS' | 'PROCUREMENT';
       <!-- TAB 3: CUSTOMER PROCUREMENT ENQUIRIES      -->
       <!-- ========================================== -->
       @if (activeTab() === 'PROCUREMENT') {
-        <div class="card border-0 shadow-sm rounded-4 vb-dash-card overflow-hidden">
-          <div class="p-3 border-bottom bg-light d-flex flex-column flex-md-row gap-3 justify-content-between align-items-md-center">
+        <div class="vb-surface overflow-hidden">
+          <div class="p-3 border-bottom d-flex flex-column flex-md-row gap-3 justify-content-between align-items-md-center">
             <div class="d-flex flex-wrap gap-2 align-items-center">
               <span class="small fw-semibold text-navy">Filter Status:</span>
-              <select class="form-select form-select-sm rounded-pill px-3" style="width: 180px;" [(ngModel)]="statusFilter" (change)="loadProcurementQueries()">
+              <select class="form-select form-select-sm px-3" style="width: 180px;" [(ngModel)]="statusFilter" (change)="loadProcurementQueries()">
                 <option value="ALL">All Statuses</option>
                 <option value="SUBMITTED">Submitted (New)</option>
                 <option value="UNDER_REVIEW">Under Review</option>
@@ -293,55 +302,60 @@ type AdminTab = 'SUPPORT' | 'REPORTS' | 'PROCUREMENT';
 
             <div class="d-flex gap-2">
               <div class="input-group input-group-sm" style="max-width: 320px;">
-                <span class="input-group-text bg-white border-end-0 rounded-start-pill text-muted">🔍</span>
+                <span class="input-group-text bg-transparent border-end-0 text-muted">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </span>
                 <input
                   type="text"
-                  class="form-control border-start-0 rounded-end-pill"
+                  class="form-control border-start-0"
                   placeholder="Search Ref ID, Customer, Subject..."
                   [(ngModel)]="searchQuery"
                   (keyup.enter)="loadProcurementQueries()" />
               </div>
-              <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" (click)="loadProcurementQueries()">
+              <button type="button" class="btn btn-outline-navy btn-sm" (click)="loadProcurementQueries()">
                 Search
               </button>
             </div>
           </div>
 
           @if (isLoadingQueries()) {
-            <div class="text-center py-5">
-              <div class="spinner-border text-gold" role="status"></div>
-              <div class="small text-muted mt-2">Loading procurement enquiries from database...</div>
+            <div class="p-4">
+              @for (i of [1,2,3]; track i) {
+                <div class="vb-skeleton mb-2" style="height: 52px;"></div>
+              }
             </div>
           } @else if (procurementQueries().length === 0) {
-            <div class="text-center py-5 text-muted p-4">
-              <div class="fs-1 text-gold mb-2">📦</div>
-              <h5 class="fw-bold text-navy">No procurement enquiries found</h5>
+            <div class="vb-empty-state">
+              <div class="vb-empty-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+              </div>
+              <h5 class="fw-semibold text-navy mb-1">No procurement enquiries found</h5>
               <p class="text-slate small mb-0">No customer procurement enquiries match your current filter or search criteria.</p>
             </div>
           } @else {
             <div class="table-responsive">
-              <table class="table table-hover align-middle mb-0">
-                <thead class="bg-light">
-                  <tr class="small text-navy">
-                    <th class="ps-4">REF ID</th>
-                    <th>CUSTOMER</th>
-                    <th>CATEGORY</th>
-                    <th>SUBJECT &amp; REQUIREMENT</th>
-                    <th>TARGET</th>
-                    <th>BUDGET / SEATS</th>
-                    <th>STATUS</th>
-                    <th>SUBMITTED (IST)</th>
-                    <th class="text-end pe-4">ACTION</th>
+              <table class="table vb-table table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th class="ps-4">Ref ID</th>
+                    <th>Customer</th>
+                    <th>Category</th>
+                    <th>Subject &amp; Requirement</th>
+                    <th>Target</th>
+                    <th>Budget / Seats</th>
+                    <th>Status</th>
+                    <th>Submitted (IST)</th>
+                    <th class="text-end pe-4">Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   @for (q of procurementQueries(); track q.id) {
                     <tr>
                       <td class="ps-4">
-                        <span class="badge bg-gold text-navy fw-bold">{{ q.referenceId }}</span>
+                        <span class="badge bg-gold text-navy fw-semibold font-mono">{{ q.referenceId }}</span>
                       </td>
                       <td>
-                        <div class="fw-bold text-navy small">{{ q.customerName }}</div>
+                        <div class="fw-semibold text-navy small">{{ q.customerName }}</div>
                         <small class="text-muted">{{ q.customerEmail }}</small>
                       </td>
                       <td>
@@ -353,10 +367,10 @@ type AdminTab = 'SUPPORT' | 'REPORTS' | 'PROCUREMENT';
                       </td>
                       <td>
                         @if (q.startupName) {
-                          <div class="small fw-bold text-navy">🏢 {{ q.startupName }}</div>
+                          <div class="small fw-semibold text-navy">{{ q.startupName }}</div>
                         }
                         @if (q.productName) {
-                          <div class="small text-gold">📦 {{ q.productName }}</div>
+                          <div class="small text-gold">{{ q.productName }}</div>
                         }
                         @if (!q.startupName && !q.productName) {
                           <span class="text-muted small">Platform General</span>

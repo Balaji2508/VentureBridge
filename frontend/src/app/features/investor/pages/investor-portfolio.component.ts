@@ -25,21 +25,21 @@ interface PortfolioCompany {
   imports: [CommonModule, InrCurrencyPipe, InvestorInterestsComponent],
   template: `
     <div class="investor-portfolio-page">
-      <!-- Page Header + Subtle Pill Sub-Navigation -->
-      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4 pb-3 border-bottom">
+      <!-- Page Header + Segmented Sub-Navigation -->
+      <div class="vb-page-header">
         <div>
-          <h3 class="font-serif fw-bold text-navy mb-1">Investment Portfolio & Holdings</h3>
-          <p class="text-slate small mb-0">Track active capital deployed, portfolio valuations, and your investment interests</p>
+          <div class="vb-eyebrow">Holdings &amp; Allocation</div>
+          <h1 class="vb-page-title">Investment Portfolio &amp; Mandate</h1>
+          <p class="vb-page-subtitle">Track deployed capital, portfolio holdings, and your active investment thesis</p>
         </div>
 
         <div class="d-flex flex-wrap align-items-center gap-2">
-          <!-- Subtle Pill / Tag Sub-Navigation -->
-          <div class="portfolio-subnav d-inline-flex align-items-center gap-1 p-1 rounded-pill border" role="tablist" aria-label="Portfolio sections">
+          <div class="vb-segmented" role="tablist" aria-label="Portfolio sections">
             <button
               type="button"
               role="tab"
               [attr.aria-selected]="activeSection() === 'investments'"
-              class="portfolio-pill-tab btn btn-sm rounded-pill px-3 py-1 fw-semibold"
+              class="btn btn-sm"
               [class.active]="activeSection() === 'investments'"
               (click)="activeSection.set('investments')">
               My Investments
@@ -48,15 +48,14 @@ interface PortfolioCompany {
               type="button"
               role="tab"
               [attr.aria-selected]="activeSection() === 'interests'"
-              class="portfolio-pill-tab portfolio-interest-tag btn btn-sm rounded-pill px-3 py-1 fw-semibold d-inline-flex align-items-center gap-2"
+              class="btn btn-sm"
               [class.active]="activeSection() === 'interests'"
               (click)="activeSection.set('interests')">
-              <span class="interest-dot"></span>
-              <span>Investment Interests</span>
+              Investment Interests
             </button>
           </div>
 
-          <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2 small">
+          <span class="status-badge status-accepted tabular-nums">
             Portfolio MOIC: 2.38x
           </span>
         </div>
@@ -89,55 +88,55 @@ interface PortfolioCompany {
         <!-- Macro Portfolio Metrics in INR -->
         <div class="row g-4 mb-4">
           <div class="col-md-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
-              <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem;">TOTAL CAPITAL DEPLOYED</small>
-              <div class="fs-4 fw-bold text-navy mt-1">{{ totalInvested | inrCurrency }}</div>
+            <div class="vb-surface p-4 h-100">
+              <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.04em;">Total Capital Deployed</small>
+              <div class="fs-4 fw-bold text-navy font-mono mt-1">{{ totalInvested | inrCurrency }}</div>
               <small class="text-success small mt-1 d-block">Across {{ companies().length }} Portfolio Entities</small>
             </div>
           </div>
 
           <div class="col-md-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
-              <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem;">CURRENT HOLDING VALUE</small>
-              <div class="fs-4 fw-bold text-gold mt-1">{{ totalValue | inrCurrency }}</div>
+            <div class="vb-surface p-4 h-100">
+              <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.04em;">Current Holding Value</small>
+              <div class="fs-4 fw-bold text-gold font-mono mt-1">{{ totalValue | inrCurrency }}</div>
               <small class="text-success small mt-1 d-block">+138% Unrealized Gain</small>
             </div>
           </div>
 
           <div class="col-md-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
-              <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem;">NET IRR ESTIMATE</small>
-              <div class="fs-4 fw-bold text-success mt-1">34.2%</div>
+            <div class="vb-surface p-4 h-100">
+              <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.04em;">Net IRR Estimate</small>
+              <div class="fs-4 fw-bold text-success font-mono mt-1">34.2%</div>
               <small class="text-muted small mt-1 d-block">Weighted Annualized</small>
             </div>
           </div>
 
           <div class="col-md-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
-              <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem;">MCA COMPLIANCE</small>
-              <div class="fs-4 fw-bold text-navy mt-1">100%</div>
-              <small class="text-success small mt-1 d-block">All SH-7 & PAS-3 Filed</small>
+            <div class="vb-surface p-4 h-100">
+              <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.04em;">MCA Compliance</small>
+              <div class="fs-4 fw-bold text-navy font-mono mt-1">100%</div>
+              <small class="text-success small mt-1 d-block">All SH-7 &amp; PAS-3 Filed</small>
             </div>
           </div>
         </div>
 
         <!-- Portfolio Holdings Table -->
-        <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+        <div class="vb-surface overflow-hidden">
           <div class="p-4 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
-            <h5 class="fw-bold text-navy mb-0">Active Equity Holdings</h5>
+            <h5 class="fw-semibold text-navy mb-0">Active Equity Holdings</h5>
             <span class="text-slate small">All figures in Indian Rupees (INR)</span>
           </div>
           <div class="table-responsive">
-            <table class="table align-middle mb-0">
-              <thead class="bg-light">
-                <tr class="small text-navy">
-                  <th class="ps-4">VENTURE ENTITY</th>
-                  <th>SECTOR</th>
-                  <th>INVESTED (INR)</th>
-                  <th>HOLDING VALUE</th>
-                  <th>EQUITY %</th>
+            <table class="table vb-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th class="ps-4">Venture Entity</th>
+                  <th>Sector</th>
+                  <th>Invested (INR)</th>
+                  <th>Holding Value</th>
+                  <th>Equity %</th>
                   <th>MOIC</th>
-                  <th class="text-end pe-4">STATUS</th>
+                  <th class="text-end pe-4">Status</th>
                 </tr>
               </thead>
               <tbody>

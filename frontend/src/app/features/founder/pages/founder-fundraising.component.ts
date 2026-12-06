@@ -13,80 +13,83 @@ import { StatutoryVerificationModalComponent } from '../../../shared/components/
   imports: [CommonModule, RouterModule, FormsModule, InrCurrencyPipe, StatutoryVerificationModalComponent],
   template: `
     <div class="founder-fundraising-page">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <h3 class="fw-bold text-navy mb-1">Fundraising & Deal Room</h3>
-          <p class="text-slate small mb-0">Manage capital rounds, valuation parameters, and institutional term sheets</p>
+          <div class="vb-eyebrow">Capital Strategy</div>
+          <h1 class="vb-page-title">Fundraising &amp; Deal Room</h1>
+          <p class="vb-page-subtitle">Manage capital rounds, valuation parameters, and institutional term sheets</p>
         </div>
       </div>
 
       @if (isLoading()) {
         <div class="text-center py-5">
-          <div class="spinner-border text-gold" role="status"></div>
+          <div class="spinner-border spinner-border-sm text-gold" role="status"></div>
         </div>
       } @else if (!activeStartup()) {
-        <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
-          <p class="text-slate mb-3">Please register a startup before managing fundraising terms.</p>
-          <a routerLink="/founder/startups" class="btn btn-gold btn-sm mx-auto">Register Startup</a>
+        <div class="vb-empty-state">
+          <p class="text-slate small mb-3">Please register a startup before managing fundraising terms.</p>
+          <a routerLink="/founder/startups" class="btn btn-gold btn-sm">Register Startup</a>
         </div>
       } @else {
 
         <!-- RESTRICTION GUARD: IF NOT VERIFIED -->
         @if (activeStartup()!.verificationStatus !== 'VERIFIED') {
-          <div class="card border-0 shadow-lg rounded-5 p-4 p-md-5 bg-white text-center mb-4" style="border-top: 5px solid #C58A28 !important;">
-            <div class="fs-1 mb-2">🔒</div>
-            <div class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-3 py-1 mb-2">
-              Status: {{ activeStartup()!.verificationStatus }}
+          <div class="vb-surface p-4 p-md-5 text-center mb-4" style="border-top: 3px solid var(--vb-accent-bright);">
+            <div class="vb-kpi-icon vb-kpi-icon-gold mx-auto mb-3">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </div>
-            <h3 class="fw-bold text-navy mb-2">Fundraising Room & Term Sheet Locked</h3>
-            <p class="text-slate small mx-auto mb-4" style="max-width: 620px; line-height: 1.7;">
-              Pursuant to Indian statutory regulations (Ministry of Corporate Affairs & Income Tax Act), startups must possess verified legal entity documentation (MCA CIN/LLPIN and Company PAN) before publishing valuation caps, issuing term sheets, or receiving angel commitments.
+            <div class="mb-2">
+              <span class="status-badge status-pending">Status: {{ activeStartup()!.verificationStatus }}</span>
+            </div>
+            <h4 class="fw-bold text-navy mb-2">Fundraising Room &amp; Term Sheet Locked</h4>
+            <p class="text-slate small mx-auto mb-4" style="max-width: 600px; line-height: 1.65;">
+              Pursuant to Indian statutory regulations (Ministry of Corporate Affairs &amp; Income Tax Act), startups must complete MCA CIN/LLPIN and Company PAN verification before publishing valuation caps or receiving commitments.
             </p>
-            <div class="d-flex justify-content-center gap-2">
-              <button class="btn btn-gold px-4 py-2" (click)="showVerificationModal = true">
-                Submit Statutory Verification Documents
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+              <button type="button" class="btn btn-gold btn-sm" (click)="showVerificationModal = true">
+                Submit Verification Documents
               </button>
-              <a routerLink="/founder/verification" class="btn btn-outline-navy px-4 py-2">
-                Check Verification Desk
+              <a routerLink="/founder/verification" class="btn btn-outline-navy btn-sm">
+                Check Verification Status
               </a>
             </div>
           </div>
         } @else {
           <!-- VERIFIED: ACTIVE FUNDRAISING SUITE -->
-          <div class="alert alert-success rounded-4 p-3 mb-4 d-flex align-items-center gap-3 border-0 bg-success-subtle text-success">
-            <span class="fs-4">✓</span>
+          <div class="alert alert-success rounded-3 p-3 mb-4 d-flex align-items-center gap-3 border">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="flex-shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
             <div>
-              <strong class="d-block">MCA Verified Entity: Eligible for Public Fundraising</strong>
-              <span class="small">CIN: {{ activeStartup()!.cinLlpin }} • PAN: {{ activeStartup()!.companyPan }}</span>
+              <strong class="d-block small">MCA Verified Entity: Eligible for Public Fundraising</strong>
+              <span class="small">CIN: {{ activeStartup()!.cinLlpin }} &middot; PAN: {{ activeStartup()!.companyPan }}</span>
             </div>
           </div>
 
           <!-- Active Round Metrics -->
           <div class="row g-3 mb-4">
             <div class="col-md-3 col-6">
-              <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
-                <span class="text-slate small">Target Round</span>
-                <h4 class="fw-bold text-navy mb-0 mt-1">{{ activeStartup()!.fundingAmountRequired | inrCurrency }}</h4>
+              <div class="vb-surface p-3 h-100">
+                <span class="text-muted small">Target Round</span>
+                <h4 class="fw-bold text-navy mb-0 mt-1 tabular-nums">{{ activeStartup()!.fundingAmountRequired | inrCurrency }}</h4>
                 <span class="text-muted small">{{ activeStartup()!.fundingStage || 'Seed Round' }}</span>
               </div>
             </div>
             <div class="col-md-3 col-6">
-              <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
-                <span class="text-slate small">Valuation Cap</span>
-                <h4 class="fw-bold text-gold mb-0 mt-1">{{ (activeStartup()!.valuation || 150000000) | inrCurrency }}</h4>
+              <div class="vb-surface p-3 h-100">
+                <span class="text-muted small">Valuation Cap</span>
+                <h4 class="fw-bold text-gold mb-0 mt-1 tabular-nums">{{ (activeStartup()!.valuation || 150000000) | inrCurrency }}</h4>
                 <span class="text-muted small">Pre-Money</span>
               </div>
             </div>
             <div class="col-md-3 col-6">
-              <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
-                <span class="text-slate small">Min. Ticket Size</span>
-                <h4 class="fw-bold text-navy mb-0 mt-1">₹10 Lakhs</h4>
+              <div class="vb-surface p-3 h-100">
+                <span class="text-muted small">Min. Ticket Size</span>
+                <h4 class="fw-bold text-navy mb-0 mt-1 tabular-nums">&#8377;10 Lakhs</h4>
                 <span class="text-muted small">Per Syndicate / Angel</span>
               </div>
             </div>
             <div class="col-md-3 col-6">
-              <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
-                <span class="text-slate small">Securities Offered</span>
+              <div class="vb-surface p-3 h-100">
+                <span class="text-muted small">Securities Offered</span>
                 <h4 class="fw-bold text-navy mb-0 mt-1">CCPS</h4>
                 <span class="text-muted small">Compulsory Convertible</span>
               </div>
@@ -94,10 +97,10 @@ import { StatutoryVerificationModalComponent } from '../../../shared/components/
           </div>
 
           <!-- Term Sheet Overview -->
-          <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
-            <h5 class="fw-bold text-navy mb-3">Live Term Sheet & Dilution Model</h5>
+          <div class="vb-surface p-4 mb-4">
+            <h5 class="fw-semibold text-navy mb-3">Live Term Sheet &amp; Dilution Model</h5>
             <div class="table-responsive">
-              <table class="table table-bordered align-middle small mb-0">
+              <table class="table vb-table table-bordered align-middle small mb-0">
                 <thead class="table-light">
                   <tr>
                     <th>Shareholder Class</th>

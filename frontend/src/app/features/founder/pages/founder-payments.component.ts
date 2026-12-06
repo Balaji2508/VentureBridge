@@ -16,15 +16,16 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
   template: `
     <div class="founder-payments-page">
       <!-- Page Header -->
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom gap-3">
+      <div class="vb-page-header">
         <div>
-          <h3 class="fw-bold text-navy mb-1">Payment History &amp; Tax Invoices</h3>
-          <p class="text-slate small mb-0">Actual Razorpay transactions and statutory GST invoices linked to your startup subscriptions</p>
+          <div class="vb-eyebrow">Billing &amp; GST Invoices</div>
+          <h1 class="vb-page-title">Payment History &amp; Tax Invoices</h1>
+          <p class="vb-page-subtitle">Razorpay transactions and statutory GST invoices linked to your startup subscriptions</p>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-2">
           @if (startups().length > 0) {
             <select
-              class="form-select form-select-sm rounded-pill px-3"
+              class="form-select form-select-sm"
               style="width: 220px;"
               [ngModel]="selectedStartupId()"
               (ngModelChange)="onFilterStartup($event)">
@@ -35,15 +36,15 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
             </select>
           }
           @if (payments().length > 0) {
-            <button type="button" class="btn btn-gold btn-sm px-4 rounded-pill" (click)="exportCsvStatement()">
-              📥 Export Statement (CSV)
+            <button type="button" class="btn btn-gold btn-sm" (click)="exportCsvStatement()">
+              Export CSV
             </button>
           }
         </div>
       </div>
 
       @if (exportMessage()) {
-        <div class="alert alert-info border-0 rounded-4 shadow-sm py-2 px-3 mb-3 small d-flex justify-content-between align-items-center">
+        <div class="alert alert-info border rounded-3 py-2 px-3 mb-3 small d-flex justify-content-between align-items-center">
           <span>{{ exportMessage() }}</span>
           <button type="button" class="btn-close btn-sm" (click)="exportMessage.set(null)"></button>
         </div>
@@ -52,58 +53,57 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
       <!-- KPI Summary Cards -->
       <div class="row g-3 mb-4">
         <div class="col-md-3 col-6">
-          <div class="card border-0 shadow-sm rounded-4 p-3 vb-dash-card">
-            <span class="text-slate small fw-semibold">Invoices Issued</span>
-            <h3 class="fw-bold text-navy mb-0 mt-1">{{ verifiedInvoicesCount() }}</h3>
+          <div class="vb-surface p-3 h-100">
+            <span class="text-muted small fw-medium">Invoices Issued</span>
+            <h3 class="fw-bold text-navy mb-0 mt-1 tabular-nums">{{ verifiedInvoicesCount() }}</h3>
             <span class="text-muted" style="font-size: 0.72rem;">Verified paid orders</span>
           </div>
         </div>
         <div class="col-md-3 col-6">
-          <div class="card border-0 shadow-sm rounded-4 p-3 vb-dash-card">
-            <span class="text-slate small fw-semibold">Total Paid</span>
-            <h3 class="fw-bold text-navy mb-0 mt-1">{{ totalPaid() | inrCurrency }}</h3>
+          <div class="vb-surface p-3 h-100">
+            <span class="text-muted small fw-medium">Total Paid</span>
+            <h3 class="fw-bold text-navy mb-0 mt-1 tabular-nums">{{ totalPaid() | inrCurrency }}</h3>
             <span class="text-muted" style="font-size: 0.72rem;">Includes 18% GST</span>
           </div>
         </div>
         <div class="col-md-3 col-6">
-          <div class="card border-0 shadow-sm rounded-4 p-3 vb-dash-card">
-            <span class="text-slate small fw-semibold">Failed Attempts</span>
-            <h3 class="fw-bold text-danger mb-0 mt-1">{{ failedCount() }}</h3>
+          <div class="vb-surface p-3 h-100">
+            <span class="text-muted small fw-medium">Failed Attempts</span>
+            <h3 class="fw-bold text-danger mb-0 mt-1 tabular-nums">{{ failedCount() }}</h3>
             <span class="text-muted" style="font-size: 0.72rem;">Declined or cancelled</span>
           </div>
         </div>
         <div class="col-md-3 col-6">
-          <div class="card border-0 shadow-sm rounded-4 p-3 vb-dash-card">
-            <span class="text-slate small fw-semibold">Platform GSTIN</span>
-            <h5 class="fw-bold text-gold mb-0 mt-2 font-monospace">29AABCV2026B1Z5</h5>
+          <div class="vb-surface p-3 h-100">
+            <span class="text-muted small fw-medium">Platform GSTIN</span>
+            <div class="fw-bold text-gold mt-2 font-monospace small">29AABCV2026B1Z5</div>
             <span class="text-muted" style="font-size: 0.72rem;">Karnataka Jurisdiction</span>
           </div>
         </div>
       </div>
 
       <!-- Transactions Table -->
-      <div class="card border-0 shadow-sm rounded-4 p-4 vb-dash-card">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h5 class="fw-bold text-navy mb-0">Payment Transactions</h5>
+      <div class="vb-surface overflow-hidden">
+        <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center">
+          <h6 class="fw-semibold text-navy mb-0">Payment Transactions</h6>
         </div>
 
         @if (isLoading()) {
           <div class="text-center py-5">
-            <div class="spinner-border text-gold" role="status"></div>
+            <div class="spinner-border spinner-border-sm text-gold" role="status"></div>
             <div class="text-muted mt-2 small">Loading payment records...</div>
           </div>
         } @else if (payments().length === 0) {
-          <div class="text-center py-5 text-muted">
-            <div class="fs-1 text-gold mb-2">🧾</div>
-            <h5 class="fw-bold text-navy">No payment transactions recorded yet</h5>
+          <div class="vb-empty-state border-0">
+            <h5 class="fw-semibold text-navy mb-1">No payment transactions recorded yet</h5>
             <p class="text-slate small mb-0">
-              Your account has no Razorpay payment records yet. Verified subscription payments and generated tax invoices will appear here.
+              Verified Razorpay subscription payments and tax invoices appear here automatically.
             </p>
           </div>
         } @else {
           <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 small">
-              <thead class="table-light">
+            <table class="table vb-table table-hover align-middle mb-0">
+              <thead>
                 <tr>
                   <th>Invoice #</th>
                   <th>Transaction ID</th>
@@ -113,13 +113,13 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
                   <th>18% GST</th>
                   <th>Total (INR)</th>
                   <th>Status</th>
-                  <th>Actions</th>
+                  <th class="text-end">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 @for (p of payments(); track p.transactionId) {
                   <tr>
-                    <td class="fw-bold text-navy font-monospace">
+                    <td class="fw-semibold text-navy font-monospace">
                       {{ hasGeneratedInvoice(p) ? p.invoiceNumber : '—' }}
                     </td>
                     <td>
@@ -131,39 +131,38 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
                         <small class="text-gold">{{ p.startupName }}</small>
                       }
                     </td>
-                    <td>
-                      <span class="text-slate">{{ p.date ? (p.date | istDate:'datetime') : '—' }}</span>
+                    <td class="text-slate tabular-nums">
+                      {{ p.date ? (p.date | istDate:'datetime') : '—' }}
                     </td>
-                    <td>{{ p.baseAmountInr | inrCurrency }}</td>
-                    <td>{{ p.gstAmountInr | inrCurrency }}</td>
-                    <td class="fw-bold text-navy">{{ p.amountInr | inrCurrency }}</td>
+                    <td class="tabular-nums">{{ p.baseAmountInr | inrCurrency }}</td>
+                    <td class="tabular-nums">{{ p.gstAmountInr | inrCurrency }}</td>
+                    <td class="fw-semibold text-navy tabular-nums">{{ p.amountInr | inrCurrency }}</td>
                     <td>
                       <span class="status-badge"
                         [ngClass]="getDisplayStatus(p.status) === 'SUCCESS' ? 'status-accepted' : 'status-rejected'">
                         {{ getDisplayStatus(p.status) }}
                       </span>
                     </td>
-                    <td>
+                    <td class="text-end">
                       @if (hasGeneratedInvoice(p)) {
-                        <div class="d-flex align-items-center gap-1">
+                        <div class="d-inline-flex align-items-center gap-1">
                           <button
                             type="button"
-                            class="btn btn-outline-navy btn-sm py-1 px-3 rounded-pill"
+                            class="btn btn-outline-navy btn-sm"
                             (click)="openInvoiceModal(p)">
-                            View Invoice 📄
+                            Invoice
                           </button>
                           <button
                             type="button"
-                            class="btn btn-outline-secondary btn-sm p-1 px-2 rounded-circle"
+                            class="btn btn-pill-subtle btn-sm px-2"
                             title="Print Tax Receipt"
+                            aria-label="Print Tax Receipt"
                             (click)="downloadReceipt(p)">
-                            📥
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                           </button>
                         </div>
                       } @else {
-                        <span class="text-muted" style="font-size: 0.75rem;">
-                          Payment Failed
-                        </span>
+                        <span class="text-muted small">Payment Failed</span>
                       }
                     </td>
                   </tr>

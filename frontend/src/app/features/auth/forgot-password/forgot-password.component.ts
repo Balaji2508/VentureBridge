@@ -12,14 +12,14 @@ import { getControlErrorMessage, showFieldError } from '../../../core/validators
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterModule, BrandLogoComponent],
   template: `
-    <div class="auth-wrapper d-flex align-items-center justify-content-center py-5 px-3">
-      <div class="auth-card card border-0 shadow-sm rounded-4 p-4 p-md-5 w-100" style="max-width: 480px;">
+    <div class="auth-wrapper min-vh-100 d-flex align-items-center justify-content-center py-5 px-3">
+      <div class="auth-card vb-surface p-4 p-md-5 w-100" style="max-width: 460px;">
 
         <div class="text-center mb-4">
           <div class="d-flex justify-content-center mb-2">
             <app-brand-logo size="md" [showTagline]="false"></app-brand-logo>
           </div>
-          <h3 class="font-serif fw-bold text-navy mt-2 mb-1">Founder Password Recovery</h3>
+          <h1 class="h4 fw-bold text-navy mt-2 mb-1" style="letter-spacing: -0.02em;">Founder Password Recovery</h1>
           <p class="text-slate small mb-0">
             @switch (step()) {
               @case ('email') { Enter your registered Founder email address to receive a 6-digit OTP }
@@ -31,16 +31,16 @@ import { getControlErrorMessage, showFieldError } from '../../../core/validators
         </div>
 
         <!-- Step progress indicator -->
-        <div class="d-flex align-items-center justify-content-between gap-2 mb-4 px-2">
-          <div class="step-pill flex-fill text-center py-1 rounded-pill small fw-semibold"
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-4">
+          <div class="step-pill flex-fill text-center py-1 rounded-pill fw-semibold"
                [ngClass]="step() === 'email' ? 'step-active' : 'step-complete'">
             1. Email
           </div>
-          <div class="step-pill flex-fill text-center py-1 rounded-pill small fw-semibold"
+          <div class="step-pill flex-fill text-center py-1 rounded-pill fw-semibold"
                [ngClass]="step() === 'otp' ? 'step-active' : (step() === 'reset' || step() === 'done' ? 'step-complete' : 'step-idle')">
             2. Verify OTP
           </div>
-          <div class="step-pill flex-fill text-center py-1 rounded-pill small fw-semibold"
+          <div class="step-pill flex-fill text-center py-1 rounded-pill fw-semibold"
                [ngClass]="step() === 'reset' ? 'step-active' : (step() === 'done' ? 'step-complete' : 'step-idle')">
             3. New Password
           </div>
@@ -258,45 +258,34 @@ import { getControlErrorMessage, showFieldError } from '../../../core/validators
   `,
   styles: [`
     .auth-wrapper {
-      background: var(--color-bg-secondary);
-      min-height: 100vh;
+      background:
+        radial-gradient(60% 50% at 50% 0%, var(--vb-accent-tint), transparent 65%),
+        var(--vb-canvas);
     }
     .auth-card {
-      background-color: var(--color-card-primary);
-      border: 1px solid var(--border-color) !important;
-      color: var(--color-text-primary);
+      border-radius: var(--vb-radius-lg) !important;
+      box-shadow: var(--vb-shadow-md) !important;
     }
     .step-pill {
       font-size: 0.72rem;
-      border: 1px solid var(--border-color);
+      border: 1px solid var(--vb-border);
     }
     .step-active {
-      background: rgba(197, 138, 40, 0.16);
-      color: var(--color-gold);
-      border-color: var(--color-gold);
+      background: var(--vb-accent-tint);
+      color: var(--vb-accent);
+      border-color: var(--vb-accent-bright);
     }
     .step-complete {
-      background: rgba(22, 163, 74, 0.14);
-      color: #16a34a;
-      border-color: rgba(22, 163, 74, 0.35);
+      background: var(--vb-success-bg);
+      color: var(--vb-success);
+      border-color: var(--vb-success-border);
     }
     .step-idle {
-      color: var(--color-text-muted);
+      color: var(--vb-ink-muted);
       background: transparent;
     }
     .tracking-widest {
       letter-spacing: 0.35rem;
-    }
-    .form-control {
-      background-color: var(--color-card-primary);
-      color: var(--color-text-primary);
-      border-color: var(--border-color);
-    }
-    .form-control:focus {
-      background-color: var(--color-card-primary);
-      color: var(--color-text-primary);
-      border-color: var(--color-gold);
-      box-shadow: 0 0 0 0.2rem rgba(233, 184, 95, 0.25);
     }
   `]
 })

@@ -19,20 +19,22 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
   imports: [CommonModule, FormsModule, RouterModule, ReactiveFormsModule, InrCurrencyPipe, StatutoryVerificationModalComponent],
   template: `
     <div class="founder-startups-page">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <h3 class="fw-bold text-navy mb-1">My Startups</h3>
-          <p class="text-slate small mb-0">Manage registered entities, statutory filings, lifecycle status, and startup subscriptions</p>
+          <div class="vb-eyebrow">Venture Registry</div>
+          <h1 class="vb-page-title">My Startups</h1>
+          <p class="vb-page-subtitle">Manage registered entities, statutory filings, lifecycle status, and startup subscriptions</p>
         </div>
-        <div class="mt-3 mt-md-0">
-          <button type="button" class="btn btn-gold btn-sm px-4 py-2 rounded-pill fw-semibold" (click)="openCreateModal()">
-            + Register New Startup
+        <div>
+          <button type="button" class="btn btn-gold btn-sm" (click)="openCreateModal()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Register Startup</span>
           </button>
         </div>
       </div>
 
       @if (actionFeedback()) {
-        <div class="alert border-0 rounded-4 shadow-sm py-2 px-3 mb-4 small d-flex justify-content-between align-items-center"
+        <div class="alert border rounded-3 py-2 px-3 mb-4 small d-flex justify-content-between align-items-center"
              [ngClass]="actionFeedback()!.type === 'error' ? 'alert-danger' : 'alert-success'">
           <span>{{ actionFeedback()!.text }}</span>
           <button type="button" class="btn-close btn-sm" (click)="actionFeedback.set(null)"></button>
@@ -41,42 +43,51 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
 
       <!-- Startups Grid -->
       @if (isLoading()) {
-        <div class="text-center py-5">
-          <div class="spinner-border text-gold" role="status"></div>
-          <p class="text-slate small mt-2">Loading startups...</p>
+        <div class="row g-4">
+          @for (n of [1, 2]; track n) {
+            <div class="col-lg-6">
+              <div class="vb-surface p-4" style="height: 260px;">
+                <div class="vb-skeleton mb-3" style="width: 45%; height: 20px;"></div>
+                <div class="vb-skeleton mb-2" style="width: 70%; height: 24px;"></div>
+                <div class="vb-skeleton mb-4" style="width: 100%; height: 80px;"></div>
+              </div>
+            </div>
+          }
         </div>
       } @else if (startups().length === 0) {
-        <div class="card border-0 shadow-sm rounded-4 p-5 text-center vb-dash-card my-3">
-          <div class="fs-1 text-gold mb-2">🚀</div>
-          <h4 class="fw-bold text-navy">No Startups Registered Yet</h4>
+        <div class="vb-empty-state my-3">
+          <div class="vb-kpi-icon vb-kpi-icon-gold mx-auto mb-3">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <h5 class="fw-semibold text-navy mb-1">No Startups Registered Yet</h5>
           <p class="text-slate small mb-3">
             Register your venture, compare subscription plans, and complete statutory verification to unlock investor discovery.
           </p>
-          <button type="button" class="btn btn-gold btn-sm mx-auto rounded-pill px-4" (click)="openCreateModal()">
-            + Register Your First Startup
+          <button type="button" class="btn btn-gold btn-sm" (click)="openCreateModal()">
+            Register First Startup
           </button>
         </div>
       } @else {
         <div class="row g-4">
           @for (st of startups(); track st.id) {
             <div class="col-lg-6">
-              <div class="card h-100 border-0 rounded-4 shadow-sm p-4 vb-dash-card d-flex flex-column justify-content-between"
+              <div class="vb-surface vb-dash-card-hover h-100 p-4 d-flex flex-column justify-content-between"
                    [class.inactive-startup-card]="st.status === 'INACTIVE'">
                 <div>
                   <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
                     <div class="d-flex flex-wrap align-items-center gap-1">
-                      <span class="badge bg-light text-navy border px-2 py-1 rounded-pill small">{{ st.industry }}</span>
-                      <span class="badge rounded-pill px-2 py-1 border small"
-                            [ngClass]="st.status === 'INACTIVE' ? 'bg-secondary-subtle text-secondary border-secondary-subtle' : 'bg-success-subtle text-success border-success-subtle'">
+                      <span class="badge bg-light text-navy border px-2 py-1 rounded-pill" style="font-size: 0.72rem;">{{ st.industry }}</span>
+                      <span class="status-badge"
+                            [ngClass]="st.status === 'INACTIVE' ? 'status-inactive' : 'status-active'">
                         {{ st.status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE' }}
                       </span>
                       @if (getStartupPlan(st.id); as planSub) {
-                        <span class="badge bg-gold-subtle border rounded-pill px-2 py-1 small fw-semibold">
-                          ★ {{ planSub.plan.name }}
+                        <span class="badge-gold-subtle" style="font-size: 0.7rem;">
+                          {{ planSub.plan.name }}
                         </span>
                       } @else {
-                        <span class="badge bg-light text-muted border rounded-pill px-2 py-1 small">
-                          No Active Plan
+                        <span class="badge bg-light text-muted border rounded-pill px-2 py-1" style="font-size: 0.7rem;">
+                          Free Tier
                         </span>
                       }
                     </div>
@@ -85,70 +96,68 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
                     </span>
                   </div>
 
-                  <h4 class="fw-bold text-navy mb-1">{{ st.name }}</h4>
+                  <h5 class="fw-bold text-navy mb-1">{{ st.name }}</h5>
                   <p class="text-slate small mb-3">{{ st.shortDescription }}</p>
 
-                  <div class="bg-light p-3 rounded-3 mb-3 small">
+                  <div class="vb-subtle-card border rounded-3 p-3 mb-3 small">
                     <div class="d-flex justify-content-between mb-1">
-                      <span class="text-muted">Legal Entity:</span>
+                      <span class="text-muted">Legal Entity</span>
                       <strong class="text-navy">{{ st.entityType || 'Pending' }}</strong>
                     </div>
                     <div class="d-flex justify-content-between mb-1">
-                      <span class="text-muted">MCA CIN/LLPIN:</span>
-                      <code>{{ st.cinLlpin || 'Not submitted' }}</code>
+                      <span class="text-muted">MCA CIN/LLPIN</span>
+                      <code class="text-navy">{{ st.cinLlpin || 'Not submitted' }}</code>
                     </div>
                     <div class="d-flex justify-content-between mb-1">
-                      <span class="text-muted">Company PAN:</span>
-                      <code>{{ st.companyPan || 'Not submitted' }}</code>
+                      <span class="text-muted">Company PAN</span>
+                      <code class="text-navy">{{ st.companyPan || 'Not submitted' }}</code>
                     </div>
-                    <div class="d-flex justify-content-between pt-1 border-top mt-1">
-                      <span class="text-muted">Funding Target:</span>
-                      <strong class="text-navy">{{ st.fundingAmountRequired | inrCurrency }}</strong>
+                    <div class="d-flex justify-content-between pt-2 border-top mt-2">
+                      <span class="text-muted">Funding Target</span>
+                      <strong class="text-navy tabular-nums">{{ st.fundingAmountRequired | inrCurrency }}</strong>
                     </div>
                   </div>
                 </div>
 
                 <!-- Action Toolbar -->
-                <div class="pt-3 border-top mt-auto d-flex flex-column gap-2">
-                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <div class="d-flex flex-wrap gap-2">
-                      <button type="button" class="btn btn-outline-navy btn-sm rounded-pill px-3" (click)="openEditModal(st)">
-                        ✏️ Edit
-                      </button>
-                      <button type="button" class="btn btn-outline-navy btn-sm rounded-pill px-3" (click)="selectedStartupForVerification = st">
-                        {{ st.verificationStatus === 'VERIFIED' ? 'Update MCA' : 'Verify Entity' }}
-                      </button>
-                      <a [routerLink]="['/founder/subscription']" [queryParams]="{ startupId: st.id }" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
-                        ⭐ {{ getStartupPlan(st.id) ? 'Manage Plan' : 'Select Plan' }}
-                      </a>
-                    </div>
+                <div class="pt-3 border-top mt-auto d-flex flex-wrap justify-content-between align-items-center gap-2">
+                  <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-outline-navy btn-sm" (click)="openEditModal(st)">
+                      Edit
+                    </button>
+                    <button type="button" class="btn btn-outline-navy btn-sm" (click)="selectedStartupForVerification = st">
+                      {{ st.verificationStatus === 'VERIFIED' ? 'Update MCA' : 'Verify Entity' }}
+                    </button>
+                    <a [routerLink]="['/founder/subscription']" [queryParams]="{ startupId: st.id }" class="btn btn-pill-subtle btn-sm">
+                      {{ getStartupPlan(st.id) ? 'Manage Plan' : 'Select Plan' }}
+                    </a>
+                  </div>
 
-                    <div class="d-flex gap-2">
-                      @if (st.status === 'INACTIVE') {
-                        <button
-                          type="button"
-                          class="btn btn-outline-success btn-sm rounded-pill px-3"
-                          [disabled]="busyStartupId() === st.id"
-                          (click)="reactivateStartup(st)">
-                          Reactivate
-                        </button>
-                      } @else {
-                        <button
-                          type="button"
-                          class="btn btn-outline-warning btn-sm rounded-pill px-3"
-                          [disabled]="busyStartupId() === st.id"
-                          (click)="confirmDeactivate(st)">
-                          Deactivate
-                        </button>
-                      }
+                  <div class="d-flex gap-2">
+                    @if (st.status === 'INACTIVE') {
                       <button
                         type="button"
-                        class="btn btn-outline-danger btn-sm rounded-pill px-3"
+                        class="btn btn-outline-success btn-sm"
                         [disabled]="busyStartupId() === st.id"
-                        (click)="confirmDelete(st)">
-                        Delete
+                        (click)="reactivateStartup(st)">
+                        Reactivate
                       </button>
-                    </div>
+                    } @else {
+                      <button
+                        type="button"
+                        class="btn btn-outline-warning btn-sm"
+                        [disabled]="busyStartupId() === st.id"
+                        (click)="confirmDeactivate(st)">
+                        Deactivate
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      class="btn btn-outline-danger btn-sm"
+                      [disabled]="busyStartupId() === st.id"
+                      (click)="confirmDelete(st)">
+                      Delete
+                    </button>
                   </div>
                 </div>
               </div>

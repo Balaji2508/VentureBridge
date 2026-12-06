@@ -16,59 +16,61 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
   template: `
     <div class="founder-products-page">
       <!-- Page Header -->
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <h3 class="fw-bold text-navy mb-1">Manage Products & Offerings</h3>
-          <p class="text-slate small mb-0">Showcase B2B SaaS, AI APIs, and enterprise solutions to corporate customers and investors</p>
+          <div class="vb-eyebrow">Product Catalog</div>
+          <h1 class="vb-page-title">Products &amp; Solutions</h1>
+          <p class="vb-page-subtitle">Showcase B2B SaaS, AI APIs, and enterprise solutions to corporate buyers and investors</p>
         </div>
-        <div class="mt-3 mt-md-0">
-          <button class="btn btn-gold btn-sm px-4 py-2" (click)="openAddProductModal()">
-            + Add New Product
+        <div>
+          <button type="button" class="btn btn-gold btn-sm" (click)="openAddProductModal()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Add Product</span>
           </button>
         </div>
       </div>
 
       <!-- Published Products Grid -->
-      <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+      <div class="vb-surface p-4 mb-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
           <div class="d-flex align-items-center gap-2">
-            <h5 class="fw-bold text-navy mb-0">Catalog Products</h5>
-            <span class="badge bg-light text-navy border rounded-pill">{{ products().length }} Products</span>
+            <h5 class="fw-semibold text-navy mb-0">Catalog Products</h5>
+            <span class="badge bg-light text-navy border rounded-pill tabular-nums" style="font-size: 0.72rem;">{{ products().length }}</span>
           </div>
         </div>
 
         @if (isLoading()) {
           <div class="text-center py-5">
-            <div class="spinner-border text-gold" role="status"></div>
+            <div class="spinner-border spinner-border-sm text-gold" role="status"></div>
             <div class="text-muted mt-2 small">Loading your catalog...</div>
           </div>
         } @else if (products().length === 0) {
-          <div class="text-center py-5 text-muted">
-            <div class="fs-1 text-gold mb-2">📦</div>
-            <h5 class="fw-bold text-navy">No products listed yet</h5>
+          <div class="vb-empty-state">
+            <div class="vb-kpi-icon vb-kpi-icon-gold mx-auto mb-3">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+            </div>
+            <h5 class="fw-semibold text-navy mb-1">No products listed yet</h5>
             <p class="text-slate small mb-3">Add your B2B SaaS, enterprise platform, or API offering to receive enterprise demo enquiries.</p>
-            <button class="btn btn-gold btn-sm px-4 py-2" (click)="openAddProductModal()">
-              + Add First Product
+            <button type="button" class="btn btn-gold btn-sm" (click)="openAddProductModal()">
+              Add First Product
             </button>
           </div>
         } @else {
           <div class="row g-4">
             @for (p of products(); track p.id) {
               <div class="col-md-6 col-xl-4">
-                <div class="card h-100 border rounded-4 shadow-sm bg-white product-card overflow-hidden d-flex flex-column justify-content-between">
+                <div class="vb-surface vb-dash-card-hover h-100 overflow-hidden d-flex flex-column justify-content-between">
                   <div>
-                    <!-- Product Image / Banner -->
-                    <div class="product-banner position-relative bg-light border-bottom d-flex align-items-center justify-content-center overflow-hidden" style="height: 140px;">
+                    <div class="product-banner position-relative bg-light border-bottom d-flex align-items-center justify-content-center overflow-hidden" style="height: 132px;">
                       @if (p.imageUrl || p.thumbnailUrl) {
                         <img [src]="p.imageUrl || p.thumbnailUrl" [alt]="p.name" class="w-100 h-100 object-fit-cover" />
                       } @else {
-                        <div class="text-center p-3 text-muted">
-                          <div class="fs-2 mb-1">💼</div>
-                          <span class="small fw-semibold text-slate">{{ p.name }}</span>
+                        <div class="text-center p-3 text-muted d-flex flex-column align-items-center gap-1">
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                          <span class="small fw-medium text-slate">{{ p.name }}</span>
                         </div>
                       }
 
-                      <!-- Status Badge -->
                       <span class="position-absolute top-0 end-0 m-2 status-badge" [ngClass]="p.isActive !== false ? 'status-active' : 'status-inactive'">
                         {{ p.isActive !== false ? 'Active' : 'Inactive' }}
                       </span>
@@ -76,7 +78,7 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
 
                     <div class="p-3">
                       <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="badge bg-light text-navy border small">{{ p.category || p.categoryName || 'Enterprise SaaS' }}</span>
+                        <span class="badge bg-light text-navy border" style="font-size: 0.7rem;">{{ p.category || p.categoryName || 'Enterprise SaaS' }}</span>
                         <span class="text-muted small text-truncate" style="max-width: 140px;" title="{{ p.startupName }}">{{ p.startupName }}</span>
                       </div>
 
@@ -86,36 +88,36 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
                       }
                       <p class="text-slate small mb-3 text-truncate-2">{{ p.description }}</p>
 
-                      <div class="d-flex justify-content-between align-items-center bg-subtle p-2 rounded-3 small mb-2">
+                      <div class="d-flex justify-content-between align-items-center vb-subtle-card border p-2 rounded-3 small mb-2">
                         <span class="text-muted">{{ p.pricingModel || 'Subscription' }}</span>
-                        <span class="fw-bold text-navy">
+                        <span class="fw-bold text-navy tabular-nums">
                           {{ (p.price || p.startingPrice || 0) | inrCurrency }}
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  <!-- Card Action Footer -->
-                  <div class="p-3 pt-0 border-top mt-auto bg-white">
+                  <div class="p-3 pt-0 border-top mt-auto">
                     <div class="d-flex gap-2 pt-3">
                       <button
                         type="button"
-                        class="btn btn-outline-navy btn-sm flex-grow-1 rounded-pill"
+                        class="btn btn-outline-navy btn-sm flex-grow-1"
                         (click)="openDetailsModal(p)">
                         Details
                       </button>
                       <button
                         type="button"
-                        class="btn btn-outline-secondary btn-sm flex-grow-1 rounded-pill"
+                        class="btn btn-pill-subtle btn-sm flex-grow-1"
                         (click)="openEditProductModal(p)">
                         Edit
                       </button>
                       <button
                         type="button"
-                        class="btn btn-outline-danger btn-sm p-1 px-2 rounded-circle"
+                        class="btn btn-outline-danger btn-sm px-2"
                         title="Delete Product"
+                        aria-label="Delete Product"
                         (click)="confirmDeleteProduct(p)">
-                        🗑️
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                       </button>
                     </div>
                   </div>

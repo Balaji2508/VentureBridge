@@ -17,36 +17,39 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
   template: `
     <div class="founder-pitch-desk-page">
       <!-- Page Header -->
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom gap-3">
+      <div class="vb-page-header">
         <div>
-          <h3 class="fw-bold text-navy mb-1">Pitch Desk &amp; Deal Flow Room</h3>
-          <p class="text-slate small mb-0">
-            Evaluate institutional investor pitch requests, manage confidential PDF pitch decks, and control version access
+          <div class="vb-eyebrow">Data Room &amp; Diligence</div>
+          <h1 class="vb-page-title">Pitch Desk &amp; Deal Flow Room</h1>
+          <p class="vb-page-subtitle">
+            Manage confidential PDF pitch decks, approve investor diligence requests, and audit document access
           </p>
         </div>
-        <div class="d-flex flex-wrap gap-2">
-          <button
-            type="button"
-            class="btn btn-sm px-3 rounded-pill"
-            [ngClass]="activeTab === 'deck' ? 'btn-navy' : 'btn-outline-navy'"
-            (click)="activeTab = 'deck'">
-            📑 Active Investor Presentation
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm px-4 rounded-pill"
-            [ngClass]="activeTab === 'requests' ? 'btn-gold' : 'btn-outline-secondary'"
-            (click)="activeTab = 'requests'">
-            📥 Pitch Requests Desk ({{ pitchRequests().length }})
-          </button>
-          <a routerLink="/founder/fundraising" class="btn btn-outline-secondary btn-sm px-3 rounded-pill">
-            💰 Fundraising &amp; Terms
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="vb-segmented">
+            <button
+              type="button"
+              class="btn btn-sm"
+              [class.active]="activeTab === 'deck'"
+              (click)="activeTab = 'deck'">
+              Active Presentation
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm"
+              [class.active]="activeTab === 'requests'"
+              (click)="activeTab = 'requests'">
+              Pitch Requests ({{ pitchRequests().length }})
+            </button>
+          </div>
+          <a routerLink="/founder/fundraising" class="btn btn-pill-subtle btn-sm">
+            Fundraising Terms
           </a>
         </div>
       </div>
 
       @if (actionFeedback()) {
-        <div class="alert border-0 rounded-4 shadow-sm py-2 px-3 mb-4 small d-flex justify-content-between align-items-center"
+        <div class="alert border rounded-3 py-2 px-3 mb-4 small d-flex justify-content-between align-items-center"
              [ngClass]="actionFeedback()!.type === 'error' ? 'alert-danger' : 'alert-success'">
           <span>{{ actionFeedback()!.text }}</span>
           <button type="button" class="btn-close btn-sm" (click)="actionFeedback.set(null)"></button>
@@ -56,30 +59,30 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
       <!-- KPI Summary Cards -->
       <div class="row g-3 mb-4">
         <div class="col-md-3 col-6">
-          <div class="card border-0 shadow-sm rounded-4 p-3 vb-dash-card">
-            <span class="text-slate small fw-semibold">Total Requests</span>
-            <h3 class="fw-bold text-navy mb-0 mt-1">{{ pitchRequests().length }}</h3>
+          <div class="vb-surface p-3 h-100">
+            <span class="text-muted small fw-medium">Total Requests</span>
+            <h3 class="fw-bold text-navy mb-0 mt-1 tabular-nums">{{ pitchRequests().length }}</h3>
             <span class="text-muted" style="font-size: 0.72rem;">Deal opportunities</span>
           </div>
         </div>
         <div class="col-md-3 col-6">
-          <div class="card border-0 shadow-sm rounded-4 p-3 vb-dash-card">
-            <span class="text-slate small fw-semibold">Pending Review</span>
-            <h3 class="fw-bold text-warning-emphasis mb-0 mt-1">{{ countByStatus('PENDING') }}</h3>
-            <span class="text-muted" style="font-size: 0.72rem;">Awaiting your response</span>
+          <div class="vb-surface p-3 h-100">
+            <span class="text-muted small fw-medium">Pending Review</span>
+            <h3 class="fw-bold text-warning-emphasis mb-0 mt-1 tabular-nums">{{ countByStatus('PENDING') }}</h3>
+            <span class="text-muted" style="font-size: 0.72rem;">Awaiting response</span>
           </div>
         </div>
         <div class="col-md-3 col-6">
-          <div class="card border-0 shadow-sm rounded-4 p-3 vb-dash-card">
-            <span class="text-slate small fw-semibold">Accepted / Pitched</span>
-            <h3 class="fw-bold text-success mb-0 mt-1">{{ countByStatus('ACCEPTED') + countByStatus('COMPLETED') }}</h3>
+          <div class="vb-surface p-3 h-100">
+            <span class="text-muted small fw-medium">Accepted / Pitched</span>
+            <h3 class="fw-bold text-success mb-0 mt-1 tabular-nums">{{ countByStatus('ACCEPTED') + countByStatus('COMPLETED') }}</h3>
             <span class="text-muted" style="font-size: 0.72rem;">Approved investor access</span>
           </div>
         </div>
         <div class="col-md-3 col-6">
-          <div class="card border-0 shadow-sm rounded-4 p-3 vb-dash-card">
-            <span class="text-slate small fw-semibold">Pitch Deck Versions</span>
-            <h3 class="fw-bold text-gold mb-0 mt-1">{{ pitchDecks().length }}</h3>
+          <div class="vb-surface p-3 h-100">
+            <span class="text-muted small fw-medium">Pitch Deck Versions</span>
+            <h3 class="fw-bold text-gold mb-0 mt-1 tabular-nums">{{ pitchDecks().length }}</h3>
             <span class="text-muted" style="font-size: 0.72rem;">{{ activeDeck() ? 'Active: v' + (activeDeck()?.versionNumber || 1) : 'No active deck' }}</span>
           </div>
         </div>
@@ -87,23 +90,23 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
 
       @if (activeTab === 'requests') {
         <!-- PITCH REQUESTS DESK -->
-        <div class="card border-0 shadow-sm rounded-4 p-4 vb-dash-card mb-4">
+        <div class="vb-surface p-4 mb-4">
           <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
             <div class="d-flex align-items-center gap-2">
-              <h5 class="fw-bold text-navy mb-0">Incoming Investor Pitch Requests</h5>
-              <span class="badge bg-light text-navy border rounded-pill">{{ filteredRequests().length }} Deals</span>
+              <h5 class="fw-semibold text-navy mb-0">Incoming Investor Pitch Requests</h5>
+              <span class="badge bg-subtle text-navy border rounded-pill font-mono">{{ filteredRequests().length }} Deals</span>
             </div>
 
             <div class="d-flex flex-wrap gap-2">
               <input
                 type="text"
-                class="form-control form-control-sm rounded-pill px-3"
+                class="form-control form-control-sm px-3"
                 style="width: 220px;"
                 placeholder="Search investor, fund, startup..."
                 [(ngModel)]="searchQuery"
                 (ngModelChange)="applyFilter()" />
 
-              <select class="form-select form-select-sm rounded-pill" style="width: 150px;" [(ngModel)]="statusFilter" (ngModelChange)="applyFilter()">
+              <select class="form-select form-select-sm" style="width: 150px;" [(ngModel)]="statusFilter" (ngModelChange)="applyFilter()">
                 <option value="ALL">All Statuses</option>
                 <option value="PENDING">Pending</option>
                 <option value="ACCEPTED">Accepted</option>
@@ -115,14 +118,17 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
           </div>
 
           @if (isLoading()) {
-            <div class="text-center py-5">
-              <div class="spinner-border text-gold" role="status"></div>
-              <div class="text-muted mt-2 small">Loading pitch desk...</div>
+            <div class="py-3">
+              @for (i of [1,2,3]; track i) {
+                <div class="vb-skeleton mb-2" style="height: 52px;"></div>
+              }
             </div>
           } @else if (filteredRequests().length === 0) {
-            <div class="text-center py-5 text-muted">
-              <div class="fs-1 text-gold mb-2">🤝</div>
-              <h5 class="fw-bold text-navy">No pitch requests found</h5>
+            <div class="vb-empty-state border-0">
+              <div class="vb-empty-icon mb-2">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              </div>
+              <h5 class="fw-semibold text-navy mb-1">No pitch requests found</h5>
               <p class="text-slate small mb-0">When accredited venture funds request pitch sessions, they will be listed here.</p>
             </div>
           } @else {
@@ -203,19 +209,21 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
       @if (activeTab === 'deck') {
         <!-- Startup Switcher & Upload Header -->
         @if (startups().length === 0) {
-          <div class="card border-0 shadow-sm rounded-4 p-5 text-center vb-dash-card">
-            <div class="fs-1 text-gold mb-2">📊</div>
-            <h5 class="fw-bold text-navy">Register a Startup First</h5>
+          <div class="vb-surface vb-empty-state">
+            <div class="vb-empty-icon mb-2">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+            </div>
+            <h5 class="fw-semibold text-navy mb-1">Register a Startup First</h5>
             <p class="text-slate small mb-3">Create a startup entity under My Startups before uploading an investor pitch deck.</p>
-            <a routerLink="/founder/startups" class="btn btn-gold btn-sm rounded-pill px-4 mx-auto">Go to My Startups</a>
+            <a routerLink="/founder/startups" class="btn btn-gold btn-sm mx-auto">Go to My Startups</a>
           </div>
         } @else {
-          <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 vb-dash-card d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+          <div class="vb-surface p-3 mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
             <div class="d-flex align-items-center gap-2 flex-wrap">
               <label class="small fw-semibold text-navy mb-0" for="deck-startup-select">Startup Presentation Vault:</label>
               <select
                 id="deck-startup-select"
-                class="form-select form-select-sm rounded-pill px-3"
+                class="form-select form-select-sm px-3"
                 style="width: 260px;"
                 [ngModel]="activeStartup()?.id"
                 (ngModelChange)="onSelectStartup($event)">
@@ -225,12 +233,13 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
               </select>
             </div>
             <div class="d-flex flex-wrap gap-2">
-              <button type="button" class="btn btn-gold btn-sm rounded-pill px-4 fw-semibold" (click)="openUploadModal(false)">
+              <button type="button" class="btn btn-gold btn-sm fw-semibold" (click)="openUploadModal(false)">
                 + Upload New Pitch Deck
               </button>
               @if (activeDeck()) {
-                <button type="button" class="btn btn-outline-navy btn-sm rounded-pill px-3" (click)="openUploadModal(true)">
-                  🔄 Replace Active Deck
+                <button type="button" class="btn btn-outline-navy btn-sm d-inline-flex align-items-center gap-1" (click)="openUploadModal(true)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                  Replace Active Deck
                 </button>
               }
             </div>
@@ -240,11 +249,11 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
           <div class="row g-4 mb-4">
             <!-- Active Presentation Deck -->
             <div class="col-lg-8">
-              <div class="card border-0 shadow-sm rounded-4 p-4 vb-dash-card h-100">
+              <div class="vb-surface p-4 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                  <h5 class="fw-bold text-navy mb-0">Active Investor Presentation</h5>
+                  <h5 class="fw-semibold text-navy mb-0">Active Investor Presentation</h5>
                   @if (activeDeck(); as deck) {
-                    <span class="status-badge status-verified">
+                    <span class="status-badge status-verified font-mono">
                       v{{ deck.versionNumber || 1 }} • {{ deck.isPrivate === false ? 'Public' : 'Private (Approved Investors)' }}
                     </span>
                   } @else {
@@ -253,38 +262,41 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
                 </div>
 
                 @if (isLoadingDecks()) {
-                  <div class="text-center py-5">
-                    <div class="spinner-border text-gold" role="status"></div>
-                    <div class="small text-slate mt-2">Loading presentation files...</div>
+                  <div class="py-4">
+                    <div class="vb-skeleton" style="height: 220px;"></div>
                   </div>
                 } @else if (activeDeck(); as deck) {
-                  <div class="p-4 p-md-5 text-center bg-light rounded-4 border mb-4">
-                    <div class="display-4 text-gold mb-2">📑</div>
+                  <div class="p-4 p-md-5 text-center vb-subtle-card rounded-3 border mb-4">
+                    <div class="vb-empty-icon mx-auto mb-3">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                    </div>
                     <h4 class="font-serif fw-bold text-navy mb-1">{{ deck.title }}</h4>
                     @if (deck.description) {
                       <p class="text-slate small mb-2 mx-auto" style="max-width: 540px;">{{ deck.description }}</p>
                     }
-                    <div class="d-flex flex-wrap justify-content-center gap-3 small text-muted mb-3">
-                      <span>📄 {{ deck.originalFilename || 'pitch-deck.pdf' }}</span>
-                      <span>📦 {{ formatBytes(deck.fileSize) }}</span>
-                      <span>🕒 Uploaded {{ (deck.updatedAt || deck.createdAt) | istDate:'datetime' }}</span>
+                    <div class="d-flex flex-wrap justify-content-center gap-3 small text-muted mb-3 font-mono">
+                      <span>{{ deck.originalFilename || 'pitch-deck.pdf' }}</span>
+                      <span>{{ formatBytes(deck.fileSize) }}</span>
+                      <span>Uploaded {{ (deck.updatedAt || deck.createdAt) | istDate:'datetime' }}</span>
                     </div>
 
                     <div class="d-flex flex-wrap justify-content-center gap-2">
-                      <button type="button" class="btn btn-outline-navy btn-sm rounded-pill px-3" (click)="previewDeck(deck)">
-                        👁️ Preview PDF
+                      <button type="button" class="btn btn-outline-navy btn-sm d-inline-flex align-items-center gap-1" (click)="previewDeck(deck)">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        Preview PDF
                       </button>
-                      <button type="button" class="btn btn-gold btn-sm rounded-pill px-3" (click)="downloadDeck(deck)">
-                        📥 Download PDF
+                      <button type="button" class="btn btn-gold btn-sm d-inline-flex align-items-center gap-1" (click)="downloadDeck(deck)">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Download PDF
                       </button>
-                      <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" (click)="openEditModal(deck)">
-                        ✏️ Edit Details
+                      <button type="button" class="btn btn-outline-navy btn-sm" (click)="openEditModal(deck)">
+                        Edit Details
                       </button>
-                      <button type="button" class="btn btn-outline-navy btn-sm rounded-pill px-3" (click)="openUploadModal(true)">
-                        🔄 Replace PDF
+                      <button type="button" class="btn btn-outline-navy btn-sm" (click)="openUploadModal(true)">
+                        Replace PDF
                       </button>
-                      <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" (click)="confirmArchiveOrDelete(deck, false)">
-                        🗄️ Archive
+                      <button type="button" class="btn btn-outline-danger btn-sm" (click)="confirmArchiveOrDelete(deck, false)">
+                        Archive
                       </button>
                     </div>
                   </div>
@@ -369,19 +381,19 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
 
             <!-- Diligence Vault (Real Statutory Documents) -->
             <div class="col-lg-4">
-              <div class="card border-0 shadow-sm rounded-4 p-4 vb-dash-card h-100">
-                <h5 class="fw-bold text-navy mb-3">Deal Room Diligence Vault</h5>
+              <div class="vb-surface p-4 h-100">
+                <h5 class="fw-semibold text-navy mb-3">Deal Room Diligence Vault</h5>
                 @if (statutoryDocuments().length === 0) {
-                  <div class="p-3 border rounded-3 bg-light small text-slate mb-3">
+                  <div class="p-3 border rounded-3 vb-subtle-card small text-slate mb-3">
                     No statutory documents uploaded yet. Submit MCA CIN, PAN, and Incorporation documents under
                     <a routerLink="/founder/verification" class="text-gold fw-semibold">Startup Verification</a>.
                   </div>
                 } @else {
                   <div class="d-flex flex-column gap-2 small mb-3">
                     @for (doc of statutoryDocuments(); track doc.filePath) {
-                      <div class="p-3 border rounded-3 bg-light d-flex justify-content-between align-items-center gap-2">
+                      <div class="p-3 border rounded-3 vb-subtle-card d-flex justify-content-between align-items-center gap-2">
                         <div class="min-w-0">
-                          <div class="fw-bold text-navy text-truncate">{{ doc.title }}</div>
+                          <div class="fw-semibold text-navy text-truncate">{{ doc.title }}</div>
                           <span class="text-muted" style="font-size: 0.72rem;">{{ doc.documentType.replace('_', ' ') }}</span>
                         </div>
                         <span class="status-badge" [ngClass]="doc.status === 'VERIFIED' ? 'status-verified' : 'status-pending'">
@@ -391,7 +403,7 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
                     }
                   </div>
                 }
-                <div class="p-3 rounded-3 border bg-light small text-slate mt-auto">
+                <div class="p-3 rounded-3 border vb-subtle-card small text-slate mt-auto">
                   <strong>Security Notice:</strong> Private pitch decks are stored outside public static directories
                   @if (activeDeck()?.storageProvider === 'SUPABASE') {
                     (Supabase Private Bucket: <code>{{ activeDeck()?.storageBucket || 'venturebridge-pitch-decks' }}</code>)
@@ -403,7 +415,7 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
           </div>
 
           <!-- Document Access & Audit History -->
-          <div class="card border-0 shadow-sm rounded-4 p-4 vb-dash-card mb-4">
+          <div class="vb-surface p-4 mb-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
               <div>
                 <h5 class="fw-bold text-navy mb-0">Document Access &amp; Security Audit History</h5>

@@ -1,0 +1,108 @@
+/* ==========================================================================
+   VENTUREBRIDGE DESIGN SYSTEM – RESPONSIVE CONTAINMENT & BREAKPOINTS
+   ========================================================================== */
+
+.dashboard-shell,
+.dashboard-main,
+.dashboard-content {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.dashboard-content > router-outlet + * {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.card,
+.vb-dash-card,
+.vb-subtle-card,
+.vb-elevated-card {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+img,
+video,
+iframe {
+  max-width: 100%;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+select.form-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23475569' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 14px 10px;
+  padding-right: 2.25rem;
+
+  &::picker-icon {
+    display: none !important;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .dashboard-main {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+
+  .dashboard-topbar {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+
+  .portal-badge {
+    max-width: 220px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .modal-dialog {
+    margin: 0.75rem auto;
+    max-width: calc(100% - 1.5rem);
+  }
+
+  .vb-page-header {
+    align-items: flex-start;
+  }
+
+  .vb-page-title {
+    font-size: 1.3rem;
+  }
+
+  .dashboard-content {
+    padding: 1rem !important;
+  }
+
+  .btn-group {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 479.98px) {
+  .container-xl,
+  .container-lg,
+  .container {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+
+  .account-dropdown-panel {
+    right: -8px !important;
+    width: calc(100vw - 24px) !important;
+    max-width: 320px !important;
+  }
+}

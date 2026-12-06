@@ -15,63 +15,68 @@ interface FaqItem {
   template: `
     <div class="founder-support-page">
       <!-- Header -->
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <h3 class="fw-bold text-navy mb-1">Founder Help & Support Desk</h3>
-          <p class="text-slate small mb-0">Statutory guidance, MCA compliance support, and 24/7 dedicated venture assistance</p>
+          <div class="vb-eyebrow">Support &amp; Compliance</div>
+          <h1 class="vb-page-title">Founder Help &amp; Support Desk</h1>
+          <p class="vb-page-subtitle">Statutory guidance, billing help, and tracked Admin support tickets</p>
         </div>
-        <div class="mt-3 mt-md-0 d-flex gap-2">
-          <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2">
-            Priority SLA: &lt; 2 Hours
-          </span>
+        <div class="d-flex gap-2">
+          <span class="status-badge status-accepted">Priority SLA: &lt; 2 Hours</span>
         </div>
       </div>
 
       <!-- Quick Contact Cards -->
       <div class="row g-4 mb-4">
         <div class="col-md-4">
-          <div class="card border-0 shadow-sm rounded-4 p-4 h-100 vb-dash-card">
+          <div class="vb-surface p-4 h-100 d-flex flex-column">
             <div class="d-flex align-items-center gap-3 mb-3">
-              <div class="support-icon-pill bg-primary-subtle text-primary">🛡️</div>
+              <div class="vb-kpi-icon vb-kpi-icon-sapphire">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
               <div>
-                <h6 class="fw-bold text-navy mb-0">MCA Verification Help</h6>
-                <small class="text-slate">CIN, PAN & Incorporation</small>
+                <h6 class="fw-semibold text-navy mb-0">MCA Verification Help</h6>
+                <small class="text-muted">CIN, PAN &amp; Incorporation</small>
               </div>
             </div>
             <p class="text-slate small mb-3">Need assistance with Ministry of Corporate Affairs CIN validation or DPIIT recognition certificates?</p>
-            <a href="mailto:compliance@venturebridge.in" class="btn btn-outline-secondary btn-sm rounded-pill mt-auto">
+            <a href="mailto:compliance@venturebridge.in" class="btn btn-pill-subtle btn-sm mt-auto align-self-start">
               Email Compliance Desk
             </a>
           </div>
         </div>
 
         <div class="col-md-4">
-          <div class="card border-0 shadow-sm rounded-4 p-4 h-100 vb-dash-card">
+          <div class="vb-surface p-4 h-100 d-flex flex-column">
             <div class="d-flex align-items-center gap-3 mb-3">
-              <div class="support-icon-pill bg-warning-subtle text-warning">💳</div>
+              <div class="vb-kpi-icon vb-kpi-icon-amber">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              </div>
               <div>
-                <h6 class="fw-bold text-navy mb-0">Billing & GST Queries</h6>
-                <small class="text-slate">Razorpay, Invoices, GST</small>
+                <h6 class="fw-semibold text-navy mb-0">Billing &amp; GST Queries</h6>
+                <small class="text-muted">Razorpay, Invoices, GST</small>
               </div>
             </div>
             <p class="text-slate small mb-3">Questions about GST invoices, annual subscription plans, or Razorpay payment receipts?</p>
-            <a href="mailto:billing@venturebridge.in" class="btn btn-outline-secondary btn-sm rounded-pill mt-auto">
+            <a href="mailto:billing@venturebridge.in" class="btn btn-pill-subtle btn-sm mt-auto align-self-start">
               Billing Support
             </a>
           </div>
         </div>
 
         <div class="col-md-4">
-          <div class="card border-0 shadow-sm rounded-4 p-4 h-100 vb-dash-card">
+          <div class="vb-surface p-4 h-100 d-flex flex-column">
             <div class="d-flex align-items-center gap-3 mb-3">
-              <div class="support-icon-pill bg-success-subtle text-success">🤝</div>
+              <div class="vb-kpi-icon vb-kpi-icon-emerald">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
               <div>
-                <h6 class="fw-bold text-navy mb-0">Investor Matchmaking</h6>
-                <small class="text-slate">Pitch Decks & Deal Rooms</small>
+                <h6 class="fw-semibold text-navy mb-0">Investor Matchmaking</h6>
+                <small class="text-muted">Pitch Decks &amp; Deal Rooms</small>
               </div>
             </div>
             <p class="text-slate small mb-3">Assistance with structuring your valuation round or connecting with verified Indian angel networks.</p>
-            <a href="mailto:deals@venturebridge.in" class="btn btn-outline-secondary btn-sm rounded-pill mt-auto">
+            <a href="mailto:deals@venturebridge.in" class="btn btn-pill-subtle btn-sm mt-auto align-self-start">
               Venture Concierge
             </a>
           </div>
@@ -86,8 +91,8 @@ interface FaqItem {
 
         <!-- Frequently Asked Questions -->
         <div class="col-12">
-          <div class="card border-0 shadow-sm rounded-4 p-4 vb-dash-card">
-            <h5 class="fw-bold text-navy mb-3">Frequently Asked Questions</h5>
+          <div class="vb-surface p-4">
+            <h5 class="fw-semibold text-navy mb-3">Frequently Asked Questions</h5>
 
             <div class="accordion accordion-flush" id="faqAccordion">
               @for (faq of faqs; track $index) {

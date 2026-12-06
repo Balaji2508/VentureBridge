@@ -11,22 +11,23 @@ const NAME_PATTERN = /^[\p{L}\p{M}][\p{L}\p{M}\s'.-]{0,49}$/u;
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   template: `
-    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 vb-account-name-card">
+    <div class="vb-dash-card p-4 mb-4 vb-account-name-card">
       <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
         <div>
-          <h5 class="fw-bold text-navy mb-1">Personal Identity &amp; Display Name</h5>
-          <p class="text-slate small mb-0">Your name appears across your dashboard greeting, navigation bar, and account profile</p>
+          <h5 class="fw-semibold text-navy mb-1">Personal Identity &amp; Display Name</h5>
+          <p class="text-slate small mb-0">Displayed across your dashboard, sidebar, and communications</p>
         </div>
         @if (!isEditing()) {
-          <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold flex-shrink-0" (click)="startEditing()">
+          <button type="button" class="btn btn-pill-subtle btn-sm flex-shrink-0" (click)="startEditing()">
             Edit Profile
           </button>
         }
       </div>
 
       @if (saveSuccess()) {
-        <div class="alert alert-success border-0 rounded-3 small py-2 mb-3">
-          ✓ Name updated to <strong>{{ authService.currentUser()?.fullName }}</strong> successfully.
+        <div class="alert alert-success border rounded-3 small py-2 mb-3 d-flex align-items-center gap-2">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Name updated to <strong>{{ authService.currentUser()?.fullName }}</strong> successfully.</span>
         </div>
       }
 
@@ -96,10 +97,10 @@ const NAME_PATTERN = /^[\p{L}\p{M}][\p{L}\p{M}\s'.-]{0,49}$/u;
           </div>
 
           <div class="d-flex justify-content-end gap-2 mt-3 pt-3 border-top">
-            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" [disabled]="isSaving()" (click)="cancelEditing()">
+            <button type="button" class="btn btn-pill-subtle btn-sm px-3" [disabled]="isSaving()" (click)="cancelEditing()">
               Cancel
             </button>
-            <button type="submit" class="btn btn-gold rounded-pill px-4 fw-semibold" [disabled]="isSaving()">
+            <button type="submit" class="btn btn-gold btn-sm px-3" [disabled]="isSaving()">
               {{ isSaving() ? 'Saving...' : 'Save Changes' }}
             </button>
           </div>

@@ -18,79 +18,58 @@ type FilterTab = 'ALL' | 'UPCOMING' | 'PENDING' | 'CONFIRMED' | 'PAST';
   imports: [CommonModule, FormsModule, RouterModule, IstDatePipe],
   template: `
     <div class="customer-demos-page">
-      <!-- Header -->
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <h3 class="fw-bold text-navy mb-1">Appointments & Product Demonstrations</h3>
-          <p class="text-slate small mb-0">Scheduled walkthroughs, technical architecture deep-dives, and procurement sessions</p>
+          <span class="vb-eyebrow">Vendor Evaluations</span>
+          <h1 class="vb-page-title">Appointments &amp; Product Demonstrations</h1>
+          <p class="vb-page-subtitle">Scheduled walkthroughs, technical architecture deep-dives, and procurement sessions</p>
         </div>
-        <div class="mt-3 mt-md-0 d-flex gap-2">
-          <button type="button" class="btn btn-gold btn-sm rounded-pill px-4 fw-semibold" (click)="openBookingModal()">
-            📅 Request Demo / Meeting
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-gold btn-sm d-inline-flex align-items-center gap-1" (click)="openBookingModal()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            Request Demo / Meeting
           </button>
         </div>
       </div>
 
       <!-- Filter Tabs & Stats -->
-      <div class="d-flex flex-wrap gap-2 mb-4 align-items-center justify-content-between">
-        <div class="btn-group p-1 bg-light rounded-pill border" role="group">
-          <button
-            type="button"
-            class="btn btn-sm rounded-pill px-3 py-1-5 fw-medium"
-            [class.btn-navy]="activeTab() === 'ALL'"
-            [class.btn-light]="activeTab() !== 'ALL'"
-            (click)="activeTab.set('ALL')">
+      <div class="d-flex flex-wrap gap-3 mb-4 align-items-center justify-content-between">
+        <div class="vb-segmented" role="group">
+          <button type="button" [class.active]="activeTab() === 'ALL'" (click)="activeTab.set('ALL')">
             All ({{ allDemos().length }})
           </button>
-          <button
-            type="button"
-            class="btn btn-sm rounded-pill px-3 py-1-5 fw-medium"
-            [class.btn-navy]="activeTab() === 'UPCOMING'"
-            [class.btn-light]="activeTab() !== 'UPCOMING'"
-            (click)="activeTab.set('UPCOMING')">
+          <button type="button" [class.active]="activeTab() === 'UPCOMING'" (click)="activeTab.set('UPCOMING')">
             Upcoming ({{ upcomingCount() }})
           </button>
-          <button
-            type="button"
-            class="btn btn-sm rounded-pill px-3 py-1-5 fw-medium"
-            [class.btn-navy]="activeTab() === 'PENDING'"
-            [class.btn-light]="activeTab() !== 'PENDING'"
-            (click)="activeTab.set('PENDING')">
+          <button type="button" [class.active]="activeTab() === 'PENDING'" (click)="activeTab.set('PENDING')">
             Pending ({{ pendingCount() }})
           </button>
-          <button
-            type="button"
-            class="btn btn-sm rounded-pill px-3 py-1-5 fw-medium"
-            [class.btn-navy]="activeTab() === 'CONFIRMED'"
-            [class.btn-light]="activeTab() !== 'CONFIRMED'"
-            (click)="activeTab.set('CONFIRMED')">
+          <button type="button" [class.active]="activeTab() === 'CONFIRMED'" (click)="activeTab.set('CONFIRMED')">
             Confirmed ({{ confirmedCount() }})
           </button>
-          <button
-            type="button"
-            class="btn btn-sm rounded-pill px-3 py-1-5 fw-medium"
-            [class.btn-navy]="activeTab() === 'PAST'"
-            [class.btn-light]="activeTab() !== 'PAST'"
-            (click)="activeTab.set('PAST')">
+          <button type="button" [class.active]="activeTab() === 'PAST'" (click)="activeTab.set('PAST')">
             Past ({{ pastCount() }})
           </button>
         </div>
 
         <div class="small text-slate">
-          Showing <strong>{{ filteredDemos().length }}</strong> session{{ filteredDemos().length === 1 ? '' : 's' }}
+          Showing <strong class="font-mono text-navy">{{ filteredDemos().length }}</strong> session{{ filteredDemos().length === 1 ? '' : 's' }}
         </div>
       </div>
 
       <!-- Content Area -->
       @if (isLoading()) {
-        <div class="text-center py-5">
-          <div class="spinner-border text-gold" role="status"></div>
-          <div class="text-muted mt-2 small">Loading appointments & demo schedule...</div>
+        <div class="vb-surface p-4">
+          @for (i of [1,2,3]; track i) {
+            <div class="vb-skeleton mb-2" style="height: 68px;"></div>
+          }
         </div>
       } @else if (filteredDemos().length === 0) {
-        <div class="card border-0 shadow-sm rounded-4 p-5 text-center vb-dash-card">
-          <div class="fs-1 text-gold mb-2">🎥</div>
-          <h5 class="fw-bold text-navy mb-1">No appointments in this view</h5>
+        <div class="vb-surface vb-empty-state">
+          <div class="vb-empty-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+          </div>
+          <h5 class="fw-semibold text-navy mb-1">No appointments in this view</h5>
           <p class="text-slate small mb-4" style="max-width: 420px; margin: 0 auto;">
             @if (activeTab() === 'PENDING') {
               You have no pending meeting or demo requests awaiting vendor confirmation.
@@ -128,11 +107,11 @@ type FilterTab = 'ALL' | 'UPCOMING' | 'PENDING' | 'CONFIRMED' | 'PAST';
                       </span>
                       @if (d.productName) {
                         <span class="badge bg-primary-subtle text-primary border border-primary-subtle small">
-                          📦 {{ d.productName }}
+                          {{ d.productName }}
                         </span>
                       }
                     </div>
-                    <h5 class="fw-bold text-navy mb-0">{{ d.startupName || d.title || 'Enterprise Walkthrough' }}</h5>
+                    <h5 class="fw-semibold text-navy mb-0">{{ d.startupName || d.title || 'Enterprise Walkthrough' }}</h5>
                   </div>
 
                   <span class="badge rounded-pill px-3 py-1 small" [ngClass]="getStatusBadgeClass(d.status)">
@@ -141,16 +120,16 @@ type FilterTab = 'ALL' | 'UPCOMING' | 'PENDING' | 'CONFIRMED' | 'PAST';
                 </div>
 
                 <!-- Schedule Details Box -->
-                <div class="p-3 bg-light rounded-3 mb-3 small">
+                <div class="p-3 vb-subtle-card rounded-3 mb-3 small">
                   <div class="d-flex align-items-center gap-2 mb-2">
-                    <span class="fs-6">🕒</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-gold flex-shrink-0"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                     <div>
-                      <strong class="text-navy">{{ (d.startTime || d.scheduledTime) | istDate:'datetime' }}</strong>
+                      <strong class="text-navy font-mono">{{ (d.startTime || d.scheduledTime) | istDate:'datetime' }}</strong>
                       <span class="text-slate ms-2">({{ d.durationMinutes || 30 }} mins)</span>
                     </div>
                   </div>
                   <div class="d-flex align-items-center gap-2 text-slate mb-1">
-                    <span>👤</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                     <span>Host: <strong class="text-navy">{{ d.hostName || d.recipientName || 'Product Specialist' }}</strong></span>
                   </div>
                   @if (d.notes) {
@@ -163,9 +142,9 @@ type FilterTab = 'ALL' | 'UPCOMING' | 'PENDING' | 'CONFIRMED' | 'PAST';
                 <!-- Actions Footer -->
                 <div class="d-flex flex-wrap gap-2 mt-auto align-items-center pt-2">
                   @if (isConfirmed(d.status) && d.meetingLink) {
-                    <a [href]="d.meetingLink" target="_blank" class="btn btn-success btn-sm rounded-pill px-3 d-flex align-items-center gap-1">
-                      <span>📹 Join Video Meeting</span>
-                      <span>↗</span>
+                    <a [href]="d.meetingLink" target="_blank" class="btn btn-success btn-sm d-inline-flex align-items-center gap-1">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+                      Join Video Meeting ↗
                     </a>
                   }
 
@@ -174,15 +153,16 @@ type FilterTab = 'ALL' | 'UPCOMING' | 'PENDING' | 'CONFIRMED' | 'PAST';
                     <a
                       [routerLink]="['/customer/messages']"
                       [queryParams]="{ partnerId: d.hostUserId || d.recipientId, partnerName: d.hostName || d.recipientName, startupName: d.startupName }"
-                      class="btn btn-outline-primary btn-sm rounded-pill px-3">
-                      💬 Message Host
+                      class="btn btn-outline-navy btn-sm d-inline-flex align-items-center gap-1">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                      Message Host
                     </a>
                   }
 
                   <!-- Reschedule Option -->
                   @if (canReschedule(d.status)) {
-                    <button type="button" class="btn btn-outline-warning btn-sm rounded-pill px-3" (click)="openRescheduleModal(d)">
-                      🔄 Reschedule
+                    <button type="button" class="btn btn-outline-warning btn-sm" (click)="openRescheduleModal(d)">
+                      Reschedule
                     </button>
                   }
 

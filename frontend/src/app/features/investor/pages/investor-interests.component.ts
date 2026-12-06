@@ -65,15 +65,15 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
       }
 
       @if (isLoading()) {
-        <div class="card border-0 shadow-sm rounded-4 p-5 text-center vb-dash-card">
-          <div class="spinner-border text-gold mx-auto" role="status"></div>
-          <div class="text-slate small mt-2">Loading your investment preferences...</div>
+        <div class="vb-surface p-4">
+          <div class="vb-skeleton mb-3" style="height: 180px;"></div>
+          <div class="vb-skeleton" style="height: 120px;"></div>
         </div>
       } @else {
         <div class="row g-4">
           <div class="col-lg-8">
-            <div class="card border-0 shadow-sm rounded-4 p-4 vb-dash-card mb-4">
-              <h5 class="fw-bold text-navy mb-2">Target Sectors & Verticals</h5>
+            <div class="vb-surface p-4 mb-4">
+              <h5 class="fw-semibold text-navy mb-2">Target Sectors &amp; Verticals</h5>
               <p class="text-slate small mb-3">Select industries where your fund actively deploys capital:</p>
 
               <div class="row g-2 mb-4">
@@ -92,7 +92,7 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
                 }
               </div>
 
-              <h5 class="fw-bold text-navy mb-3">Preferred Investment Stages</h5>
+              <h5 class="fw-semibold text-navy mb-3">Preferred Investment Stages</h5>
               <div class="d-flex flex-wrap gap-2 mb-4">
                 @for (stg of stages; track stg.id) {
                   <button
@@ -106,7 +106,7 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
                 }
               </div>
 
-              <h5 class="fw-bold text-navy mb-3">Check Size & Ticket Range (INR)</h5>
+              <h5 class="fw-semibold text-navy mb-3">Check Size &amp; Ticket Range (INR)</h5>
               <div class="row g-3 mb-4">
                 <div class="col-md-6">
                   <label class="form-label small fw-semibold text-navy">Minimum Check Size (₹)</label>
@@ -114,14 +114,14 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
                     <span class="input-group-text fw-bold">₹</span>
                     <input
                       type="number"
-                      class="form-control"
+                      class="form-control font-mono"
                       [(ngModel)]="ticketMin"
                       (ngModelChange)="validateRange()"
                       step="500000"
                       min="0"
                       [class.is-invalid]="rangeError()" />
                   </div>
-                  <small class="text-slate">{{ ticketMin | inrCurrency }}</small>
+                  <small class="text-slate font-mono">{{ ticketMin | inrCurrency }}</small>
                 </div>
 
                 <div class="col-md-6">
@@ -130,14 +130,14 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
                     <span class="input-group-text fw-bold">₹</span>
                     <input
                       type="number"
-                      class="form-control"
+                      class="form-control font-mono"
                       [(ngModel)]="ticketMax"
                       (ngModelChange)="validateRange()"
                       step="5000000"
                       min="0"
                       [class.is-invalid]="rangeError()" />
                   </div>
-                  <small class="text-slate">{{ ticketMax | inrCurrency }}</small>
+                  <small class="text-slate font-mono">{{ ticketMax | inrCurrency }}</small>
                 </div>
 
                 @if (rangeError()) {
@@ -148,10 +148,10 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
               </div>
 
               <div class="mb-4">
-                <label class="form-label small fw-semibold text-navy">Investment Thesis & Focus Notes</label>
+                <label class="form-label small fw-semibold text-navy">Investment Thesis &amp; Focus Notes</label>
                 <textarea
                   rows="3"
-                  class="form-control rounded-3"
+                  class="form-control"
                   [(ngModel)]="thesisBio"
                   placeholder="Describe your sector thesis, preferred founder profile, and value-add capabilities..."></textarea>
               </div>
@@ -159,7 +159,7 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
               <div class="d-flex justify-content-end">
                 <button
                   type="button"
-                  class="btn btn-gold rounded-pill px-5 py-2 fw-semibold"
+                  class="btn btn-gold px-4 py-2 fw-semibold"
                   (click)="savePreferences()"
                   [disabled]="isSaving()">
                   {{ isSaving() ? 'Saving Mandate...' : 'Update Investment Mandate' }}
@@ -170,7 +170,7 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
 
           <!-- Sidebar Summary / Deal Match Matrix -->
           <div class="col-lg-4">
-            <div class="card border-0 shadow-sm rounded-4 p-4 vb-dash-card mb-4">
+            <div class="vb-surface p-4 mb-4">
               <h6 class="fw-bold text-navy mb-3">Thesis Matching Engine</h6>
               <div class="p-3 rounded-3 mb-3 small" style="background-color: var(--color-bg-secondary); border: 1px solid var(--border-color);">
                 @if (investorProfile()?.firmName) {

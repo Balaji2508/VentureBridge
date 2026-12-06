@@ -22,59 +22,61 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
   template: `
     <div class="admin-workspace">
       <!-- Executive Governance Hero Banner -->
-      <div class="vb-dash-card vb-hero-banner-admin p-4 mb-4 position-relative overflow-hidden">
+      <div class="vb-surface vb-hero-banner-admin p-4 mb-4 position-relative overflow-hidden">
         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
           <div>
             <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-              <span class="badge rounded-pill px-3 py-1 fw-semibold" style="background: rgba(59,130,246,0.12); color: #3B82F6; border: 1px solid rgba(59,130,246,0.28); font-size: 0.74rem;">
-                SuperAdmin Executive Console
-              </span>
+              <span class="vb-eyebrow mb-0">SuperAdmin Executive Console</span>
               <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1 small">
-                ● Platform Operational
+                Platform Operational
               </span>
             </div>
             <h2 class="font-serif fw-bold text-navy mb-1">
-              Vanakam, {{ authService.currentUser()?.fullName || 'Balaji Sundararajan' }}
+              Vanakam, {{ authService.currentUser()?.fullName || 'Administrator' }}
             </h2>
             <p class="text-slate small mb-0">
-              Platform Governance & Ecosystem Overview • Monitor INR subscription revenue, statutory MCA/PAN verifications, and platform activity
+              Platform Governance &amp; Ecosystem Overview • Monitor INR subscription revenue, statutory MCA/PAN verifications, and platform activity
             </p>
           </div>
 
           <div class="d-flex flex-wrap gap-2">
-            <a routerLink="/admin/analytics" class="btn btn-outline-navy btn-sm rounded-pill px-3 py-2">
-              📊 Platform Analytics
+            <a routerLink="/admin/analytics" class="btn btn-outline-navy btn-sm d-inline-flex align-items-center gap-1">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+              Platform Analytics
             </a>
-            <a routerLink="/admin/users" class="btn btn-outline-navy btn-sm rounded-pill px-3 py-2">
-              👥 Manage Users
+            <a routerLink="/admin/users" class="btn btn-outline-navy btn-sm d-inline-flex align-items-center gap-1">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              Manage Users
             </a>
-            <a routerLink="/admin/verifications" class="btn btn-gold btn-sm rounded-pill px-4 py-2">
-              🛡️ Verification Desk ({{ stats()?.pendingVerifications || 0 }})
+            <a routerLink="/admin/verifications" class="btn btn-gold btn-sm d-inline-flex align-items-center gap-1">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+              Verification Desk ({{ stats()?.pendingVerifications || 0 }})
             </a>
           </div>
         </div>
       </div>
 
       @if (errorMessage()) {
-        <div class="alert alert-danger border-0 rounded-4 shadow-sm p-3 mb-4 d-flex justify-content-between align-items-center small">
+        <div class="alert alert-danger border-0 rounded-3 shadow-sm p-3 mb-4 d-flex justify-content-between align-items-center small">
           <span>{{ errorMessage() }}</span>
           <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" (click)="loadData()">Retry</button>
         </div>
       }
 
       @if (isLoading()) {
-        <div class="vb-dash-card p-5 text-center mb-4">
-          <div class="spinner-border text-gold" role="status"></div>
-          <p class="text-slate small mt-3 mb-0">Synchronizing live governance telemetry...</p>
+        <div class="row g-3 mb-4">
+          @for (i of [1,2,3,4]; track i) {
+            <div class="col-md-6 col-xl-3"><div class="vb-skeleton" style="height: 96px;"></div></div>
+          }
         </div>
       } @else {
         <!-- 4 Executive Governance KPI Cards -->
         <div class="row g-3 mb-4">
           <div class="col-md-6 col-xl-3">
-            <div class="vb-dash-card vb-dash-card-hover p-3 h-100 d-flex align-items-center justify-content-between">
+            <div class="vb-surface p-3 h-100 d-flex align-items-center justify-content-between">
               <div>
                 <span class="text-slate small fw-semibold d-block">Platform Revenue (INR)</span>
-                <h3 class="fw-bold text-gold mb-1 mt-1">{{ (stats()?.totalRevenueInr ?? stats()?.totalRevenue ?? 0) | inrCurrency }}</h3>
+                <h3 class="fw-bold text-gold font-mono mb-1 mt-1">{{ (stats()?.totalRevenueInr ?? stats()?.totalRevenue ?? 0) | inrCurrency }}</h3>
                 <span class="small text-muted">{{ stats()?.activeSubscriptions || 0 }} Active Subscriptions</span>
               </div>
               <div class="vb-kpi-icon vb-kpi-icon-gold">
@@ -88,10 +90,10 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
           </div>
 
           <div class="col-md-6 col-xl-3">
-            <div class="vb-dash-card vb-dash-card-hover p-3 h-100 d-flex align-items-center justify-content-between">
+            <div class="vb-surface p-3 h-100 d-flex align-items-center justify-content-between">
               <div>
                 <span class="text-slate small fw-semibold d-block">Registered Users</span>
-                <h3 class="fw-bold text-navy mb-1 mt-1">{{ stats()?.totalUsers || 0 }}</h3>
+                <h3 class="fw-bold text-navy font-mono mb-1 mt-1">{{ stats()?.totalUsers || 0 }}</h3>
                 <span class="small text-slate">
                   {{ stats()?.totalFounders || 0 }}F • {{ stats()?.totalInvestors || 0 }}I • {{ stats()?.totalCustomers || 0 }}C
                 </span>
@@ -107,10 +109,10 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
           </div>
 
           <div class="col-md-6 col-xl-3">
-            <div class="vb-dash-card vb-dash-card-hover p-3 h-100 d-flex align-items-center justify-content-between">
+            <div class="vb-surface p-3 h-100 d-flex align-items-center justify-content-between">
               <div>
                 <span class="text-slate small fw-semibold d-block">Startup Compliance</span>
-                <h3 class="fw-bold text-success mb-1 mt-1">{{ stats()?.verifiedStartups || 0 }} / {{ stats()?.totalStartups || 0 }}</h3>
+                <h3 class="fw-bold text-success font-mono mb-1 mt-1">{{ stats()?.verifiedStartups || 0 }} / {{ stats()?.totalStartups || 0 }}</h3>
                 <span class="small text-success fw-medium">{{ compliancePercentage() }}% Verified Entities</span>
               </div>
               <div class="vb-kpi-icon vb-kpi-icon-emerald">
@@ -123,10 +125,10 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
           </div>
 
           <div class="col-md-6 col-xl-3">
-            <div class="vb-dash-card vb-dash-card-hover p-3 h-100 d-flex align-items-center justify-content-between">
+            <div class="vb-surface p-3 h-100 d-flex align-items-center justify-content-between">
               <div>
                 <span class="text-slate small fw-semibold d-block">Action Queue</span>
-                <h3 class="fw-bold text-danger mb-1 mt-1">{{ stats()?.pendingVerifications || 0 }}</h3>
+                <h3 class="fw-bold text-danger font-mono mb-1 mt-1">{{ stats()?.pendingVerifications || 0 }}</h3>
                 <span class="small text-muted">
                   Filings • {{ stats()?.openReports || 0 }} Open Reports
                 </span>
@@ -145,7 +147,7 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
         <!-- Analytics & Governance Telemetry Row -->
         <div class="row g-4 mb-4">
           <div class="col-lg-6">
-            <div class="vb-dash-card p-4 h-100">
+            <div class="vb-surface p-4 h-100">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="font-serif fw-bold text-navy mb-0">Ecosystem Composition</h5>
                 <a routerLink="/admin/users" class="small text-gold fw-semibold text-decoration-none">User Directory →</a>
@@ -156,19 +158,19 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
                 <div>
                   <div class="d-flex justify-content-between mb-1">
                     <span class="fw-semibold text-navy">Startup Founders</span>
-                    <span class="fw-bold text-navy">{{ stats()?.totalFounders || 0 }} ({{ roleShare('founder') }}%)</span>
+                    <span class="fw-bold text-navy font-mono">{{ stats()?.totalFounders || 0 }} ({{ roleShare('founder') }}%)</span>
                   </div>
-                  <div class="progress rounded-pill" style="height: 8px; background: var(--color-bg-secondary);">
-                    <div class="progress-bar rounded-pill" style="background: var(--color-gold);" [style.width.%]="roleShare('founder')"></div>
+                  <div class="progress rounded-pill" style="height: 8px; background: var(--vb-bg-subtle);">
+                    <div class="progress-bar rounded-pill" style="background: var(--vb-accent);" [style.width.%]="roleShare('founder')"></div>
                   </div>
                 </div>
 
                 <div>
                   <div class="d-flex justify-content-between mb-1">
                     <span class="fw-semibold text-navy">Institutional Investors</span>
-                    <span class="fw-bold text-navy">{{ stats()?.totalInvestors || 0 }} ({{ roleShare('investor') }}%)</span>
+                    <span class="fw-bold text-navy font-mono">{{ stats()?.totalInvestors || 0 }} ({{ roleShare('investor') }}%)</span>
                   </div>
-                  <div class="progress rounded-pill" style="height: 8px; background: var(--color-bg-secondary);">
+                  <div class="progress rounded-pill" style="height: 8px; background: var(--vb-bg-subtle);">
                     <div class="progress-bar rounded-pill bg-success" [style.width.%]="roleShare('investor')"></div>
                   </div>
                 </div>
@@ -176,9 +178,9 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
                 <div>
                   <div class="d-flex justify-content-between mb-1">
                     <span class="fw-semibold text-navy">Enterprise Customers</span>
-                    <span class="fw-bold text-navy">{{ stats()?.totalCustomers || 0 }} ({{ roleShare('customer') }}%)</span>
+                    <span class="fw-bold text-navy font-mono">{{ stats()?.totalCustomers || 0 }} ({{ roleShare('customer') }}%)</span>
                   </div>
-                  <div class="progress rounded-pill" style="height: 8px; background: var(--color-bg-secondary);">
+                  <div class="progress rounded-pill" style="height: 8px; background: var(--vb-bg-subtle);">
                     <div class="progress-bar rounded-pill bg-warning" [style.width.%]="roleShare('customer')"></div>
                   </div>
                 </div>
@@ -187,37 +189,37 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
           </div>
 
           <div class="col-lg-6">
-            <div class="vb-dash-card p-4 h-100">
+            <div class="vb-surface p-4 h-100">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="font-serif fw-bold text-navy mb-0">Platform Activity Telemetry</h5>
                 <a routerLink="/admin/analytics" class="small text-gold fw-semibold text-decoration-none">Deep Dive →</a>
               </div>
               <div class="row g-3 small">
                 <div class="col-6">
-                  <div class="p-3 rounded-4 vb-subtle-card">
+                  <div class="p-3 rounded-3 vb-subtle-card">
                     <span class="text-muted d-block">B2B Products</span>
-                    <strong class="fs-4 text-navy">{{ stats()?.totalProducts || 0 }}</strong>
+                    <strong class="fs-4 text-navy font-mono">{{ stats()?.totalProducts || 0 }}</strong>
                     <a routerLink="/admin/products" class="d-block text-gold text-decoration-none mt-1">Moderate Catalog →</a>
                   </div>
                 </div>
                 <div class="col-6">
-                  <div class="p-3 rounded-4 vb-subtle-card">
-                    <span class="text-muted d-block">Meetings & Demos</span>
-                    <strong class="fs-4 text-navy">{{ stats()?.totalAppointments || 0 }}</strong>
+                  <div class="p-3 rounded-3 vb-subtle-card">
+                    <span class="text-muted d-block">Meetings &amp; Demos</span>
+                    <strong class="fs-4 text-navy font-mono">{{ stats()?.totalAppointments || 0 }}</strong>
                     <a routerLink="/admin/appointments" class="d-block text-gold text-decoration-none mt-1">View Schedule →</a>
                   </div>
                 </div>
                 <div class="col-6">
-                  <div class="p-3 rounded-4 vb-subtle-card">
+                  <div class="p-3 rounded-3 vb-subtle-card">
                     <span class="text-muted d-block">Pitch Deck Requests</span>
-                    <strong class="fs-4 text-navy">{{ stats()?.totalPitchRequests || 0 }}</strong>
+                    <strong class="fs-4 text-navy font-mono">{{ stats()?.totalPitchRequests || 0 }}</strong>
                     <a routerLink="/admin/subscriptions" class="d-block text-gold text-decoration-none mt-1">Plan Tiers →</a>
                   </div>
                 </div>
                 <div class="col-6">
-                  <div class="p-3 rounded-4 vb-subtle-card">
+                  <div class="p-3 rounded-3 vb-subtle-card">
                     <span class="text-muted d-block">Enterprise Enquiries</span>
-                    <strong class="fs-4 text-navy">{{ stats()?.totalEnquiries || 0 }}</strong>
+                    <strong class="fs-4 text-navy font-mono">{{ stats()?.totalEnquiries || 0 }}</strong>
                     <a routerLink="/admin/payments" class="d-block text-gold text-decoration-none mt-1">Payment Ledger →</a>
                   </div>
                 </div>
@@ -227,20 +229,18 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
         </div>
 
         <!-- Operational Queues Section -->
-        <div class="vb-dash-card p-4">
+        <div class="vb-surface p-4">
           <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3 pb-2 border-bottom">
-            <div class="btn-group rounded-pill p-1 bg-light border flex-wrap">
+            <div class="vb-segmented">
               <button
                 type="button"
-                class="btn btn-sm rounded-pill px-3 fw-semibold"
-                [ngClass]="activeQueueTab() === 'verifications' ? 'btn-navy' : 'btn-light border-0 text-slate'"
+                [class.active]="activeQueueTab() === 'verifications'"
                 (click)="activeQueueTab.set('verifications')">
                 Startup Verifications ({{ verifications().length }})
               </button>
               <button
                 type="button"
-                class="btn btn-sm rounded-pill px-3 fw-semibold"
-                [ngClass]="activeQueueTab() === 'users' ? 'btn-navy' : 'btn-light border-0 text-slate'"
+                [class.active]="activeQueueTab() === 'users'"
                 (click)="activeQueueTab.set('users')">
                 Recent Users ({{ users().length }})
               </button>
@@ -387,7 +387,9 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
           @if (activeQueueTab() === 'reports') {
             @if (reports().length === 0) {
               <div class="vb-empty-state p-4 text-center">
-                <div class="fs-2 mb-1">🛡️</div>
+                <div class="vb-empty-icon mb-2">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                </div>
                 <p class="text-slate small mb-0">Zero open complaints or moderation reports at this moment.</p>
               </div>
             } @else {

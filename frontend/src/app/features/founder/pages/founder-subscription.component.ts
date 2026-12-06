@@ -26,17 +26,17 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
   template: `
     <div class="founder-subscription-page">
       <!-- Page Header -->
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <span class="badge-gold-subtle mb-2 d-inline-block">Founder Membership</span>
-          <h2 class="font-serif fw-bold text-navy mb-1">Subscription & Membership Plans</h2>
-          <p class="text-slate small mb-0">
-            Manage your VentureBridge membership tier, investor deal room access, and statutory GST-compliant Razorpay billing
+          <div class="vb-eyebrow">Founder Membership</div>
+          <h1 class="vb-page-title">Subscription &amp; Membership Plans</h1>
+          <p class="vb-page-subtitle">
+            Manage your VentureBridge membership tier, investor deal room access, and GST-compliant Razorpay billing
           </p>
         </div>
-        <div class="mt-3 mt-md-0 d-flex align-items-center gap-2">
-          <a routerLink="/founder/payments" class="btn btn-outline-navy btn-sm px-3 py-2 rounded-pill">
-            🧾 Payment History & Invoices
+        <div class="d-flex align-items-center gap-2">
+          <a routerLink="/founder/payments" class="btn btn-outline-navy btn-sm">
+            Payment History &amp; Invoices
           </a>
         </div>
       </div>
@@ -53,27 +53,28 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
 
       <!-- Loading State -->
       @if (isLoading()) {
-        <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white mb-4">
-          <div class="spinner-border text-gold mx-auto" role="status"></div>
-          <p class="text-slate small mt-3 mb-0">Syncing live subscription status and INR plans...</p>
+        <div class="row g-4 mb-4">
+          @for (i of [1,2,3]; track i) {
+            <div class="col-md-4"><div class="vb-skeleton" style="height: 240px;"></div></div>
+          }
         </div>
       } @else {
         <!-- Top Compact Subscription Status Banner -->
-        <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 vb-dash-card"
-             [style.border-left]="(isEffectiveActive() ? '4px solid var(--color-gold)' : (overview()?.effectiveStatus === 'EXPIRED' ? '4px solid #ef4444' : '4px solid #64748b')) + ' !important'">
+        <div class="vb-surface p-3 mb-4"
+             [style.border-left]="(isEffectiveActive() ? '4px solid var(--vb-accent)' : (overview()?.effectiveStatus === 'EXPIRED' ? '4px solid var(--vb-rose)' : '4px solid var(--vb-text-muted)')) + ' !important'">
           <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
             <div class="d-flex align-items-center gap-3">
               @if (isEffectiveActive() && (activeSubscription() || overview()?.subscription); as curSub) {
-                <div class="badge rounded-pill bg-gold-subtle text-dark border px-3 py-2 fw-bold" style="font-size: 0.72rem;">
-                  ★ ACTIVE PLAN
+                <div class="badge rounded-pill bg-gold-subtle text-dark border px-3 py-2 fw-semibold" style="font-size: 0.72rem;">
+                  ACTIVE PLAN
                 </div>
                 <div>
-                  <h5 class="fw-bold text-navy mb-0">
+                  <h5 class="fw-semibold text-navy mb-0">
                     Your Current Plan: {{ curSub.plan.name }}
                   </h5>
                   <span class="text-slate small">
                     Status: <strong class="text-success">{{ overview()?.effectiveStatus || 'ACTIVE' }}</strong>
-                    • Valid through: <strong>{{ curSub.endDate | istDate:'date' }}</strong>
+                    • Valid through: <strong class="font-mono">{{ curSub.endDate | istDate:'date' }}</strong>
                     • {{ curSub.billingCycle || 'MONTHLY' }} Billing
                   </span>
                 </div>
@@ -82,17 +83,17 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
                   EXPIRED
                 </div>
                 <div>
-                  <h5 class="fw-bold text-navy mb-0">Your subscription has expired.</h5>
+                  <h5 class="fw-semibold text-navy mb-0">Your subscription has expired.</h5>
                   <span class="text-slate small">
                     Expired on {{ overview()?.subscription?.endDate | istDate:'date' }}. Choose a plan below to renew membership.
                   </span>
                 </div>
               } @else {
-                <div class="badge rounded-pill bg-light text-muted border px-3 py-2 small">
+                <div class="badge rounded-pill bg-subtle text-muted border px-3 py-2 small">
                   NO ACTIVE TIER
                 </div>
                 <div>
-                  <h5 class="fw-bold text-navy mb-0">You currently have no active subscription.</h5>
+                  <h5 class="fw-semibold text-navy mb-0">You currently have no active subscription.</h5>
                   <span class="text-slate small">
                     Choose a verified membership tier below to unlock founder deal room features.
                   </span>
@@ -101,7 +102,7 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
             </div>
 
             <div class="d-flex align-items-center gap-2">
-              <span class="badge bg-light text-navy border px-3 py-2 rounded-pill small">
+              <span class="badge bg-subtle text-navy border px-3 py-2 rounded-pill small">
                 UPI • Cards • NetBanking via Razorpay
               </span>
             </div>
@@ -111,22 +112,20 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
         <!-- Plans Toolbar & Billing Cycle Selector -->
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
           <div>
-            <h5 class="fw-bold text-navy mb-0">Available Membership Tiers (INR + 18% GST)</h5>
+            <h5 class="fw-semibold text-navy mb-0">Available Membership Tiers (INR + 18% GST)</h5>
             <span class="text-slate small">All amounts displayed in Indian Rupees (₹)</span>
           </div>
 
-          <div class="btn-group rounded-pill p-1 bg-white border shadow-sm" role="group" aria-label="Billing cycle toggle">
+          <div class="vb-segmented" role="group" aria-label="Billing cycle toggle">
             <button
               type="button"
-              class="btn btn-sm rounded-pill px-3 fw-semibold"
-              [ngClass]="selectedBillingCycle() === 'MONTHLY' ? 'btn-navy text-white' : 'btn-light text-slate border-0'"
+              [class.active]="selectedBillingCycle() === 'MONTHLY'"
               (click)="selectedBillingCycle.set('MONTHLY')">
               Monthly Billing
             </button>
             <button
               type="button"
-              class="btn btn-sm rounded-pill px-3 fw-semibold"
-              [ngClass]="selectedBillingCycle() === 'ANNUAL' ? 'btn-gold text-white' : 'btn-light text-slate border-0'"
+              [class.active]="selectedBillingCycle() === 'ANNUAL'"
               (click)="selectedBillingCycle.set('ANNUAL')">
               Annual (Save 17%)
             </button>
@@ -138,7 +137,7 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
           @for (plan of plans(); track plan.id) {
             <div class="col-md-4">
               <div
-                class="card h-100 rounded-4 shadow-sm p-4 vb-dash-card d-flex flex-column justify-content-between plan-card"
+                class="vb-surface h-100 p-4 d-flex flex-column justify-content-between plan-card"
                 [class.current-active-card]="isCurrentActivePlan(plan)"
                 [class.featured-card]="!isCurrentActivePlan(plan) && plan.code === 'GROWTH'">
                 <div>
@@ -230,9 +229,11 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
             </div>
           } @empty {
             <div class="col-12">
-              <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
-                <div class="fs-1 text-gold mb-2">📋</div>
-                <h5 class="fw-bold text-navy">No Subscription Plans Available</h5>
+              <div class="vb-surface vb-empty-state">
+                <div class="vb-empty-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                </div>
+                <h5 class="fw-semibold text-navy mb-1">No Subscription Plans Available</h5>
                 <p class="text-slate small mb-0">Subscription plans are currently being configured by the platform administrator.</p>
               </div>
             </div>
@@ -342,7 +343,7 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
             <div class="d-flex justify-content-end gap-2 pt-2 border-top">
               <button type="button" class="btn btn-pill-subtle py-2 px-3" (click)="paymentReceipt = null">Done</button>
               <a routerLink="/founder/payments" class="btn btn-gold py-2 px-4" (click)="paymentReceipt = null">
-                View All Invoices 🧾
+                View All Invoices
               </a>
             </div>
           </div>

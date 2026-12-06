@@ -6,6 +6,8 @@ import { StartupService } from '../../../core/services/startup.service';
 import { Startup } from '../../../core/models/startup.models';
 import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
 
+type EcosystemRoleTab = 'FOUNDER' | 'INVESTOR' | 'CUSTOMER' | 'GOVERNANCE';
+
 @Component({
   selector: 'app-landing',
   standalone: true,
@@ -13,364 +15,338 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
   template: `
     <div class="landing-page overflow-hidden">
 
-      <!-- HERO SECTION -->
-      <section class="hero-section position-relative py-5">
+      <!-- EXECUTIVE HERO -->
+      <section class="vb-hero position-relative py-5 py-lg-6">
         <div class="container-xl py-lg-4">
           <div class="row align-items-center g-5">
 
-            <!-- Left Hero Content -->
             <div class="col-lg-6">
-
-              <!-- Tag Pill -->
               <div class="badge-pill-network mb-4">
-                <span class="fs-6">🚀</span>
-                <span>Startup • Investor • Customer Network</span>
+                <span class="vb-live-dot"></span>
+                <span>India Venture &amp; Enterprise Network</span>
               </div>
 
-              <!-- Main Heading -->
-              <h1 class="display-4 font-serif fw-bold text-navy mb-3 lh-sm">
-                Where Startups <br />
-                Meet Capital, <br />
-                <span class="text-gold-gradient">Customers and Growth</span>
+              <h1 class="vb-hero-headline font-serif text-navy mb-3">
+                Where Indian Startups Meet Capital, Buyers, and <span class="text-gold-gradient">Verified Scale</span>
               </h1>
 
-              <!-- Subheading -->
-              <p class="text-slate fs-5 mb-4 lh-base" style="max-width: 520px;">
-                A premium platform for Indian founders to showcase startups, connect with institutional & angel investors, and reach verified enterprise customers — all in one unified ecosystem.
+              <p class="text-slate fs-6 mb-4" style="max-width: 520px; line-height: 1.65;">
+                A unified capital and enterprise procurement platform for Indian founders, accredited venture investors, and corporate buyers — backed by statutory verification and private data rooms.
               </p>
 
-              <!-- CTA Buttons -->
-              <div class="d-flex flex-wrap align-items-center gap-3 mb-5">
+              <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
                 @if (authService.isAuthenticated()) {
-                  <a [routerLink]="authService.getDashboardRoute()" class="btn btn-gold px-4 py-3 fs-6">
-                    Go to Your Dashboard <span class="ms-1">→</span>
-                  </a>
-                  <a routerLink="/explore-startups" class="btn btn-outline-navy px-4 py-3 fs-6">
-                    Explore Startups
+                  <a [routerLink]="authService.getDashboardRoute()" class="btn btn-gold btn-lg">
+                    <span>Open Dashboard</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                   </a>
                 } @else {
-                  <a routerLink="/register" class="btn btn-gold px-4 py-3 fs-6">
-                    Join VentureBridge <span class="ms-1">→</span>
-                  </a>
-                  <a routerLink="/explore-startups" class="btn btn-outline-navy px-4 py-3 fs-6">
-                    Explore Startups
+                  <a routerLink="/register" class="btn btn-gold btn-lg">
+                    <span>Create Account</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                   </a>
                 }
+                <a routerLink="/explore-startups" class="btn btn-outline-navy btn-lg">
+                  Explore Verified Startups
+                </a>
               </div>
 
-              <!-- Metrics Row -->
-              <div class="row g-4 pt-3 border-top" style="border-color: var(--border-light) !important;">
+              <!-- Platform Pillars (Genuine Architecture Anchors) -->
+              <div class="row g-3 pt-4 border-top">
                 <div class="col-4">
-                  <div class="d-flex align-items-center gap-2">
-                    <div class="metric-icon text-gold">
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                        <polyline points="2 17 12 22 22 17"></polyline>
-                        <polyline points="2 12 12 17 22 12"></polyline>
-                      </svg>
-                    </div>
-                    <div>
-                      <h4 class="fw-bold text-navy mb-0">1,200+</h4>
-                      <span class="text-slate small">Startups</span>
-                    </div>
-                  </div>
+                  <div class="fw-semibold text-navy small">MCA &amp; DPIIT</div>
+                  <div class="text-muted" style="font-size: 0.76rem;">Statutory screening</div>
                 </div>
-
                 <div class="col-4">
-                  <div class="d-flex align-items-center gap-2">
-                    <div class="metric-icon text-gold">
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="9" cy="7" r="4"></circle>
-                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                      </svg>
-                    </div>
-                    <div>
-                      <h4 class="fw-bold text-navy mb-0">500+</h4>
-                      <span class="text-slate small">Investors</span>
-                    </div>
-                  </div>
+                  <div class="fw-semibold text-navy small">Private Vault</div>
+                  <div class="text-muted" style="font-size: 0.76rem;">Audited pitch decks</div>
                 </div>
-
                 <div class="col-4">
-                  <div class="d-flex align-items-center gap-2">
-                    <div class="metric-icon text-gold">
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-                      </svg>
-                    </div>
-                    <div>
-                      <h4 class="fw-bold text-navy mb-0">3,000+</h4>
-                      <span class="text-slate small">Customers</span>
-                    </div>
-                  </div>
+                  <div class="fw-semibold text-navy small">INR Billing</div>
+                  <div class="text-muted" style="font-size: 0.76rem;">18% GST invoicing</div>
                 </div>
               </div>
-
             </div>
 
-            <!-- Right Hero Visual -->
-            <div class="col-lg-6 position-relative">
-              <div class="hero-image-wrapper position-relative">
-
-                <!-- Background Gold Arc -->
-                <div class="hero-gold-arc"></div>
-
-                <!-- Main Image -->
-                <div class="hero-img-container shadow-floating rounded-5 overflow-hidden position-relative">
+            <!-- Right Editorial Showcase Frame -->
+            <div class="col-lg-6">
+              <div class="vb-hero-frame vb-surface p-2">
+                <div class="rounded-3 overflow-hidden position-relative">
                   <img
                     src="/images/hero-meeting.jpg"
-                    alt="Indian Startup Founders and Investors Meeting in Modern Boardroom"
-                    class="img-fluid w-100 object-fit-cover"
-                    style="min-height: 440px; max-height: 520px;"
+                    alt="Indian startup founders and investors collaborating"
+                    class="w-100 object-fit-cover d-block"
+                    style="height: 390px;"
                     onerror="this.src='/sample_reference.jpg'"
                   />
                 </div>
-
-                <!-- Floating Card 1: Investor Meeting Confirmed -->
-                <div class="floating-card meeting-card shadow-lg p-3 rounded-4 bg-white position-absolute d-flex align-items-center gap-3">
-                  <div class="badge-gold-subtle p-2 rounded-circle">
-                    <span class="fs-5">🚀</span>
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2 mt-1">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="status-badge status-verified">MCA Verified Workflow</span>
+                    <span class="text-muted small">CIN / LLPIN &amp; Company PAN</span>
                   </div>
-                  <div>
-                    <div class="fw-bold text-navy small">Investor Meeting</div>
-                    <div class="text-slate" style="font-size: 0.75rem;">Series A Pitch • Today, 3:30 PM IST</div>
-                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-0 mt-1" style="font-size: 0.7rem;">
-                      ✓ Confirmed
-                    </span>
-                  </div>
-                </div>
-
-                <!-- Floating Card 2: Growth Metric -->
-                <div class="floating-card growth-card shadow-lg p-3 rounded-4 bg-white position-absolute d-flex align-items-center gap-3">
-                  <div class="p-2 rounded-3" style="background-color: rgba(197, 138, 40, 0.15);">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C58A28" stroke-width="2.5">
-                      <line x1="18" y1="20" x2="18" y2="10"></line>
-                      <line x1="12" y1="20" x2="12" y2="4"></line>
-                      <line x1="6" y1="20" x2="6" y2="14"></line>
-                    </svg>
-                  </div>
-                  <div>
-                    <div class="fw-bold text-navy fs-5 mb-0">+42%</div>
-                    <div class="text-slate" style="font-size: 0.72rem;">Opportunity Growth</div>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      <!-- UNIFIED PLATFORM FOR THE STARTUP ECOSYSTEM (4 ROLE CARDS) -->
-      <section class="py-5 bg-white">
-        <div class="container-xl py-4">
-
-          <div class="text-center mb-5">
-            <h2 class="display-6 font-serif fw-bold text-navy">
-              A Unified Platform for the <span class="text-gold">Startup Ecosystem</span>
-            </h2>
-            <div class="heading-accent-line"></div>
-          </div>
-
-          <div class="row g-4">
-
-            <!-- 1. For Founders -->
-            <div class="col-lg-3 col-md-6">
-              <div class="role-card h-100 p-4 rounded-4 border card-hover d-flex flex-column justify-content-between" style="background: linear-gradient(180deg, #F9F8FF 0%, #FFFFFF 100%);">
-                <div>
-                  <div class="role-icon-box mb-3 text-purple" style="color: #6C5CE7;">
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path>
-                      <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path>
-                    </svg>
-                  </div>
-                  <h4 class="fw-bold text-navy mb-2">For Founders</h4>
-                  <p class="text-slate small mb-4">
-                    Showcase your startup, manage products, connect with verified investors and find paying enterprise customers.
-                  </p>
-                </div>
-                <a routerLink="/register" class="btn btn-link text-decoration-none p-0 fw-semibold" style="color: #6C5CE7;">
-                  Get Started →
-                </a>
-              </div>
-            </div>
-
-            <!-- 2. For Investors -->
-            <div class="col-lg-3 col-md-6">
-              <div class="role-card h-100 p-4 rounded-4 border card-hover d-flex flex-column justify-content-between" style="background: linear-gradient(180deg, #F0FAF5 0%, #FFFFFF 100%);">
-                <div>
-                  <div class="role-icon-box mb-3 text-success">
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <line x1="12" y1="1" x2="12" y2="23"></line>
-                      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                    </svg>
-                  </div>
-                  <h4 class="fw-bold text-navy mb-2">For Investors</h4>
-                  <p class="text-slate small mb-4">
-                    Discover high-potential startups, review statutory filings and pitch decks, and schedule direct 1-on-1 meetings.
-                  </p>
-                </div>
-                <a routerLink="/register" class="btn btn-link text-decoration-none p-0 fw-semibold text-success">
-                  Join as Investor →
-                </a>
-              </div>
-            </div>
-
-            <!-- 3. For Customers -->
-            <div class="col-lg-3 col-md-6">
-              <div class="role-card h-100 p-4 rounded-4 border card-hover d-flex flex-column justify-content-between" style="background: linear-gradient(180deg, #FFF9F2 0%, #FFFFFF 100%);">
-                <div>
-                  <div class="role-icon-box mb-3 text-warning" style="color: #E67E22;">
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                      <circle cx="9" cy="7" r="4"></circle>
-                      <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                    </svg>
-                  </div>
-                  <h4 class="fw-bold text-navy mb-2">For Customers</h4>
-                  <p class="text-slate small mb-4">
-                    Explore innovative products, connect with founders, submit enterprise RFPs and request personalized demonstrations.
-                  </p>
-                </div>
-                <a routerLink="/register" class="btn btn-link text-decoration-none p-0 fw-semibold" style="color: #E67E22;">
-                  Join as Customer →
-                </a>
-              </div>
-            </div>
-
-            <!-- 4. For Admins -->
-            <div class="col-lg-3 col-md-6">
-              <div class="role-card h-100 p-4 rounded-4 border card-hover d-flex flex-column justify-content-between" style="background: linear-gradient(180deg, #F0F6FF 0%, #FFFFFF 100%);">
-                <div>
-                  <div class="role-icon-box mb-3 text-primary">
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                    </svg>
-                  </div>
-                  <h4 class="fw-bold text-navy mb-2">For Admins</h4>
-                  <p class="text-slate small mb-4">
-                    Manage users, verify MCA/DPIIT filings, moderate content and maintain regulatory compliance and platform security.
-                  </p>
-                </div>
-                <a routerLink="/login" class="btn btn-link text-decoration-none p-0 fw-semibold text-primary">
-                  Admin Access →
-                </a>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      <!-- FEATURED VERIFIED STARTUPS SECTION -->
-      <section class="py-5" style="background-color: var(--color-bg-secondary);">
-        <div class="container-xl py-4">
-          <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4">
-            <div>
-              <span class="badge-gold-subtle mb-2">Curated & Verified</span>
-              <h2 class="display-6 font-serif fw-bold text-navy mb-0">Featured Indian Startups</h2>
-            </div>
-            <a routerLink="/explore-startups" class="btn btn-outline-navy btn-sm mt-3 mt-md-0">
-              View All Startups ({{ featuredStartups().length }}) →
-            </a>
-          </div>
-
-          <div class="row g-4">
-            @for (startup of featuredStartups(); track startup.id) {
-              <div class="col-lg-4 col-md-6">
-                <div class="card h-100 border-0 rounded-4 shadow-sm p-4 card-hover bg-white position-relative">
-
-                  <div class="d-flex align-items-center justify-content-between mb-3">
-                    <span class="badge bg-light text-navy border px-2 py-1 rounded-pill small">{{ startup.industry }}</span>
-                    @if (startup.verificationStatus === 'VERIFIED') {
-                      <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill small">
-                        ✓ MCA Verified
-                      </span>
+                  <span class="text-navy fw-semibold small tabular-nums">
+                    @if (featuredStartups().length > 0) {
+                      {{ featuredStartups().length }} Featured Ventures Live
+                    } @else {
+                      Live Venture Directory
                     }
-                  </div>
-
-                  <h4 class="fw-bold text-navy mb-1">{{ startup.name }}</h4>
-                  <p class="text-slate small mb-3 text-truncate-2" style="min-height: 42px;">{{ startup.shortDescription }}</p>
-
-                  <div class="bg-light p-3 rounded-3 mb-3">
-                    <div class="d-flex justify-content-between small text-slate mb-1">
-                      <span>Funding Target:</span>
-                      <strong class="text-navy">{{ startup.fundingAmountRequired | inrCurrency:true }}</strong>
-                    </div>
-                    <div class="d-flex justify-content-between small text-slate">
-                      <span>Stage:</span>
-                      <span class="badge bg-white text-navy border">{{ startup.fundingStage || 'Seed' }}</span>
-                    </div>
-                  </div>
-
-                  <div class="d-flex align-items-center justify-content-between pt-2 border-top mt-auto">
-                    <span class="text-muted small">📍 {{ startup.city || startup.headquarters || 'India' }}</span>
-                    <a [routerLink]="['/explore-startups']" class="btn btn-sm btn-link text-gold fw-semibold text-decoration-none p-0">
-                      View Profile →
-                    </a>
-                  </div>
+                  </span>
                 </div>
               </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE ROLE CAPABILITY SWITCHER -->
+      <section class="py-5 border-top border-bottom" style="background-color: var(--vb-surface);">
+        <div class="container-xl py-3">
+          <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+            <div>
+              <div class="vb-eyebrow">Built For Every Stakeholder</div>
+              <h2 class="fw-bold text-navy mb-0" style="letter-spacing: -0.025em;">
+                One Platform, Four Dedicated Workspaces
+              </h2>
+            </div>
+
+            <div class="vb-segmented">
+              <button type="button" class="btn btn-sm" [class.active]="activeRole() === 'FOUNDER'" (click)="activeRole.set('FOUNDER')">Founders</button>
+              <button type="button" class="btn btn-sm" [class.active]="activeRole() === 'INVESTOR'" (click)="activeRole.set('INVESTOR')">Investors</button>
+              <button type="button" class="btn btn-sm" [class.active]="activeRole() === 'CUSTOMER'" (click)="activeRole.set('CUSTOMER')">Enterprise Buyers</button>
+              <button type="button" class="btn btn-sm" [class.active]="activeRole() === 'GOVERNANCE'" (click)="activeRole.set('GOVERNANCE')">Governance</button>
+            </div>
+          </div>
+
+          <div class="vb-surface p-4 p-lg-5" style="background-color: var(--vb-surface-subtle);">
+            @switch (activeRole()) {
+              @case ('FOUNDER') {
+                <div class="row align-items-center g-4">
+                  <div class="col-lg-7">
+                    <span class="badge-gold-subtle mb-2">Founder Workspace</span>
+                    <h3 class="fw-bold text-navy mb-2">Raise Capital with Controlled Confidentiality</h3>
+                    <p class="text-slate mb-4">
+                      Register your corporate entity, complete MCA/DPIIT statutory verification, manage private PDF pitch decks with investor-by-investor revocation and audit logs, and showcase B2B products directly to enterprise buyers.
+                    </p>
+                    <a routerLink="/register" class="btn btn-gold btn-sm">Launch Founder Profile</a>
+                  </div>
+                  <div class="col-lg-5">
+                    <div class="d-flex flex-column gap-2">
+                      <div class="vb-surface p-3 d-flex justify-content-between align-items-center">
+                        <span class="small fw-semibold text-navy">Pitch Deck Vault</span>
+                        <span class="status-badge status-verified">Access Audited</span>
+                      </div>
+                      <div class="vb-surface p-3 d-flex justify-content-between align-items-center">
+                        <span class="small fw-semibold text-navy">Razorpay INR Subscriptions</span>
+                        <span class="status-badge status-active">GST Invoiced</span>
+                      </div>
+                      <div class="vb-surface p-3 d-flex justify-content-between align-items-center">
+                        <span class="small fw-semibold text-navy">1-on-1 Investor Appointments</span>
+                        <span class="status-badge status-completed">IST Scheduled</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+              @case ('INVESTOR') {
+                <div class="row align-items-center g-4">
+                  <div class="col-lg-7">
+                    <span class="badge-investor-tag badge rounded-pill px-2 py-1 mb-2" style="font-size: 0.72rem;">Investor Desk</span>
+                    <h3 class="fw-bold text-navy mb-2">Diligence-Ready Indian Deal Flow</h3>
+                    <p class="text-slate mb-4">
+                      Filter startups by industry, stage, city, and verification status. Request confidential pitch decks, manage saved watchlists inside one unified discovery desk, and track investment interests and portfolio commitments.
+                    </p>
+                    <a routerLink="/explore-startups" class="btn btn-navy btn-sm">Browse Deal Flow</a>
+                  </div>
+                  <div class="col-lg-5">
+                    <div class="d-flex flex-column gap-2">
+                      <div class="vb-surface p-3 d-flex justify-content-between align-items-center">
+                        <span class="small fw-semibold text-navy">Statutory Screening</span>
+                        <span class="status-badge status-verified">CIN &amp; PAN Checked</span>
+                      </div>
+                      <div class="vb-surface p-3 d-flex justify-content-between align-items-center">
+                        <span class="small fw-semibold text-navy">Authorized Pitch Decks</span>
+                        <span class="status-badge status-accepted">Private Signed Access</span>
+                      </div>
+                      <div class="vb-surface p-3 d-flex justify-content-between align-items-center">
+                        <span class="small fw-semibold text-navy">Portfolio &amp; Watchlist</span>
+                        <span class="status-badge status-completed">Real-Time Sync</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+              @case ('CUSTOMER') {
+                <div class="row align-items-center g-4">
+                  <div class="col-lg-7">
+                    <span class="badge-customer-tag badge rounded-pill px-2 py-1 mb-2" style="font-size: 0.72rem;">Enterprise Procurement</span>
+                    <h3 class="fw-bold text-navy mb-2">Source Vetted Startup Products &amp; B2B Solutions</h3>
+                    <p class="text-slate mb-4">
+                      Discover software, AI, and enterprise solutions built by verified Indian startups. Submit structured procurement RFPs, book live product demonstrations, and track vendor conversations cleanly.
+                    </p>
+                    <a routerLink="/explore-products" class="btn btn-gold btn-sm">Open Product Marketplace</a>
+                  </div>
+                  <div class="col-lg-5">
+                    <div class="d-flex flex-column gap-2">
+                      <div class="vb-surface p-3 d-flex justify-content-between align-items-center">
+                        <span class="small fw-semibold text-navy">Live Product Demos</span>
+                        <span class="status-badge status-completed">Direct Booking</span>
+                      </div>
+                      <div class="vb-surface p-3 d-flex justify-content-between align-items-center">
+                        <span class="small fw-semibold text-navy">Procurement RFPs</span>
+                        <span class="status-badge status-active">Tracked Enquiries</span>
+                      </div>
+                      <div class="vb-surface p-3 d-flex justify-content-between align-items-center">
+                        <span class="small fw-semibold text-navy">Saved Shortlist</span>
+                        <span class="status-badge status-accepted">Side-by-Side Review</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+              @case ('GOVERNANCE') {
+                <div class="row align-items-center g-4">
+                  <div class="col-lg-7">
+                    <span class="badge-admin-tag badge rounded-pill px-2 py-1 mb-2" style="font-size: 0.72rem;">Admin &amp; Compliance</span>
+                    <h3 class="fw-bold text-navy mb-2">Verification Governance &amp; Support Operations</h3>
+                    <p class="text-slate mb-4">
+                      Dedicated verification desk for reviewing CIN/LLPIN, PAN, and DPIIT certificates, user and startup governance, Razorpay subscription oversight, and integrated support ticket resolution.
+                    </p>
+                    <a routerLink="/admin/login" class="btn btn-navy btn-sm">Admin Portal</a>
+                  </div>
+                  <div class="col-lg-5">
+                    <div class="d-flex flex-column gap-2">
+                      <div class="vb-surface p-3 d-flex justify-content-between align-items-center">
+                        <span class="small fw-semibold text-navy">Entity Verification Queue</span>
+                        <span class="status-badge status-under-review">Audit Trail</span>
+                      </div>
+                      <div class="vb-surface p-3 d-flex justify-content-between align-items-center">
+                        <span class="small fw-semibold text-navy">Support Ticket Desk</span>
+                        <span class="status-badge status-active">SLA Tracked</span>
+                      </div>
+                      <div class="vb-surface p-3 d-flex justify-content-between align-items-center">
+                        <span class="small fw-semibold text-navy">Platform Revenue &amp; GST</span>
+                        <span class="status-badge status-verified">Verified Ledger</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
             }
           </div>
         </div>
       </section>
 
-      <!-- STATUTORY TRUST HIGHLIGHT -->
-      <section class="py-5 bg-white border-top">
-        <div class="container-xl py-4">
-          <div class="row align-items-center g-5">
-            <div class="col-lg-6">
-              <span class="badge-gold-subtle mb-2">Regulatory Trust</span>
-              <h2 class="display-6 font-serif fw-bold text-navy mb-3">
-                India's First Platform with Built-in Statutory Compliance
-              </h2>
-              <p class="text-slate mb-4">
-                We believe trust is the cornerstone of startup capital. VentureBridge verifies legal entity types, MCA Corporate Identity Numbers (CIN/LLPIN), and DPIIT Startup India recognitions before any founder can publish fundraising details.
-              </p>
+      <!-- FEATURED VERIFIED STARTUPS -->
+      <section class="py-5">
+        <div class="container-xl py-3">
+          <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4">
+            <div>
+              <div class="vb-eyebrow">Curated Directory</div>
+              <h2 class="fw-bold text-navy mb-0" style="letter-spacing: -0.025em;">Featured Indian Startups</h2>
+            </div>
+            <a routerLink="/explore-startups" class="btn btn-outline-navy btn-sm">
+              <span>View All Startups</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+          </div>
 
-              <div class="d-flex flex-column gap-3">
-                <div class="d-flex align-items-start gap-3">
-                  <div class="badge-gold-subtle p-2 rounded-circle">✓</div>
-                  <div>
-                    <h6 class="fw-bold text-navy mb-1">MCA Master Data Validation</h6>
-                    <p class="text-slate small mb-0">Cross-verified against Ministry of Corporate Affairs registrar data.</p>
+          @if (isLoadingFeatured()) {
+            <div class="row g-4">
+              @for (n of [1, 2, 3]; track n) {
+                <div class="col-lg-4 col-md-6">
+                  <div class="vb-surface p-4" style="height: 250px;">
+                    <div class="vb-skeleton mb-3" style="width: 40%; height: 20px;"></div>
+                    <div class="vb-skeleton mb-2" style="width: 75%; height: 24px;"></div>
+                    <div class="vb-skeleton mb-4" style="width: 100%; height: 42px;"></div>
+                    <div class="vb-skeleton" style="width: 100%; height: 56px;"></div>
                   </div>
                 </div>
+              }
+            </div>
+          } @else if (featuredStartups().length === 0) {
+            <div class="vb-empty-state">
+              <h5 class="fw-semibold text-navy mb-1">Startups Directory Ready</h5>
+              <p class="text-slate small mb-3">Explore published ventures or register your startup to appear here.</p>
+              <a routerLink="/explore-startups" class="btn btn-gold btn-sm">Browse Directory</a>
+            </div>
+          } @else {
+            <div class="row g-4">
+              @for (startup of featuredStartups(); track startup.id) {
+                <div class="col-lg-4 col-md-6">
+                  <div class="vb-surface vb-dash-card-hover h-100 p-4 d-flex flex-column justify-content-between">
+                    <div>
+                      <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                        <span class="badge bg-light text-navy border px-2 py-1 rounded-pill" style="font-size: 0.72rem;">
+                          {{ startup.industry }}
+                        </span>
+                        @if (startup.verificationStatus === 'VERIFIED') {
+                          <span class="status-badge status-verified">MCA Verified</span>
+                        }
+                      </div>
 
-                <div class="d-flex align-items-start gap-3">
-                  <div class="badge-gold-subtle p-2 rounded-circle">✓</div>
-                  <div>
-                    <h6 class="fw-bold text-navy mb-1">DPIIT Startup India Integration</h6>
-                    <p class="text-slate small mb-0">Priority discovery for recognized startups eligible for Section 56(2)(viib) benefits.</p>
+                      <h5 class="fw-bold text-navy mb-1">{{ startup.name }}</h5>
+                      <p class="text-slate small mb-3 text-truncate-2" style="min-height: 40px;">
+                        {{ startup.shortDescription }}
+                      </p>
+
+                      <div class="vb-subtle-card border rounded-3 p-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-center small mb-1">
+                          <span class="text-muted">Funding Target</span>
+                          <strong class="text-navy tabular-nums">{{ startup.fundingAmountRequired | inrCurrency:true }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center small">
+                          <span class="text-muted">Stage</span>
+                          <span class="fw-semibold text-navy">{{ startup.fundingStage || 'Seed' }}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between pt-3 border-top">
+                      <span class="text-muted small d-inline-flex align-items-center gap-1">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <span>{{ startup.city || startup.headquarters || 'India' }}</span>
+                      </span>
+                      <a routerLink="/explore-startups" class="small fw-semibold text-gold text-decoration-none">
+                        View Venture →
+                      </a>
+                    </div>
                   </div>
                 </div>
+              }
+            </div>
+          }
+        </div>
+      </section>
 
-                <div class="d-flex align-items-start gap-3">
-                  <div class="badge-gold-subtle p-2 rounded-circle">✓</div>
-                  <div>
-                    <h6 class="fw-bold text-navy mb-1">Razorpay Invoicing & 18% GST Compliance</h6>
-                    <p class="text-slate small mb-0">Instant tax invoices with statutory GSTIN breakdown for all platform transactions.</p>
-                  </div>
-                </div>
+      <!-- WORKFLOW ARCHITECTURE -->
+      <section class="py-5 border-top" style="background-color: var(--vb-surface);">
+        <div class="container-xl py-3">
+          <div class="mb-4">
+            <div class="vb-eyebrow">Workflow</div>
+            <h2 class="fw-bold text-navy mb-0" style="letter-spacing: -0.025em;">From Verification to Term Sheet</h2>
+          </div>
+          <div class="row g-4">
+            <div class="col-md-4">
+              <div class="vb-surface p-4 h-100" style="background-color: var(--vb-surface-subtle);">
+                <div class="font-monospace text-gold fw-semibold small mb-2">01 / STATUTORY ONBOARDING</div>
+                <h5 class="fw-bold text-navy mb-2">Verify Legal Entity</h5>
+                <p class="text-slate small mb-0">Submit MCA CIN/LLPIN, corporate PAN, and DPIIT recognition for structured admin verification before publishing deals.</p>
               </div>
             </div>
-
-            <div class="col-lg-6 text-center">
-              <div class="p-5 rounded-5 bg-subtle border" style="background-color: var(--color-bg-secondary);">
-                <div class="display-3 text-gold mb-3">🛡️</div>
-                <h4 class="font-serif fw-bold text-navy mb-2">100% Verified Network</h4>
-                <p class="text-slate small mb-4" style="max-width: 400px; margin: 0 auto;">
-                  Protecting founders and investors with identity screening, corporate verification, and secure Indian banking integration.
-                </p>
-                <a routerLink="/register" class="btn btn-gold px-4 py-2">
-                  Create Your Verified Profile →
-                </a>
+            <div class="col-md-4">
+              <div class="vb-surface p-4 h-100" style="background-color: var(--vb-surface-subtle);">
+                <div class="font-monospace text-gold fw-semibold small mb-2">02 / CONTROLLED DISCLOSURE</div>
+                <h5 class="fw-bold text-navy mb-2">Manage Pitch Access</h5>
+                <p class="text-slate small mb-0">Store confidential pitch decks in private storage with per-investor approval, instant access revocation, and immutable access logs.</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="vb-surface p-4 h-100" style="background-color: var(--vb-surface-subtle);">
+                <div class="font-monospace text-gold fw-semibold small mb-2">03 / CAPITAL &amp; COMMERCE</div>
+                <h5 class="fw-bold text-navy mb-2">Close &amp; Scale</h5>
+                <p class="text-slate small mb-0">Schedule diligence calls, handle enterprise RFP demos, and manage Razorpay INR subscriptions with GST invoices.</p>
               </div>
             </div>
           </div>
@@ -380,46 +356,26 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
     </div>
   `,
   styles: [`
-    .hero-section {
-      background: radial-gradient(circle at 10% 20%, rgba(248, 246, 241, 0.8) 0%, rgba(255, 255, 255, 1) 90%);
+    .vb-hero {
+      background:
+        radial-gradient(60% 60% at 85% 15%, var(--vb-accent-tint), transparent 70%),
+        var(--vb-canvas);
     }
-    .hero-gold-arc {
-      position: absolute;
-      top: -30px;
-      right: -20px;
-      width: 110%;
-      height: 110%;
-      border-radius: 50% 0 0 50%;
-      border: 2px solid rgba(197, 138, 40, 0.25);
-      z-index: 1;
-      pointer-events: none;
+    .vb-hero-headline {
+      font-size: clamp(2.1rem, 4.2vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
     }
-    .hero-img-container {
-      z-index: 2;
+    .vb-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--vb-accent-bright);
     }
-    .meeting-card {
-      top: 25px;
-      right: -20px;
-      z-index: 3;
-      border: 1px solid var(--border-light);
-      min-width: 250px;
-    }
-    .growth-card {
-      bottom: 30px;
-      left: -25px;
-      z-index: 3;
-      border: 1px solid var(--border-light);
-      min-width: 210px;
-    }
-    .role-card {
-      border-color: var(--border-light) !important;
-      transition: all 0.3s ease;
-    }
-    .text-truncate-2 {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+    .vb-hero-frame {
+      border-radius: var(--vb-radius-lg);
+      box-shadow: var(--vb-shadow-md);
     }
   `]
 })
@@ -427,15 +383,20 @@ export class LandingComponent implements OnInit {
   authService = inject(AuthService);
   private startupService = inject(StartupService);
   featuredStartups = signal<Startup[]>([]);
+  isLoadingFeatured = signal<boolean>(true);
+  activeRole = signal<EcosystemRoleTab>('FOUNDER');
 
   ngOnInit(): void {
     this.startupService.getFeaturedStartups().subscribe({
       next: (res) => {
+        this.isLoadingFeatured.set(false);
         if (res.success && res.data) {
           this.featuredStartups.set(res.data);
         }
       },
-      error: (err) => console.error('Failed to load featured startups', err)
+      error: () => {
+        this.isLoadingFeatured.set(false);
+      }
     });
   }
 }

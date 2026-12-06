@@ -19,13 +19,13 @@ import { SupportTicketsPanelComponent } from '../../../shared/components/support
   imports: [CommonModule, FormsModule, RouterModule, IstDatePipe, InrCurrencyPipe, SupportTicketsPanelComponent],
   template: `
     <div class="customer-support-page">
-      <!-- Header -->
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <h3 class="fw-bold text-navy mb-1">Customer Procurement & Enterprise Support Desk</h3>
-          <p class="text-slate small mb-0">Assistance with vendor due diligence, demo coordination, custom pricing RFPs, and enterprise SLAs</p>
+          <span class="vb-eyebrow">Procurement Helpdesk</span>
+          <h1 class="vb-page-title">Customer Procurement &amp; Enterprise Support</h1>
+          <p class="vb-page-subtitle">Assistance with vendor due diligence, demo coordination, custom pricing RFPs, and enterprise SLAs</p>
         </div>
-        <div class="mt-3 mt-md-0 d-flex gap-2">
+        <div class="d-flex gap-2">
           <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2">
             Enterprise SLA: &lt; 2 Hours
           </span>
@@ -35,42 +35,48 @@ import { SupportTicketsPanelComponent } from '../../../shared/components/support
       <!-- Quick Action Cards -->
       <div class="row g-4 mb-4">
         <div class="col-md-4">
-          <div class="card border-0 shadow-sm rounded-4 p-4 vb-dash-card h-100">
-            <div class="fs-2 mb-2">🛡️</div>
-            <h6 class="fw-bold text-navy mb-2">Vendor Due Diligence</h6>
+          <div class="vb-surface p-4 h-100 d-flex flex-column">
+            <div class="vb-kpi-icon-sm vb-kpi-icon-emerald mb-3">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+            </div>
+            <h6 class="fw-semibold text-navy mb-2">Vendor Due Diligence</h6>
             <p class="text-slate small mb-3">Request validation of MCA CIN, DPIIT recognition, GST filing credentials, or ISO compliance for any startup vendor.</p>
-            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill mt-auto align-self-start" (click)="setCategory('VENDOR_DILIGENCE')">
-              Request Due Diligence ↓
+            <button type="button" class="btn btn-outline-navy btn-sm mt-auto align-self-start" (click)="setCategory('VENDOR_DILIGENCE')">
+              Request Due Diligence
             </button>
           </div>
         </div>
 
         <div class="col-md-4">
-          <div class="card border-0 shadow-sm rounded-4 p-4 vb-dash-card h-100">
-            <div class="fs-2 mb-2">💰</div>
-            <h6 class="fw-bold text-navy mb-2">Custom Pricing & Enterprise RFPs</h6>
+          <div class="vb-surface p-4 h-100 d-flex flex-column">
+            <div class="vb-kpi-icon-sm vb-kpi-icon-gold mb-3">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12"></path><path d="M6 8h12"></path><path d="m6 13 8.5 8"></path><path d="M6 13h3"></path><path d="M9 13c6.667 0 6.667-10 0-10"></path></svg>
+            </div>
+            <h6 class="fw-semibold text-navy mb-2">Custom Pricing &amp; Enterprise RFPs</h6>
             <p class="text-slate small mb-3">Require volume tier licensing, annual enterprise invoicing in INR with 18% GST, or custom on-premise SLA agreements?</p>
-            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill mt-auto align-self-start" (click)="setCategory('CUSTOM_PRICING')">
-              Submit RFP Query ↓
+            <button type="button" class="btn btn-outline-navy btn-sm mt-auto align-self-start" (click)="setCategory('CUSTOM_PRICING')">
+              Submit RFP Query
             </button>
           </div>
         </div>
 
         <div class="col-md-4">
-          <div class="card border-0 shadow-sm rounded-4 p-4 vb-dash-card h-100">
-            <div class="fs-2 mb-2">🤝</div>
-            <h6 class="fw-bold text-navy mb-2">Demo & Technical Coordination</h6>
+          <div class="vb-surface p-4 h-100 d-flex flex-column">
+            <div class="vb-kpi-icon-sm vb-kpi-icon-blue mb-3">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            </div>
+            <h6 class="fw-semibold text-navy mb-2">Demo &amp; Technical Coordination</h6>
             <p class="text-slate small mb-3">Coordinate complex architecture walkthroughs, security questionnaire reviews, or multi-party syndicate trials.</p>
-            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill mt-auto align-self-start" (click)="setCategory('DEMO_COORDINATION')">
-              Coordination Request ↓
+            <button type="button" class="btn btn-outline-navy btn-sm mt-auto align-self-start" (click)="setCategory('DEMO_COORDINATION')">
+              Coordination Request
             </button>
           </div>
         </div>
       </div>
 
       <!-- Procurement Queries Tabs -->
-      <div class="card border-0 shadow-sm rounded-4 vb-dash-card mb-4 overflow-hidden">
-        <div class="border-bottom px-4 pt-3" style="border-color: var(--border-color) !important;">
+      <div class="vb-surface mb-4 overflow-hidden">
+        <div class="border-bottom px-4 pt-3">
           <ul class="nav nav-tabs card-header-tabs border-0 gap-2">
             <li class="nav-item">
               <button
@@ -86,7 +92,7 @@ import { SupportTicketsPanelComponent } from '../../../shared/components/support
                 [class.active]="activeTab === 'HISTORY'"
                 (click)="activeTab = 'HISTORY'">
                 <span>My Query History</span>
-                <span class="badge rounded-pill bg-light text-navy border" style="font-size: 0.7rem;">
+                <span class="badge rounded-pill bg-subtle text-navy border font-mono" style="font-size: 0.7rem;">
                   {{ myQueries().length }}
                 </span>
               </button>
@@ -96,7 +102,7 @@ import { SupportTicketsPanelComponent } from '../../../shared/components/support
                 class="nav-link fw-semibold px-4 py-2"
                 [class.active]="activeTab === 'TICKETS'"
                 (click)="activeTab = 'TICKETS'">
-                🎫 Help &amp; Support Tickets
+                Help &amp; Support Tickets
               </button>
             </li>
           </ul>
@@ -289,88 +295,78 @@ import { SupportTicketsPanelComponent } from '../../../shared/components/support
           <!-- TAB 2: QUERY HISTORY -->
           @if (activeTab === 'HISTORY') {
             @if (isLoadingHistory()) {
-              <div class="text-center py-5">
-                <div class="spinner-border text-gold" role="status"></div>
-                <div class="small text-muted mt-2">Loading your procurement history...</div>
+              <div class="p-4">
+                @for (i of [1,2,3]; track i) {
+                  <div class="vb-skeleton mb-2" style="height: 52px;"></div>
+                }
               </div>
             } @else if (myQueries().length === 0) {
-              <div class="text-center py-5 text-muted">
-                <div class="fs-1 text-gold mb-2">📋</div>
-                <h5 class="fw-bold text-navy">No procurement queries submitted yet</h5>
+              <div class="vb-empty-state">
+                <div class="vb-empty-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                </div>
+                <h5 class="fw-semibold text-navy mb-1">No procurement queries submitted yet</h5>
                 <p class="text-slate small mb-3">When you submit vendor diligence or pricing RFPs, track their status and admin updates here.</p>
-                <button type="button" class="btn btn-gold btn-sm rounded-pill px-4" (click)="activeTab = 'SUBMIT'">
+                <button type="button" class="btn btn-gold btn-sm" (click)="activeTab = 'SUBMIT'">
                   Submit Your First Query
                 </button>
               </div>
             } @else {
               <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                  <thead class="bg-light">
-                    <tr class="small text-navy">
-                      <th class="ps-3">REF ID</th>
-                      <th>CATEGORY</th>
-                      <th>SUBJECT & DETAILS</th>
-                      <th>TARGET</th>
-                      <th>STATUS</th>
-                      <th>DATE (IST)</th>
-                      <th class="text-end pe-3">ACTION</th>
+                <table class="table vb-table table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th class="ps-3">Ref ID</th>
+                      <th>Category</th>
+                      <th>Subject &amp; Details</th>
+                      <th>Target</th>
+                      <th>Status</th>
+                      <th>Date (IST)</th>
+                      <th class="text-end pe-3">Action</th>
                     </tr>
                   </thead>
                   <tbody>
                     @for (q of myQueries(); track q.id) {
                       <tr>
-                        <!-- Ref ID -->
                         <td class="ps-3">
-                          <span class="badge bg-light text-navy border fw-bold">{{ q.referenceId }}</span>
+                          <span class="badge bg-subtle text-navy border fw-semibold font-mono">{{ q.referenceId }}</span>
                         </td>
-
-                        <!-- Category -->
                         <td>
                           <span class="small fw-semibold text-slate">{{ formatCategory(q.category) }}</span>
                         </td>
-
-                        <!-- Subject & Description -->
                         <td>
-                          <div class="fw-bold text-navy small mb-0">{{ q.subject }}</div>
+                          <div class="fw-semibold text-navy small mb-0">{{ q.subject }}</div>
                           <p class="text-slate small mb-0 text-truncate" style="max-width: 320px;">
                             {{ q.description }}
                           </p>
                           @if (q.adminResponse) {
                             <div class="mt-1 small text-success d-flex align-items-center gap-1">
-                              <span>💬 Admin Note:</span>
+                              <span>Admin Note:</span>
                               <span class="text-truncate" style="max-width: 280px;">"{{ q.adminResponse }}"</span>
                             </div>
                           }
                         </td>
-
-                        <!-- Target Startup / Product -->
                         <td>
                           @if (q.startupName) {
-                            <div class="small fw-bold text-navy">🏢 {{ q.startupName }}</div>
+                            <div class="small fw-semibold text-navy">{{ q.startupName }}</div>
                           }
                           @if (q.productName) {
-                            <div class="small text-gold">📦 {{ q.productName }}</div>
+                            <div class="small text-gold">{{ q.productName }}</div>
                           }
                           @if (!q.startupName && !q.productName) {
                             <span class="text-muted small">Platform-wide</span>
                           }
                         </td>
-
-                        <!-- Status Badge -->
                         <td>
                           <span class="badge rounded-pill small px-3 py-1" [ngClass]="getStatusBadgeClass(q.status)">
                             {{ formatStatus(q.status) }}
                           </span>
                         </td>
-
-                        <!-- Date -->
-                        <td class="text-slate small">
+                        <td class="text-slate small font-mono">
                           {{ q.createdAt | istDate:'date' }}
                         </td>
-
-                        <!-- Actions -->
                         <td class="text-end pe-3">
-                          <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" (click)="openDetailModal(q)">
+                          <button type="button" class="btn btn-outline-navy btn-sm" (click)="openDetailModal(q)">
                             View Full Details
                           </button>
                         </td>
@@ -390,7 +386,7 @@ import { SupportTicketsPanelComponent } from '../../../shared/components/support
       </div>
 
       <!-- Enterprise Buyer FAQ (Maintained) -->
-      <div class="card border-0 shadow-sm rounded-4 p-4 vb-dash-card">
+      <div class="vb-surface p-4">
         <h5 class="fw-bold text-navy mb-3">Enterprise Buyer FAQ</h5>
         <div class="accordion accordion-flush bg-transparent" id="custFaq">
           <div class="accordion-item bg-transparent border-bottom py-2">

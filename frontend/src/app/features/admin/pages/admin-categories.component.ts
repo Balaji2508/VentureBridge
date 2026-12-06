@@ -16,35 +16,37 @@ interface CategoryItem {
   imports: [CommonModule, FormsModule],
   template: `
     <div class="admin-categories-page">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <h3 class="fw-bold text-navy mb-1">Industry & Product Taxonomy Management</h3>
-          <p class="text-slate small mb-0">Manage industry classifications, product tags, and deal verticals</p>
+          <span class="vb-eyebrow">Platform Taxonomy</span>
+          <h1 class="vb-page-title">Industry &amp; Product Taxonomy</h1>
+          <p class="vb-page-subtitle">Manage industry classifications, product tags, and deal verticals</p>
         </div>
-        <div class="mt-3 mt-md-0">
-          <button class="btn btn-gold btn-sm rounded-pill px-3" (click)="openAddModal()">
-            + Add New Category
+        <div>
+          <button class="btn btn-gold btn-sm d-inline-flex align-items-center gap-1" (click)="openAddModal()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Add New Category
           </button>
         </div>
       </div>
 
-      <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+      <div class="vb-surface overflow-hidden">
         <div class="table-responsive">
-          <table class="table align-middle mb-0">
-            <thead class="bg-light">
-              <tr class="small text-navy">
-                <th class="ps-4">CATEGORY NAME</th>
-                <th>CLASSIFICATION</th>
-                <th>STARTUPS / PRODUCTS</th>
-                <th>STATUS</th>
-                <th class="text-end pe-4">ACTION</th>
+          <table class="table vb-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th class="ps-4">Category Name</th>
+                <th>Classification</th>
+                <th>Startups / Products</th>
+                <th>Status</th>
+                <th class="text-end pe-4">Action</th>
               </tr>
             </thead>
             <tbody>
               @for (cat of categories(); track cat.id) {
                 <tr>
                   <td class="ps-4">
-                    <span class="fw-bold text-navy">{{ cat.name }}</span>
+                    <span class="fw-semibold text-navy">{{ cat.name }}</span>
                   </td>
                   <td>
                     <span class="badge rounded-pill small px-3 py-1"
@@ -52,14 +54,14 @@ interface CategoryItem {
                       {{ cat.type }}
                     </span>
                   </td>
-                  <td class="text-slate small">{{ cat.count }} listed</td>
+                  <td class="text-slate small font-mono">{{ cat.count }} listed</td>
                   <td>
                     <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small">
-                      ● Active
+                      Active
                     </span>
                   </td>
                   <td class="text-end pe-4">
-                    <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" (click)="removeCategory(cat.id)">
+                    <button class="btn btn-outline-navy btn-sm" (click)="removeCategory(cat.id)">
                       Delete
                     </button>
                   </td>
@@ -71,32 +73,30 @@ interface CategoryItem {
       </div>
 
       @if (showModal) {
-        <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(16, 29, 54, 0.6); backdrop-filter: blur(2px);">
-          <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg rounded-4">
-              <div class="modal-header border-bottom px-4 pt-4 pb-3">
-                <h5 class="modal-title fw-bold text-navy">Add Taxonomy Category</h5>
-                <button type="button" class="btn-close" (click)="showModal = false"></button>
+        <div class="vb-modal-overlay">
+          <div class="vb-modal-container" style="max-width: 460px;">
+            <div class="vb-modal-header">
+              <h5 class="fw-semibold text-navy mb-0">Add Taxonomy Category</h5>
+              <button type="button" class="btn-close" (click)="showModal = false"></button>
+            </div>
+            <div class="vb-modal-body">
+              <div class="mb-3">
+                <label class="form-label small fw-semibold text-navy">Category Name</label>
+                <input type="text" class="form-control" [(ngModel)]="newCatName" placeholder="e.g. SpaceTech, CyberSecurity" />
               </div>
-              <div class="modal-body p-4">
-                <div class="mb-3">
-                  <label class="form-label small fw-semibold text-navy">Category Name</label>
-                  <input type="text" class="form-control rounded-3" [(ngModel)]="newCatName" placeholder="e.g. SpaceTech, CyberSecurity" />
-                </div>
-                <div class="mb-3">
-                  <label class="form-label small fw-semibold text-navy">Classification Type</label>
-                  <select class="form-select rounded-3" [(ngModel)]="newCatType">
-                    <option value="INDUSTRY">Industry Vertical</option>
-                    <option value="PRODUCT">Product Solution Category</option>
-                  </select>
-                </div>
+              <div class="mb-3">
+                <label class="form-label small fw-semibold text-navy">Classification Type</label>
+                <select class="form-select" [(ngModel)]="newCatType">
+                  <option value="INDUSTRY">Industry Vertical</option>
+                  <option value="PRODUCT">Product Solution Category</option>
+                </select>
               </div>
-              <div class="modal-footer border-top px-4 py-3">
-                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" (click)="showModal = false">Cancel</button>
-                <button type="button" class="btn btn-gold rounded-pill px-4" (click)="addCategory()" [disabled]="!newCatName.trim()">
-                  Save Category
-                </button>
-              </div>
+            </div>
+            <div class="vb-modal-footer">
+              <button type="button" class="btn btn-outline-navy btn-sm" (click)="showModal = false">Cancel</button>
+              <button type="button" class="btn btn-gold btn-sm" (click)="addCategory()" [disabled]="!newCatName.trim()">
+                Save Category
+              </button>
             </div>
           </div>
         </div>

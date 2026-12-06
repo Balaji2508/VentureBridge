@@ -54,18 +54,18 @@ import { ThemeToggleComponent } from '../../../shared/components/theme-toggle/th
 
             <!-- Portal Title -->
             <div class="portal-badge d-flex align-items-center gap-2 text-nowrap overflow-hidden">
-              <span class="fw-bold text-navy fs-6 text-truncate">SuperAdmin Console</span>
-              <span class="text-muted d-none d-xl-inline">•</span>
-              <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-0 small d-none d-xl-inline">
-                Compliance & Security
+              <span class="fw-semibold text-navy text-truncate" style="font-size: 0.95rem;">Admin Console</span>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-0 small d-none d-xl-inline" style="font-size: 0.7rem;">
+                Governance &amp; Compliance
               </span>
             </div>
           </div>
 
           <!-- Right Actions -->
-          <div class="d-flex align-items-center gap-2 gap-md-3 flex-shrink-0">
-            <a routerLink="/admin/verifications" class="btn btn-gold btn-sm d-none d-xl-inline-flex px-3 rounded-pill text-nowrap">
-              🛡️ Verification Desk ({{ pendingCount() }})
+          <div class="d-flex align-items-center gap-2 flex-shrink-0">
+            <a routerLink="/admin/verifications" class="btn btn-gold btn-sm d-none d-xl-inline-flex align-items-center gap-1 px-3 text-nowrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>Verifications ({{ pendingCount() }})</span>
             </a>
 
             <!-- Notification Bell -->
@@ -98,19 +98,20 @@ import { ThemeToggleComponent } from '../../../shared/components/theme-toggle/th
     }
 
     .dashboard-main {
-      margin-left: 280px;
-      transition: margin-left 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      margin-left: var(--vb-sidebar-width, 256px);
+      transition: margin-left 0.22s cubic-bezier(0.16, 1, 0.3, 1);
       min-width: 0;
     }
 
     .dashboard-main.sidebar-collapsed {
-      margin-left: 78px;
+      margin-left: var(--vb-sidebar-collapsed, 72px);
     }
 
     .dashboard-topbar {
-      height: 64px;
+      height: var(--vb-topbar-height, 60px);
       z-index: 1030;
-      border-color: var(--border-light) !important;
+      border-color: var(--vb-border) !important;
+      backdrop-filter: blur(10px);
     }
 
     .btn-icon-subtle {

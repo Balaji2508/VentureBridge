@@ -13,45 +13,43 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
   standalone: true,
   imports: [CommonModule, RouterModule, FormsModule, InrCurrencyPipe],
   template: `
-    <div class="explore-page py-5 bg-subtle min-vh-100" style="background-color: var(--color-bg-subtle);">
+    <div class="explore-page py-4 py-lg-5 min-vh-100">
       <div class="container-xl">
 
         <!-- Header -->
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-5 pb-3 border-bottom">
+        <div class="vb-page-header">
           <div>
-            <span class="badge-gold-subtle mb-2">Deal Discovery</span>
-            <h1 class="display-6 font-serif fw-bold text-navy mb-1">Discover High-Growth Indian Startups</h1>
-            <p class="text-slate small mb-0">Browse MCA & DPIIT verified investment opportunities across India</p>
+            <div class="vb-eyebrow">Deal Discovery</div>
+            <h1 class="vb-page-title">Discover High-Growth Indian Startups</h1>
+            <p class="vb-page-subtitle">Browse MCA &amp; DPIIT verified investment opportunities across India</p>
           </div>
-          <div class="mt-3 mt-md-0 d-flex gap-2">
+          <div class="d-flex gap-2">
             @if (authService.hasRole('FOUNDER')) {
               <a routerLink="/founder/startups" class="btn btn-gold btn-sm">
-                + Register My Startup
+                Register Startup
               </a>
             }
           </div>
         </div>
 
         <!-- Filter Bar -->
-        <div class="card border-0 shadow-sm rounded-4 p-3 mb-5 bg-white">
-          <div class="row g-3 align-items-center">
-
+        <div class="vb-surface p-3 mb-4">
+          <div class="row g-3 align-items-end">
             <div class="col-md-4">
-              <label class="form-label small fw-semibold text-navy mb-1">Industry Sector</label>
-              <select class="form-select rounded-3" [(ngModel)]="selectedIndustry" (change)="loadStartups()">
+              <label class="form-label">Industry Sector</label>
+              <select class="form-select form-select-sm" [(ngModel)]="selectedIndustry" (change)="loadStartups()">
                 <option value="">All Sectors</option>
-                <option value="AI & DeepTech">AI & DeepTech</option>
+                <option value="AI & DeepTech">AI &amp; DeepTech</option>
                 <option value="FinTech">FinTech</option>
-                <option value="Healthcare & Life Sciences">Healthcare & Life Sciences</option>
-                <option value="CleanTech & EV">CleanTech & EV</option>
+                <option value="Healthcare & Life Sciences">Healthcare &amp; Life Sciences</option>
+                <option value="CleanTech & EV">CleanTech &amp; EV</option>
                 <option value="AgriTech">AgriTech</option>
                 <option value="B2B SaaS">B2B SaaS</option>
               </select>
             </div>
-
             <div class="col-md-4">
-              <label class="form-label small fw-semibold text-navy mb-1">Funding Stage</label>
-              <select class="form-select rounded-3" [(ngModel)]="selectedStage" (change)="loadStartups()">
+              <label class="form-label">Funding Stage</label>
+              <select class="form-select form-select-sm" [(ngModel)]="selectedStage" (change)="loadStartups()">
                 <option value="">All Stages</option>
                 <option value="Pre-Seed">Pre-Seed</option>
                 <option value="Seed Round">Seed Round</option>
@@ -59,10 +57,9 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
                 <option value="Series B">Series B</option>
               </select>
             </div>
-
             <div class="col-md-4">
-              <label class="form-label small fw-semibold text-navy mb-1">Hub / City</label>
-              <select class="form-select rounded-3" [(ngModel)]="selectedCity" (change)="loadStartups()">
+              <label class="form-label">Hub / City</label>
+              <select class="form-select form-select-sm" [(ngModel)]="selectedCity" (change)="loadStartups()">
                 <option value="">All Indian Hubs</option>
                 <option value="Bengaluru">Bengaluru</option>
                 <option value="Mumbai">Mumbai</option>
@@ -72,24 +69,31 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
                 <option value="Pune">Pune</option>
               </select>
             </div>
-
           </div>
         </div>
 
         <!-- Startups Grid -->
         @if (isLoading()) {
-          <div class="text-center py-5">
-            <div class="spinner-border text-gold" role="status">
-              <span class="visually-hidden">Loading startups...</span>
-            </div>
-            <p class="text-slate small mt-2">Loading verified startup opportunities...</p>
+          <div class="row g-4">
+            @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+              <div class="col-lg-4 col-md-6">
+                <div class="vb-surface p-4" style="height: 260px;">
+                  <div class="vb-skeleton mb-3" style="width: 45%; height: 18px;"></div>
+                  <div class="vb-skeleton mb-2" style="width: 75%; height: 22px;"></div>
+                  <div class="vb-skeleton mb-4" style="width: 100%; height: 48px;"></div>
+                  <div class="vb-skeleton" style="width: 100%; height: 64px;"></div>
+                </div>
+              </div>
+            }
           </div>
         } @else if (startups().length === 0) {
-          <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white my-4">
-            <div class="display-5 text-slate opacity-50 mb-3">🔍</div>
-            <h4 class="fw-bold text-navy">No Startups Found</h4>
-            <p class="text-slate small">Try adjusting your filters or sector criteria</p>
-            <button class="btn btn-outline-navy btn-sm mx-auto rounded-pill" (click)="resetFilters()">
+          <div class="vb-empty-state my-4">
+            <div class="vb-kpi-icon vb-kpi-icon-navy mx-auto mb-3">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </div>
+            <h5 class="fw-semibold text-navy mb-1">No Startups Match These Filters</h5>
+            <p class="text-slate small mb-3">Try clearing or widening your sector, stage, or city criteria.</p>
+            <button type="button" class="btn btn-outline-navy btn-sm" (click)="resetFilters()">
               Reset Filters
             </button>
           </div>
@@ -97,63 +101,56 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
           <div class="row g-4">
             @for (startup of startups(); track startup.id) {
               <div class="col-lg-4 col-md-6">
-                <div class="card h-100 border-0 rounded-4 shadow-sm p-4 card-hover bg-white d-flex flex-column justify-content-between position-relative">
-
+                <div class="vb-surface vb-dash-card-hover h-100 p-4 d-flex flex-column justify-content-between">
                   <div>
-                    <!-- Badges -->
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                      <span class="badge bg-light text-navy border px-2 py-1 rounded-pill small">{{ startup.industry }}</span>
-
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                      <span class="badge bg-light text-navy border px-2 py-1 rounded-pill" style="font-size: 0.72rem;">{{ startup.industry }}</span>
                       @if (startup.verificationStatus === 'VERIFIED') {
-                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill small">
-                          ✓ MCA Verified
-                        </span>
+                        <span class="status-badge status-verified">MCA Verified</span>
                       } @else {
-                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1 rounded-pill small">
-                          Draft
-                        </span>
+                        <span class="status-badge status-pending">Pending Verification</span>
                       }
                     </div>
 
-                    <!-- Title & Description -->
-                    <h4 class="fw-bold text-navy mb-1">{{ startup.name }}</h4>
+                    <h5 class="fw-bold text-navy mb-1">{{ startup.name }}</h5>
                     @if (startup.cinLlpin) {
-                      <div class="text-muted small mb-2" style="font-size: 0.72rem;">
-                        CIN: <span class="text-navy fw-medium">{{ startup.cinLlpin }}</span>
+                      <div class="text-muted font-monospace mb-2" style="font-size: 0.72rem;">
+                        CIN: <span class="text-navy">{{ startup.cinLlpin }}</span>
                       </div>
                     }
-                    <p class="text-slate small mb-4" style="line-height: 1.6; min-height: 60px;">{{ startup.shortDescription }}</p>
+                    <p class="text-slate small mb-3 text-truncate-2" style="min-height: 40px;">{{ startup.shortDescription }}</p>
 
-                    <!-- Metrics Box -->
-                    <div class="bg-light p-3 rounded-3 mb-3">
-                      <div class="d-flex justify-content-between small text-slate mb-2">
-                        <span>Funding Target:</span>
-                        <strong class="text-navy fs-6">{{ startup.fundingAmountRequired | inrCurrency }}</strong>
+                    <div class="vb-subtle-card border rounded-3 p-3 mb-3">
+                      <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-muted">Funding Target</span>
+                        <strong class="text-navy tabular-nums">{{ startup.fundingAmountRequired | inrCurrency }}</strong>
                       </div>
-                      <div class="d-flex justify-content-between small text-slate mb-2">
-                        <span>Stage:</span>
-                        <span class="badge bg-white text-navy border">{{ startup.fundingStage || 'Seed' }}</span>
+                      <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-muted">Stage</span>
+                        <span class="fw-semibold text-navy">{{ startup.fundingStage || 'Seed' }}</span>
                       </div>
                       @if (startup.currentTraction) {
-                        <div class="d-flex justify-content-between small text-slate">
-                          <span>Traction:</span>
-                          <span class="text-navy fw-medium text-end" style="max-width: 170px;">{{ startup.currentTraction }}</span>
+                        <div class="d-flex justify-content-between small">
+                          <span class="text-muted">Traction</span>
+                          <span class="text-navy fw-medium text-end text-truncate" style="max-width: 170px;">{{ startup.currentTraction }}</span>
                         </div>
                       }
                     </div>
                   </div>
 
-                  <!-- Footer Actions -->
                   <div class="pt-3 border-top d-flex align-items-center justify-content-between mt-auto">
-                    <span class="text-muted small">📍 {{ startup.city || startup.headquarters || 'India' }}</span>
+                    <span class="text-muted small d-inline-flex align-items-center gap-1">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                      <span>{{ startup.city || startup.headquarters || 'India' }}</span>
+                    </span>
 
                     <button
-                      class="btn btn-gold btn-sm px-3 rounded-pill"
+                      type="button"
+                      class="btn btn-gold btn-sm"
                       (click)="openMeetingModal(startup)">
                       Request Pitch
                     </button>
                   </div>
-
                 </div>
               </div>
             }

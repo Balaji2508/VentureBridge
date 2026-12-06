@@ -247,30 +247,30 @@ import { BrandLogoComponent } from '../brand-logo/brand-logo.component';
   `,
   styles: [`
     .vb-sidebar {
-      width: 280px;
+      width: var(--vb-sidebar-width, 256px);
       height: 100vh;
       position: fixed;
       top: 0;
       left: 0;
-      background-color: #ffffff;
-      border-right: 1px solid var(--border-light);
+      background-color: var(--vb-surface);
+      border-right: 1px solid var(--vb-border);
       z-index: 1040;
       overflow-x: hidden;
-      transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s ease;
+      transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.22s ease;
     }
 
     .vb-sidebar.collapsed {
-      width: 78px;
+      width: var(--vb-sidebar-collapsed, 72px);
     }
 
     .sidebar-header {
-      height: 64px;
+      height: var(--vb-topbar-height, 60px);
       min-width: 0;
     }
 
     .compact-logo {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
     }
 
     .sidebar-nav {
@@ -278,31 +278,32 @@ import { BrandLogoComponent } from '../brand-logo/brand-logo.component';
     }
 
     .nav-link-custom {
-      color: var(--color-text-slate);
-      font-size: 0.88rem;
+      color: var(--vb-ink-secondary);
+      font-size: 0.85rem;
       font-weight: 500;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      border-radius: var(--vb-radius-sm) !important;
+      transition: background-color 0.16s ease, color 0.16s ease;
       cursor: pointer;
       position: relative;
       white-space: nowrap;
-      min-height: 42px;
+      min-height: 38px;
     }
 
     .nav-link-custom:hover {
-      background-color: var(--color-bg-secondary);
-      color: var(--color-gold);
+      background-color: var(--vb-surface-subtle);
+      color: var(--vb-ink);
     }
 
     .nav-link-custom.active {
-      background: rgba(197, 138, 40, 0.11);
-      color: var(--color-navy) !important;
+      background: var(--vb-accent-tint);
+      color: var(--vb-ink) !important;
       font-weight: 600;
-      border-left: 3px solid var(--color-gold);
+      border-left: 2.5px solid var(--vb-accent-bright);
     }
 
     .vb-sidebar.collapsed .nav-link-custom.active {
-      background: rgba(197, 138, 40, 0.14);
-      color: var(--color-gold-dark) !important;
+      background: var(--vb-accent-tint);
+      color: var(--vb-accent) !important;
     }
 
     .nav-link-action:hover {

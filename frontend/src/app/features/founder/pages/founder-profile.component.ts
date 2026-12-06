@@ -14,21 +14,23 @@ import { AccountNameCardComponent } from '../../../shared/components/account-nam
   imports: [CommonModule, ReactiveFormsModule, AccountNameCardComponent],
   template: `
     <div class="founder-profile-page">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <h3 class="fw-bold text-navy mb-1">Founder Profile & Settings</h3>
-          <p class="text-slate small mb-0">Update your display name, founder credentials, location, and statutory business details</p>
+          <div class="vb-eyebrow">Account Settings</div>
+          <h1 class="vb-page-title">Founder Profile &amp; Settings</h1>
+          <p class="vb-page-subtitle">Update your display name, founder credentials, location, and statutory business details</p>
         </div>
       </div>
 
-      <div style="max-width: 800px;">
+      <div style="max-width: 820px;">
         <app-account-name-card></app-account-name-card>
       </div>
 
-      <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white" style="max-width: 800px;">
+      <div class="vb-surface p-4 p-md-5" style="max-width: 820px;">
         @if (saveSuccess) {
-          <div class="alert alert-success rounded-3 small py-2 mb-4">
-            ✓ Founder profile details updated successfully!
+          <div class="alert alert-success border rounded-3 small py-2 mb-4 d-flex align-items-center gap-2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Founder profile details updated successfully.</span>
           </div>
         }
         @if (saveError) {

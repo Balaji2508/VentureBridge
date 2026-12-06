@@ -14,28 +14,29 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
   imports: [CommonModule, FormsModule, InrCurrencyPipe],
   template: `
     <div class="founder-investors-page">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <h3 class="fw-bold text-navy mb-1">Investor Discovery</h3>
-          <p class="text-slate small mb-0">Connect with active Indian angel syndicates, family offices, and institutional VCs</p>
+          <div class="vb-eyebrow">Capital Network</div>
+          <h1 class="vb-page-title">Investor Discovery</h1>
+          <p class="vb-page-subtitle">Connect with active Indian angel syndicates, family offices, and institutional VCs</p>
         </div>
       </div>
 
       <!-- Filter Controls -->
-      <div class="card border-0 shadow-sm rounded-4 p-3 bg-white mb-4">
+      <div class="vb-surface p-3 mb-4">
         <div class="row g-3">
           <div class="col-md-4">
-            <label class="form-label small fw-semibold text-navy mb-1">Target Sector</label>
-            <select class="form-select rounded-3" [(ngModel)]="selectedSector" (change)="loadInvestors()">
+            <label class="form-label">Target Sector</label>
+            <select class="form-select form-select-sm" [(ngModel)]="selectedSector" (change)="loadInvestors()">
               <option value="">All Sectors</option>
-              <option value="AI & DeepTech">AI & DeepTech</option>
+              <option value="AI & DeepTech">AI &amp; DeepTech</option>
               <option value="FinTech">FinTech</option>
               <option value="B2B SaaS">B2B SaaS</option>
             </select>
           </div>
           <div class="col-md-4">
-            <label class="form-label small fw-semibold text-navy mb-1">City Hub</label>
-            <select class="form-select rounded-3" [(ngModel)]="selectedCity" (change)="loadInvestors()">
+            <label class="form-label">City Hub</label>
+            <select class="form-select form-select-sm" [(ngModel)]="selectedCity" (change)="loadInvestors()">
               <option value="">All Hubs</option>
               <option value="Bengaluru">Bengaluru</option>
               <option value="Mumbai">Mumbai</option>
@@ -43,49 +44,60 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
             </select>
           </div>
           <div class="col-md-4">
-            <label class="form-label small fw-semibold text-navy mb-1">Firm Search</label>
-            <input type="text" class="form-control rounded-3" placeholder="Search by name..." [(ngModel)]="searchQuery" (input)="loadInvestors()" />
+            <label class="form-label">Firm Search</label>
+            <input type="text" class="form-control form-control-sm" placeholder="Search by name or firm..." [(ngModel)]="searchQuery" (input)="loadInvestors()" />
           </div>
         </div>
       </div>
 
       <!-- Investors Grid -->
       @if (isLoading()) {
-        <div class="text-center py-5">
-          <div class="spinner-border text-gold" role="status"></div>
-          <p class="text-slate small mt-2">Loading investor network...</p>
+        <div class="row g-4">
+          @for (n of [1, 2, 3]; track n) {
+            <div class="col-md-6 col-lg-4">
+              <div class="vb-surface p-4" style="height: 240px;">
+                <div class="vb-skeleton mb-3" style="width: 45%; height: 18px;"></div>
+                <div class="vb-skeleton mb-2" style="width: 75%; height: 22px;"></div>
+                <div class="vb-skeleton" style="width: 100%; height: 80px;"></div>
+              </div>
+            </div>
+          }
         </div>
       } @else if (investors().length === 0) {
-        <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white my-3">
-          <p class="text-slate mb-0">No investors found matching criteria.</p>
+        <div class="vb-empty-state my-3">
+          <h5 class="fw-semibold text-navy mb-1">No Investors Match Criteria</h5>
+          <p class="text-slate small mb-0">Try selecting another sector or city hub.</p>
         </div>
       } @else {
         <div class="row g-4">
           @for (inv of investors(); track inv.id) {
             <div class="col-md-6 col-lg-4">
-              <div class="card h-100 border-0 rounded-4 shadow-sm p-4 bg-white d-flex flex-column justify-content-between">
+              <div class="vb-surface vb-dash-card-hover h-100 p-4 d-flex flex-column justify-content-between">
                 <div>
-                  <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="badge bg-light text-navy border small">📍 {{ inv.city || 'India' }}</span>
-                    <span class="badge bg-success-subtle text-success small">Accredited</span>
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-light text-navy border d-inline-flex align-items-center gap-1" style="font-size: 0.72rem;">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                      <span>{{ inv.city || 'India' }}</span>
+                    </span>
+                    <span class="status-badge status-verified">Accredited</span>
                   </div>
 
                   <h5 class="fw-bold text-navy mb-1">{{ inv.firmName || inv.user?.fullName || 'Venture Capitalist' }}</h5>
                   <p class="text-slate small mb-3">{{ inv.bio || 'Active investor in Indian seed and pre-series startups.' }}</p>
 
-                  <div class="bg-light p-3 rounded-3 mb-3 small">
+                  <div class="vb-subtle-card border p-3 rounded-3 mb-3 small">
                     <div class="d-flex justify-content-between mb-1">
-                      <span class="text-muted">Check Size:</span>
-                      <strong class="text-navy">{{ inv.investmentRangeMin | inrCurrency:true }} - {{ inv.investmentRangeMax | inrCurrency:true }}</strong>
+                      <span class="text-muted">Check Size</span>
+                      <strong class="text-navy tabular-nums">{{ inv.investmentRangeMin | inrCurrency:true }} - {{ inv.investmentRangeMax | inrCurrency:true }}</strong>
                     </div>
                     <div class="d-flex justify-content-between mb-1">
-                      <span class="text-muted">Stages:</span>
-                      <span>{{ inv.preferredStages || 'Seed, Series A' }}</span>
+                      <span class="text-muted">Stages</span>
+                      <span class="text-navy fw-medium">{{ inv.preferredStages || 'Seed, Series A' }}</span>
                     </div>
                     @if (inv.aum) {
                       <div class="d-flex justify-content-between">
-                        <span class="text-muted">Fund AUM:</span>
-                        <span class="fw-semibold text-navy">{{ inv.aum | inrCurrency:true }}</span>
+                        <span class="text-muted">Fund AUM</span>
+                        <span class="fw-semibold text-navy tabular-nums">{{ inv.aum | inrCurrency:true }}</span>
                       </div>
                     }
                   </div>

@@ -11,21 +11,23 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterModule, BrandLogoComponent],
   template: `
-    <div class="auth-wrapper min-vh-100 d-flex align-items-center justify-content-center py-5">
-      <div class="container" style="max-width: 480px;">
+    <div class="auth-wrapper min-vh-100 d-flex align-items-center justify-content-center py-5 px-3">
+      <div class="container" style="max-width: 440px;">
 
-        <div class="card border-0 shadow-lg rounded-5 p-4 p-md-5 auth-card position-relative">
+        <div class="auth-card vb-surface p-4 p-md-5 position-relative">
 
           <!-- Logo & Header -->
           <div class="text-center mb-4">
-            <app-brand-logo size="lg" [showTagline]="false"></app-brand-logo>
-            <h3 class="fw-bold text-navy mt-3 mb-1">{{ pageTitle() }}</h3>
-            <p class="text-slate small">{{ pageSubtitle() }}</p>
+            <div class="d-flex justify-content-center mb-2">
+              <app-brand-logo size="md" [showTagline]="false"></app-brand-logo>
+            </div>
+            <h1 class="h4 fw-bold text-navy mt-3 mb-1" style="letter-spacing: -0.02em;">{{ pageTitle() }}</h1>
+            <p class="text-slate small mb-0">{{ pageSubtitle() }}</p>
           </div>
 
           @if (errorMessage()) {
             <div class="alert alert-danger py-2 px-3 small rounded-3 mb-3 d-flex align-items-center gap-2" role="alert">
-              <span>⚠️</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
               <span>{{ errorMessage() }}</span>
             </div>
           }
@@ -34,14 +36,14 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
           <form [formGroup]="loginForm" (ngSubmit)="onSubmit($event)" novalidate>
 
             <div class="mb-3">
-              <label class="form-label small fw-semibold text-navy" for="login-email">
+              <label class="form-label" for="login-email">
                 Email Address <span class="text-danger">*</span>
               </label>
               <input
                 id="login-email"
                 type="email"
-                class="form-control py-2 px-3 rounded-3"
-                placeholder="Enter your email address"
+                class="form-control"
+                placeholder="name@company.in"
                 formControlName="email"
                 autocomplete="email"
                 (input)="clearError()"
@@ -56,23 +58,36 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
 
             <div class="mb-4">
               <div class="d-flex justify-content-between align-items-center mb-1">
-                <label class="form-label small fw-semibold text-navy mb-0" for="login-password">
+                <label class="form-label mb-0" for="login-password">
                   Password <span class="text-danger">*</span>
                 </label>
                 <a routerLink="/forgot-password" class="small fw-semibold text-gold text-decoration-none">
                   Forgot Password?
                 </a>
               </div>
-              <input
-                id="login-password"
-                type="password"
-                class="form-control py-2 px-3 rounded-3"
-                placeholder="Enter your password"
-                formControlName="password"
-                autocomplete="current-password"
-                (input)="clearError()"
-                [class.is-invalid]="hasError('password')"
-              />
+              <div class="input-group">
+                <input
+                  id="login-password"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  class="form-control"
+                  placeholder="Enter your password"
+                  formControlName="password"
+                  autocomplete="current-password"
+                  (input)="clearError()"
+                  [class.is-invalid]="hasError('password')"
+                />
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary px-3"
+                  (click)="showPassword.set(!showPassword())"
+                  [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
+                  @if (showPassword()) {
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+                  } @else {
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  }
+                </button>
+              </div>
               @if (hasError('password')) {
                 <div class="invalid-feedback d-block small">
                   {{ getError('password', { required: 'Please enter your password.', minlength: 'Password must be at least 6 characters.' }) }}
@@ -82,7 +97,7 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
 
             <button
               type="submit"
-              class="btn btn-gold w-100 py-3 rounded-pill fw-semibold shadow-sm mb-3 d-flex align-items-center justify-content-center gap-2"
+              class="btn btn-gold w-100 py-2 mb-3 d-flex align-items-center justify-content-center gap-2"
               [disabled]="isLoading()">
               @if (isLoading()) {
                 <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
@@ -96,27 +111,25 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
           <!-- Quick Email Prefill (Passwords are never stored in client code) -->
           <div class="demo-logins mt-3 pt-3 border-top">
             <div class="text-center mb-2">
-              <span class="badge bg-light text-navy px-2 py-1 rounded-pill small" style="font-size: 0.75rem;">
+              <span class="text-muted text-uppercase fw-semibold" style="font-size: 0.68rem; letter-spacing: 0.06em;">
                 Quick Email Prefill
               </span>
             </div>
-            <div class="d-grid gap-2">
-              <div class="row g-2">
-                <div class="col-4">
-                  <button type="button" class="btn btn-sm btn-outline-secondary w-100 rounded-3 small py-1" (click)="fillDemo('founder')">
-                    🚀 Founder
-                  </button>
-                </div>
-                <div class="col-4">
-                  <button type="button" class="btn btn-sm btn-outline-secondary w-100 rounded-3 small py-1" (click)="fillDemo('investor')">
-                    💼 Investor
-                  </button>
-                </div>
-                <div class="col-4">
-                  <button type="button" class="btn btn-sm btn-outline-secondary w-100 rounded-3 small py-1" (click)="fillDemo('customer')">
-                    🛒 Customer
-                  </button>
-                </div>
+            <div class="row g-2">
+              <div class="col-4">
+                <button type="button" class="btn btn-sm btn-pill-subtle w-100" (click)="fillDemo('founder')">
+                  Founder
+                </button>
+              </div>
+              <div class="col-4">
+                <button type="button" class="btn btn-sm btn-pill-subtle w-100" (click)="fillDemo('investor')">
+                  Investor
+                </button>
+              </div>
+              <div class="col-4">
+                <button type="button" class="btn btn-sm btn-pill-subtle w-100" (click)="fillDemo('customer')">
+                  Customer
+                </button>
               </div>
             </div>
           </div>
@@ -124,7 +137,7 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
           <div class="text-center mt-4">
             <p class="text-slate small mb-0">
               Don't have an account?
-              <a routerLink="/register" class="fw-semibold text-gold text-decoration-none ms-1">Register Now</a>
+              <a routerLink="/register" class="fw-semibold text-gold text-decoration-none ms-1">Create Account</a>
             </p>
           </div>
 
@@ -135,26 +148,14 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
   `,
   styles: [`
     .auth-wrapper {
-      background: var(--color-bg-secondary);
+      background:
+        radial-gradient(60% 50% at 50% 0%, var(--vb-accent-tint), transparent 65%),
+        var(--vb-canvas);
       min-height: 100vh;
-      transition: background 0.3s ease;
     }
     .auth-card {
-      background-color: var(--color-card-primary);
-      border: 1px solid var(--border-color) !important;
-      color: var(--color-text-primary);
-      transition: all 0.3s ease;
-    }
-    .form-control {
-      background-color: var(--color-card-primary);
-      color: var(--color-text-primary);
-      border-color: var(--border-color);
-    }
-    .form-control:focus {
-      background-color: var(--color-card-primary);
-      color: var(--color-text-primary);
-      border-color: var(--color-gold);
-      box-shadow: 0 0 0 0.25rem rgba(233, 184, 95, 0.25);
+      border-radius: var(--vb-radius-lg) !important;
+      box-shadow: var(--vb-shadow-md) !important;
     }
   `]
 })
@@ -167,6 +168,7 @@ export class LoginComponent implements OnInit {
 
   isLoading = signal<boolean>(false);
   submitted = signal<boolean>(false);
+  showPassword = signal<boolean>(false);
   errorMessage = signal<string>('');
   pageTitle = signal<string>('Welcome Back');
   pageSubtitle = signal<string>('Sign in with your registered email address');

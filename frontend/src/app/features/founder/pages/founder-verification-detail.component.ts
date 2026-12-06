@@ -14,24 +14,24 @@ import { environment } from '../../../../environments/environment';
   template: `
     <div class="founder-verification-detail-page">
       <!-- Back Navigation Header -->
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
           <a routerLink="/founder/verification" class="text-gold text-decoration-none small fw-semibold d-inline-flex align-items-center gap-1 mb-2">
             ← Back to Verification Overview
           </a>
-          <div class="d-flex align-items-center gap-3">
-            <h3 class="fw-bold text-navy mb-0">{{ startup()?.name }}</h3>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <h1 class="vb-page-title">{{ startup()?.name }}</h1>
             @if (startup()?.verificationStatus) {
               <span class="status-badge" [ngClass]="getStatusBadgeClass(startup()?.verificationStatus)">
                 {{ startup()?.verificationStatus }}
               </span>
             }
           </div>
-          <p class="text-slate small mb-0 mt-1">Official Ministry of Corporate Affairs (MCA) & DPIIT compliance ledger</p>
+          <p class="vb-page-subtitle">Official Ministry of Corporate Affairs (MCA) &amp; DPIIT compliance ledger</p>
         </div>
 
-        <div class="mt-3 mt-md-0 d-flex gap-2">
-          <button class="btn btn-gold btn-sm px-4 py-2" (click)="showModal = true">
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-gold btn-sm" (click)="showModal = true">
             {{ startup()?.verificationStatus === 'VERIFIED' ? 'Update Documents' : 'Submit / Resubmit Verification' }}
           </button>
         </div>
@@ -39,43 +39,43 @@ import { environment } from '../../../../environments/environment';
 
       @if (isLoading()) {
         <div class="text-center py-5">
-          <div class="spinner-border text-gold" role="status"></div>
+          <div class="spinner-border spinner-border-sm text-gold" role="status"></div>
           <div class="text-muted mt-2 small">Loading entity verification record...</div>
         </div>
       } @else if (!startup()) {
-        <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
-          <h5 class="fw-bold text-navy">Startup not found</h5>
+        <div class="vb-empty-state">
+          <h5 class="fw-semibold text-navy">Startup not found</h5>
           <p class="text-slate small mb-3">The requested startup entity could not be located.</p>
-          <a routerLink="/founder/verification" class="btn btn-outline-navy btn-sm rounded-pill px-4 mx-auto">Back to Verification</a>
+          <a routerLink="/founder/verification" class="btn btn-outline-navy btn-sm">Back to Verification</a>
         </div>
       } @else {
 
         <!-- Status Explanation Banner -->
         @if (startup()?.verificationStatus === 'VERIFIED') {
-          <div class="alert alert-success border-0 rounded-4 p-4 shadow-sm mb-4 d-flex align-items-start gap-3 bg-success-subtle text-success">
-            <span class="fs-3">🛡️</span>
+          <div class="alert alert-success border rounded-3 p-3 mb-4 d-flex align-items-start gap-3">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mt-1 flex-shrink-0"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
             <div>
-              <h6 class="fw-bold text-success mb-1">MCA & DPIIT Verification Approved</h6>
+              <h6 class="fw-semibold mb-1">MCA &amp; DPIIT Verification Approved</h6>
               <p class="small mb-0">
-                This entity has passed statutory checks against MCA21 master data. Corporate Identity Number (CIN: {{ startup()?.cinLlpin }}) and Company PAN ({{ startup()?.companyPan }}) have been validated. Your deal room is active and discoverable by all accredited investors.
+                This entity passed statutory checks against MCA21 master data (CIN: {{ startup()?.cinLlpin }}, Company PAN: {{ startup()?.companyPan }}). Your deal room is active for verified investors.
               </p>
             </div>
           </div>
         } @else if (startup()?.verificationStatus === 'PENDING') {
-          <div class="alert alert-info border-0 rounded-4 p-4 shadow-sm mb-4 d-flex align-items-start gap-3 bg-info-subtle text-primary">
-            <span class="fs-3">⏳</span>
+          <div class="alert alert-info border rounded-3 p-3 mb-4 d-flex align-items-start gap-3">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mt-1 flex-shrink-0"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             <div>
-              <h6 class="fw-bold mb-1">Compliance Screening In Progress</h6>
+              <h6 class="fw-semibold mb-1">Compliance Screening In Progress</h6>
               <p class="small mb-0">
-                Documents submitted on {{ startup()?.createdAt | istDate:'date' }}. VentureBridge legal compliance desk is verifying incorporation filings and DPIIT credentials. Average review turnaround is 24-48 business hours.
+                Submitted on {{ startup()?.createdAt | istDate:'date' }}. VentureBridge compliance desk is reviewing incorporation filings and DPIIT credentials.
               </p>
             </div>
           </div>
         } @else if (startup()?.verificationStatus === 'RESUBMISSION_REQUIRED' || startup()?.verificationStatus === 'REJECTED') {
-          <div class="alert alert-danger border-0 rounded-4 p-4 shadow-sm mb-4 d-flex align-items-start gap-3 bg-danger-subtle text-danger">
-            <span class="fs-3">⚠️</span>
+          <div class="alert alert-danger border rounded-3 p-3 mb-4 d-flex align-items-start gap-3">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mt-1 flex-shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
             <div>
-              <h6 class="fw-bold mb-1">Compliance Action Required</h6>
+              <h6 class="fw-semibold mb-1">Compliance Action Required</h6>
               <p class="small mb-0">
                 {{ startup()?.rejectionReason || 'Discrepancy detected between registered company name and MCA records. Please review the registration certificate and resubmit.' }}
               </p>
@@ -86,11 +86,11 @@ import { environment } from '../../../../environments/environment';
         <div class="row g-4 mb-4">
           <!-- Left Column: Legal Entity Specifications -->
           <div class="col-lg-7">
-            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+            <div class="vb-surface p-4 h-100">
               <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold text-navy mb-0">Statutory Legal Details</h5>
-                <button type="button" class="btn btn-outline-navy btn-sm px-3 py-1 rounded-pill" (click)="showModal = true">
-                  ✏️ Edit Details
+                <h5 class="fw-semibold text-navy mb-0">Statutory Legal Details</h5>
+                <button type="button" class="btn btn-outline-navy btn-sm px-3 py-1" (click)="showModal = true">
+                  Edit Details
                 </button>
               </div>
 
@@ -109,9 +109,9 @@ import { environment } from '../../../../environments/environment';
                       <td class="text-muted ps-0">MCA CIN / LLPIN</td>
                       <td class="pe-0">
                         @if (startup()?.cinLlpin) {
-                          <span class="font-monospace fw-bold text-navy">{{ startup()?.cinLlpin }}</span>
+                          <span class="font-mono fw-semibold text-navy">{{ startup()?.cinLlpin }}</span>
                         } @else {
-                          <span class="badge bg-danger-subtle text-danger border border-danger-subtle py-1 px-2 small">⚠️ Required information missing</span>
+                          <span class="badge bg-danger-subtle text-danger border border-danger-subtle py-1 px-2 small">Required information missing</span>
                         }
                       </td>
                     </tr>
@@ -119,9 +119,9 @@ import { environment } from '../../../../environments/environment';
                       <td class="text-muted ps-0">Company PAN (10-char)</td>
                       <td class="pe-0">
                         @if (startup()?.companyPan) {
-                          <span class="font-monospace fw-bold text-navy">{{ startup()?.companyPan }}</span>
+                          <span class="font-mono fw-semibold text-navy">{{ startup()?.companyPan }}</span>
                         } @else {
-                          <span class="badge bg-danger-subtle text-danger border border-danger-subtle py-1 px-2 small">⚠️ Required information missing</span>
+                          <span class="badge bg-danger-subtle text-danger border border-danger-subtle py-1 px-2 small">Required information missing</span>
                         }
                       </td>
                     </tr>
@@ -129,7 +129,7 @@ import { environment } from '../../../../environments/environment';
                       <td class="text-muted ps-0">DPIIT Recognition Number</td>
                       <td class="pe-0">
                         @if (startup()?.dpiitRecognitionNumber) {
-                          <span class="font-monospace fw-bold text-gold">{{ startup()?.dpiitRecognitionNumber }}</span>
+                          <span class="font-mono fw-semibold text-gold">{{ startup()?.dpiitRecognitionNumber }}</span>
                         } @else {
                           <span class="text-muted small">Not Registered with DPIIT</span>
                         }
@@ -139,9 +139,9 @@ import { environment } from '../../../../environments/environment';
                       <td class="text-muted ps-0">Incorporation Date</td>
                       <td class="pe-0">
                         @if (startup()?.incorporationDate) {
-                          <span class="text-slate">{{ startup()?.incorporationDate }}</span>
+                          <span class="text-slate font-mono">{{ startup()?.incorporationDate }}</span>
                         } @else {
-                          <span class="badge bg-danger-subtle text-danger border border-danger-subtle py-1 px-2 small">⚠️ Required information missing</span>
+                          <span class="badge bg-danger-subtle text-danger border border-danger-subtle py-1 px-2 small">Required information missing</span>
                         }
                       </td>
                     </tr>
@@ -151,7 +151,7 @@ import { environment } from '../../../../environments/environment';
                         @if (startup()?.registeredAddress || startup()?.headquarters) {
                           <span class="text-slate">{{ startup()?.registeredAddress || startup()?.headquarters }}</span>
                         } @else {
-                          <span class="badge bg-danger-subtle text-danger border border-danger-subtle py-1 px-2 small">⚠️ Required information missing</span>
+                          <span class="badge bg-danger-subtle text-danger border border-danger-subtle py-1 px-2 small">Required information missing</span>
                         }
                       </td>
                     </tr>
@@ -163,14 +163,16 @@ import { environment } from '../../../../environments/environment';
 
           <!-- Right Column: Uploaded Documents & Certifications -->
           <div class="col-lg-5">
-            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
-              <h5 class="fw-bold text-navy mb-3">Compliance Documents</h5>
+            <div class="vb-surface p-4 h-100">
+              <h5 class="fw-semibold text-navy mb-3">Compliance Documents</h5>
 
               <div class="d-flex flex-column gap-3 small">
                 <!-- Certificate of Incorporation -->
-                <div class="p-3 border rounded-3 bg-light d-flex justify-content-between align-items-center">
+                <div class="p-3 border rounded-3 vb-subtle-card d-flex justify-content-between align-items-center">
                   <div class="d-flex align-items-center gap-2">
-                    <span class="fs-4">📄</span>
+                    <span class="vb-kpi-icon-sm vb-kpi-icon-blue">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                    </span>
                     <div>
                       <div class="fw-bold text-navy">Certificate of Incorporation</div>
                       <span class="text-muted" style="font-size: 0.72rem;">MCA Registrar of Companies • PDF</span>
@@ -270,14 +272,14 @@ import { environment } from '../../../../environments/environment';
         </div>
 
         <!-- Compliance Review Audit History -->
-        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
-          <h5 class="fw-bold text-navy mb-3">Compliance Review & Audit History</h5>
+        <div class="vb-surface p-4">
+          <h5 class="fw-semibold text-navy mb-3">Compliance Review &amp; Audit History</h5>
           @if (history().length === 0) {
             <p class="text-slate small mb-0">No audit log entries recorded yet.</p>
           } @else {
             <div class="table-responsive">
-              <table class="table table-hover align-middle mb-0 small">
-                <thead class="table-light">
+              <table class="table vb-table table-hover align-middle mb-0 small">
+                <thead>
                   <tr>
                     <th>Status</th>
                     <th>Remarks & Findings</th>

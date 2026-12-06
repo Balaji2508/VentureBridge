@@ -11,24 +11,28 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
   imports: [CommonModule, RouterModule, InrCurrencyPipe],
   template: `
     <div class="investor-saved-page">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <h3 class="fw-bold text-navy mb-1">Saved Startups & Watchlist</h3>
-          <p class="text-slate small mb-0">Track shortlisted ventures, monitor round progress, and review updates</p>
+          <span class="vb-eyebrow">Watchlist</span>
+          <h1 class="vb-page-title">Saved Startups &amp; Watchlist</h1>
+          <p class="vb-page-subtitle">Track shortlisted ventures, monitor round progress, and review updates</p>
         </div>
-        <div class="mt-3 mt-md-0">
-          <a routerLink="/investor/explore" class="btn btn-gold btn-sm rounded-pill px-3">
-            + Discover More Startups
+        <div>
+          <a routerLink="/investor/explore" class="btn btn-gold btn-sm d-inline-flex align-items-center gap-1">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Discover More Startups
           </a>
         </div>
       </div>
 
       @if (savedStartups().length === 0) {
-        <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
-          <div class="fs-1 text-muted mb-3">⭐</div>
-          <h5 class="fw-bold text-navy">No startups shortlisted yet</h5>
-          <p class="text-slate small mb-3">Browse our startup directory and click the star icon to save high-potential ventures to your watchlist.</p>
-          <a routerLink="/investor/explore" class="btn btn-outline-secondary btn-sm mx-auto rounded-pill px-4">
+        <div class="vb-surface vb-empty-state">
+          <div class="vb-empty-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          </div>
+          <h5 class="fw-semibold text-navy mb-1">No startups shortlisted yet</h5>
+          <p class="text-slate small mb-3">Browse the startup directory and bookmark high-potential ventures to track them here.</p>
+          <a routerLink="/investor/explore" class="btn btn-outline-navy btn-sm mx-auto">
             Explore Startups
           </a>
         </div>
@@ -36,12 +40,13 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
         <div class="row g-4">
           @for (s of savedStartups(); track s.id) {
             <div class="col-md-6 col-xl-4">
-              <div class="card border-0 shadow-sm rounded-4 h-100 bg-white">
-                <div class="card-body p-4 d-flex flex-column">
+              <div class="vb-surface h-100">
+                <div class="card-body p-4 d-flex flex-column h-100">
                   <div class="d-flex justify-content-between align-items-start mb-2">
-                    <span class="badge bg-light text-navy border small">{{ s.industry }}</span>
-                    <button class="btn btn-sm text-danger p-0 border-0" (click)="removeSaved(s.id)" title="Remove from watchlist">
-                      ✕ Remove
+                    <span class="badge bg-subtle text-navy border small">{{ s.industry }}</span>
+                    <button class="btn btn-sm text-danger p-0 border-0 d-inline-flex align-items-center gap-1" (click)="removeSaved(s.id)" title="Remove from watchlist">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                      Remove
                     </button>
                   </div>
 

@@ -52,18 +52,18 @@ import { ThemeToggleComponent } from '../../../shared/components/theme-toggle/th
 
             <!-- Portal Title -->
             <div class="portal-badge d-flex align-items-center gap-2 min-w-0 overflow-hidden">
-              <span class="fw-bold text-navy fs-6 text-truncate">Investor Portal</span>
-              <span class="text-muted d-none d-xl-inline">•</span>
-              <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-0 small d-none d-xl-inline text-nowrap">
-                ✓ 100% MCA Verified Deals
+              <span class="fw-semibold text-navy text-truncate" style="font-size: 0.95rem;">Investor Portal</span>
+              <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-0 small d-none d-xl-inline-flex align-items-center gap-1 text-nowrap" style="font-size: 0.7rem;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Verified Deal Flow</span>
               </span>
             </div>
           </div>
 
           <!-- Right Actions -->
-          <div class="d-flex align-items-center gap-2 gap-md-3 flex-shrink-0">
-            <a routerLink="/investor/explore" class="btn btn-gold btn-sm d-none d-lg-inline-flex px-3 rounded-pill text-nowrap">
-              + Discover Deals
+          <div class="d-flex align-items-center gap-2 flex-shrink-0">
+            <a routerLink="/investor/explore" class="btn btn-gold btn-sm d-none d-lg-inline-flex px-3 text-nowrap">
+              Discover Deals
             </a>
 
             <!-- Notification Bell -->
@@ -96,19 +96,20 @@ import { ThemeToggleComponent } from '../../../shared/components/theme-toggle/th
     }
 
     .dashboard-main {
-      margin-left: 280px;
-      transition: margin-left 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      margin-left: var(--vb-sidebar-width, 256px);
+      transition: margin-left 0.22s cubic-bezier(0.16, 1, 0.3, 1);
       min-width: 0;
     }
 
     .dashboard-main.sidebar-collapsed {
-      margin-left: 78px;
+      margin-left: var(--vb-sidebar-collapsed, 72px);
     }
 
     .dashboard-topbar {
-      height: 64px;
+      height: var(--vb-topbar-height, 60px);
       z-index: 1030;
-      border-color: var(--border-light) !important;
+      border-color: var(--vb-border) !important;
+      backdrop-filter: blur(10px);
     }
 
     .btn-icon-subtle {

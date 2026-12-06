@@ -14,73 +14,79 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
   imports: [CommonModule, FormsModule, InrCurrencyPipe, StatusBadgeComponent],
   template: `
     <div class="admin-subscriptions-page">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <span class="badge-gold-subtle mb-2 d-inline-block">Billing Governance</span>
-          <h3 class="font-serif fw-bold text-navy mb-1">Subscription Plans & Tier Pricing</h3>
-          <p class="text-slate small mb-0">Manage live founder membership tiers in INR (₹) synced directly with Razorpay checkout</p>
+          <span class="vb-eyebrow">Billing Governance</span>
+          <h1 class="vb-page-title">Subscription Plans &amp; Tier Pricing</h1>
+          <p class="vb-page-subtitle">Manage live founder membership tiers in INR (₹) synced with Razorpay checkout</p>
         </div>
-        <div class="mt-3 mt-md-0">
-          <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2 small">
-            ✓ Active Subscriptions: {{ subscriptions().length }}
+        <div>
+          <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2 small font-mono d-inline-flex align-items-center gap-1">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            Active Subscriptions: {{ subscriptions().length }}
           </span>
         </div>
       </div>
 
       @if (saveBanner()) {
-        <div class="alert alert-success border-0 rounded-4 py-2 px-3 small mb-4">
+        <div class="alert alert-success border-0 rounded-3 py-2 px-3 small mb-4">
           {{ saveBanner() }}
         </div>
       }
 
       @if (isLoading()) {
-        <div class="text-center py-5">
-          <div class="spinner-border text-gold" role="status"></div>
+        <div class="row g-4 mb-4">
+          @for (i of [1,2,3]; track i) {
+            <div class="col-lg-4"><div class="vb-skeleton" style="height: 240px;"></div></div>
+          }
         </div>
       } @else {
         <div class="row g-4 mb-4">
           @for (plan of plans(); track plan.id) {
             <div class="col-lg-4">
-              <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 border-top border-4"
-                [style.border-top-color]="plan.code === 'PREMIUM' ? 'var(--color-navy)' : plan.code === 'GROWTH' ? 'var(--color-gold)' : '#10B981'">
+              <div class="vb-surface p-4 h-100 d-flex flex-column border-top border-4"
+                [style.border-top-color]="plan.code === 'PREMIUM' ? 'var(--vb-ink)' : plan.code === 'GROWTH' ? 'var(--vb-accent)' : 'var(--vb-emerald)'">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                   <div>
                     <h5 class="font-serif fw-bold text-navy mb-1">{{ plan.name }}</h5>
                     <app-status-badge [status]="plan.isActive !== false ? 'ACTIVE' : 'INACTIVE'"></app-status-badge>
                   </div>
-                  <span class="badge bg-light text-navy border small">
+                  <span class="badge bg-subtle text-navy border small font-mono">
                     {{ countSubscribersForPlan(plan.id) }} Founders
                   </span>
                 </div>
 
                 <div class="mb-3">
-                  <div class="fs-3 fw-bold text-navy">
+                  <div class="fs-3 fw-bold text-navy font-mono">
                     {{ (plan.priceMonthly ?? plan.priceInr) | inrCurrency }} <small class="text-muted fs-6 fw-normal">/month</small>
                   </div>
-                  <small class="text-slate">Annual: {{ (plan.priceAnnual ?? plan.priceInr * 10) | inrCurrency }}</small>
+                  <small class="text-slate font-mono">Annual: {{ (plan.priceAnnual ?? plan.priceInr * 10) | inrCurrency }}</small>
                 </div>
 
                 <ul class="list-unstyled text-slate small mb-4 flex-grow-1">
                   @for (f of plan.features; track f) {
                     <li class="mb-2 d-flex align-items-start gap-2">
-                      <span class="text-success fw-bold">✓</span> <span>{{ f }}</span>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-success flex-shrink-0 mt-1"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      <span>{{ f }}</span>
                     </li>
                   }
                 </ul>
 
                 <div class="d-flex gap-2 mt-auto pt-3 border-top">
-                  <button type="button" class="btn btn-outline-navy btn-sm w-100 rounded-pill" (click)="editPlan(plan)">
-                    Edit Pricing & Limits
+                  <button type="button" class="btn btn-outline-navy btn-sm w-100" (click)="editPlan(plan)">
+                    Edit Pricing &amp; Limits
                   </button>
                 </div>
               </div>
             </div>
           } @empty {
             <div class="col-12">
-              <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
-                <div class="fs-1 text-gold mb-2">📋</div>
-                <h5 class="fw-bold text-navy">No Subscription Plans Found</h5>
-                <p class="text-slate small mb-0">No active plans are currently in the database. Please seed or configure plans.</p>
+              <div class="vb-surface vb-empty-state">
+                <div class="vb-empty-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                </div>
+                <h5 class="fw-semibold text-navy mb-1">No Subscription Plans Found</h5>
+                <p class="text-slate small mb-0">No active plans are currently in the database.</p>
               </div>
             </div>
           }

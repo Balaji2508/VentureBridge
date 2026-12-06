@@ -13,24 +13,28 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
   imports: [CommonModule, FormsModule, RouterModule, InrCurrencyPipe],
   template: `
     <div class="customer-products-page">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <h3 class="fw-bold text-navy mb-1">Discover B2B Products & Software</h3>
-          <p class="text-slate small mb-0">Browse innovative SaaS, API platforms, and enterprise software with INR (₹) transparent pricing</p>
+          <span class="vb-eyebrow">Enterprise Marketplace</span>
+          <h1 class="vb-page-title">Discover B2B Products &amp; Software</h1>
+          <p class="vb-page-subtitle">Browse vetted SaaS, API platforms, and enterprise software with transparent INR (₹) pricing</p>
         </div>
-        <div class="mt-3 mt-md-0 d-flex gap-2">
-          <a routerLink="/customer/saved-products" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
-            ❤️ Saved Products
+        <div class="d-flex gap-2">
+          <a routerLink="/customer/saved-products" class="btn btn-outline-navy btn-sm d-inline-flex align-items-center gap-1">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+            Saved Products
           </a>
         </div>
       </div>
 
       <!-- Search & Filters -->
-      <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+      <div class="vb-surface p-3 mb-4">
         <div class="row g-3 align-items-center">
           <div class="col-md-5">
             <div class="input-group">
-              <span class="input-group-text bg-transparent border-end-0 text-muted">🔍</span>
+              <span class="input-group-text bg-transparent border-end-0 text-muted">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              </span>
               <input
                 type="text"
                 class="form-control border-start-0 ps-0"
@@ -43,56 +47,59 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
             <select class="form-select" [(ngModel)]="selectedCategory" (ngModelChange)="applyFilters()">
               <option value="">All Product Categories</option>
               <option value="SaaS">Enterprise SaaS</option>
-              <option value="AI">Artificial Intelligence & ML</option>
-              <option value="Fintech">FinTech & Payments</option>
+              <option value="AI">Artificial Intelligence &amp; ML</option>
+              <option value="Fintech">FinTech &amp; Payments</option>
               <option value="Security">Cybersecurity</option>
-              <option value="Analytics">Data Analytics & BI</option>
+              <option value="Analytics">Data Analytics &amp; BI</option>
             </select>
           </div>
-          <div class="col-md-3 text-end">
-            <span class="text-muted small">Available Solutions: <strong>{{ filteredProducts().length }}</strong></span>
+          <div class="col-md-3 text-md-end">
+            <span class="text-muted small">Available Solutions: <strong class="text-navy font-mono">{{ filteredProducts().length }}</strong></span>
           </div>
         </div>
       </div>
 
       <!-- Products Grid -->
       @if (isLoading()) {
-        <div class="text-center py-5">
-          <div class="spinner-border text-gold" role="status"></div>
-          <div class="text-muted mt-2">Loading products catalog...</div>
+        <div class="row g-4">
+          @for (i of [1,2,3,4,5,6]; track i) {
+            <div class="col-md-6 col-xl-4"><div class="vb-skeleton" style="height: 240px;"></div></div>
+          }
         </div>
       } @else if (filteredProducts().length === 0) {
-        <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
-          <div class="fs-1 text-muted mb-2">📦</div>
-          <h5 class="fw-bold text-navy">No products match your criteria</h5>
-          <p class="text-slate small">Try adjusting your category filter or search keywords.</p>
+        <div class="vb-surface vb-empty-state">
+          <div class="vb-empty-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+          </div>
+          <h5 class="fw-semibold text-navy mb-1">No products match your criteria</h5>
+          <p class="text-slate small mb-0">Try adjusting your category filter or search keywords.</p>
         </div>
       } @else {
         <div class="row g-4">
           @for (prod of filteredProducts(); track prod.id) {
             <div class="col-md-6 col-xl-4">
-              <div class="card border-0 shadow-sm rounded-4 h-100 bg-white product-card transition-all">
-                <div class="card-body p-4 d-flex flex-column">
+              <div class="vb-surface h-100 product-card transition-all">
+                <div class="card-body p-4 d-flex flex-column h-100">
 
                   <div class="d-flex justify-content-between align-items-start mb-2">
-                    <span class="badge bg-light text-navy border small">{{ prod.category || 'SaaS' }}</span>
+                    <span class="badge bg-subtle text-navy border small">{{ prod.category || 'SaaS' }}</span>
                     <button
-                      class="btn btn-sm p-0 border-0"
+                      class="btn btn-sm p-1 border-0 text-gold"
                       (click)="toggleSave(prod.id)"
                       [title]="isSaved(prod.id) ? 'Remove from saved' : 'Save product'">
-                      <span class="fs-5">{{ isSaved(prod.id) ? '❤️' : '🤍' }}</span>
+                      <svg width="17" height="17" viewBox="0 0 24 24" [attr.fill]="isSaved(prod.id) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
                     </button>
                   </div>
 
-                  <h5 class="fw-bold text-navy mb-1">{{ prod.name }}</h5>
-                  <div class="text-gold small fw-semibold mb-2">By {{ prod.startupName || 'Venture Partner' }}</div>
+                  <h5 class="fw-semibold text-navy mb-1">{{ prod.name }}</h5>
+                  <div class="text-gold small fw-medium mb-2">By {{ prod.startupName || 'Venture Partner' }}</div>
 
                   <p class="text-slate small mb-3 flex-grow-1">
                     {{ prod.tagline || prod.description }}
                   </p>
 
                   <!-- Pricing Pill in INR -->
-                  <div class="p-3 bg-subtle rounded-3 mb-3 d-flex justify-content-between align-items-center" style="background-color: var(--color-bg-secondary);">
+                  <div class="p-3 vb-subtle-card rounded-3 mb-3 d-flex justify-content-between align-items-center">
                     <div>
                       <small class="text-muted d-block" style="font-size: 0.72rem;">PRICING MODEL</small>
                       <span class="fw-semibold text-navy small">{{ prod.pricingModel || 'Subscription' }}</span>
@@ -108,20 +115,22 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
                   <!-- Actions -->
                   <div class="d-flex flex-wrap gap-2 mt-auto">
                     <button
-                      class="btn btn-outline-secondary btn-sm flex-grow-1 rounded-pill"
+                      class="btn btn-outline-navy btn-sm flex-grow-1"
                       (click)="openEnquiryModal(prod)">
                       Inquire / RFP
                     </button>
                     <a
                       [routerLink]="['/customer/messages']"
                       [queryParams]="{ partnerId: prod.founderId, partnerName: prod.founderName || prod.startupName, startupName: prod.startupName }"
-                      class="btn btn-outline-primary btn-sm flex-grow-1 rounded-pill text-center text-decoration-none">
-                      💬 Message
+                      class="btn btn-outline-navy btn-sm flex-grow-1 text-center text-decoration-none d-inline-flex align-items-center justify-content-center gap-1">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                      Message
                     </a>
                     <button
-                      class="btn btn-gold btn-sm flex-grow-1 rounded-pill"
+                      class="btn btn-gold btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1"
                       (click)="openDemoModal(prod)">
-                      📅 Book Demo
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                      Book Demo
                     </button>
                   </div>
 

@@ -24,16 +24,15 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
   template: `
     <div class="customer-workspace">
       <!-- Enterprise Procurement Hero Banner -->
-      <div class="vb-dash-card vb-hero-banner-customer p-4 mb-4 position-relative overflow-hidden">
+      <div class="vb-surface vb-hero-banner-customer p-4 mb-4 position-relative overflow-hidden">
         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
           <div>
             <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-              <span class="badge rounded-pill px-3 py-1 fw-semibold" style="background: rgba(245,158,11,0.12); color: #F59E0B; border: 1px solid rgba(245,158,11,0.3); font-size: 0.74rem;">
-                Enterprise Buyer & Procurement Hub
-              </span>
+              <span class="vb-eyebrow mb-0">Enterprise Buyer &amp; Procurement Hub</span>
               @if (customerProfile()?.companyName) {
-                <span class="badge vb-elevated-card text-navy border rounded-pill px-3 py-1 small">
-                  🏢 {{ customerProfile()?.companyName }}
+                <span class="badge bg-subtle text-navy border rounded-pill px-3 py-1 small d-inline-flex align-items-center gap-1">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path></svg>
+                  {{ customerProfile()?.companyName }}
                 </span>
               }
             </div>
@@ -44,39 +43,43 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
           </div>
 
           <div class="d-flex flex-wrap gap-2">
-            <a routerLink="/customer/startups" class="btn btn-outline-navy btn-sm rounded-pill px-3 py-2">
-              🚀 Explore Startups
+            <a routerLink="/customer/startups" class="btn btn-outline-navy btn-sm d-inline-flex align-items-center gap-1">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              Explore Startups
             </a>
-            <a routerLink="/customer/messages" class="btn btn-outline-navy btn-sm rounded-pill px-3 py-2">
-              💬 Founder Chats ({{ conversations().length }})
+            <a routerLink="/customer/messages" class="btn btn-outline-navy btn-sm d-inline-flex align-items-center gap-1">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              Founder Chats ({{ conversations().length }})
             </a>
-            <a routerLink="/customer/products" class="btn btn-gold btn-sm rounded-pill px-4 py-2">
-              🛍️ Discover Products
+            <a routerLink="/customer/products" class="btn btn-gold btn-sm d-inline-flex align-items-center gap-1">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+              Discover Products
             </a>
           </div>
         </div>
       </div>
 
       @if (errorMessage()) {
-        <div class="alert alert-danger border-0 rounded-4 shadow-sm p-3 mb-4 d-flex justify-content-between align-items-center small">
+        <div class="alert alert-danger border-0 rounded-3 shadow-sm p-3 mb-4 d-flex justify-content-between align-items-center small">
           <span>{{ errorMessage() }}</span>
           <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" (click)="loadData()">Retry</button>
         </div>
       }
 
       @if (isLoading()) {
-        <div class="vb-dash-card p-5 text-center mb-4">
-          <div class="spinner-border text-gold" role="status"></div>
-          <p class="text-slate small mt-3 mb-0">Loading procurement workspace and marketplace catalog...</p>
+        <div class="row g-3 mb-4">
+          @for (i of [1,2,3,4]; track i) {
+            <div class="col-md-6 col-xl-3"><div class="vb-skeleton" style="height: 96px;"></div></div>
+          }
         </div>
       } @else {
         <!-- 4 Executive Customer KPI Cards -->
         <div class="row g-3 mb-4">
           <div class="col-md-6 col-xl-3">
-            <div class="vb-dash-card vb-dash-card-hover p-3 h-100 d-flex align-items-center justify-content-between">
+            <div class="vb-surface p-3 h-100 d-flex align-items-center justify-content-between">
               <div>
-                <span class="text-slate small fw-semibold d-block">Active RFPs & Enquiries</span>
-                <h3 class="fw-bold text-navy mb-1 mt-1">{{ enquiries().length }}</h3>
+                <span class="text-slate small fw-semibold d-block">Active RFPs &amp; Enquiries</span>
+                <h3 class="fw-bold text-navy font-mono mb-1 mt-1">{{ enquiries().length }}</h3>
                 <span class="small text-primary fw-medium">Direct Founder Response</span>
               </div>
               <div class="vb-kpi-icon vb-kpi-icon-amber">
@@ -89,10 +92,10 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
           </div>
 
           <div class="col-md-6 col-xl-3">
-            <div class="vb-dash-card vb-dash-card-hover p-3 h-100 d-flex align-items-center justify-content-between">
+            <div class="vb-surface p-3 h-100 d-flex align-items-center justify-content-between">
               <div>
                 <span class="text-slate small fw-semibold d-block">Saved Products</span>
-                <h3 class="fw-bold text-gold mb-1 mt-1">{{ savedProducts().length }}</h3>
+                <h3 class="fw-bold text-gold font-mono mb-1 mt-1">{{ savedProducts().length }}</h3>
                 <span class="small text-muted">Shortlisted for Team Review</span>
               </div>
               <div class="vb-kpi-icon vb-kpi-icon-rose">
@@ -104,10 +107,10 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
           </div>
 
           <div class="col-md-6 col-xl-3">
-            <div class="vb-dash-card vb-dash-card-hover p-3 h-100 d-flex align-items-center justify-content-between">
+            <div class="vb-surface p-3 h-100 d-flex align-items-center justify-content-between">
               <div>
                 <span class="text-slate small fw-semibold d-block">Scheduled Demos</span>
-                <h3 class="fw-bold text-navy mb-1 mt-1">{{ demos().length }}</h3>
+                <h3 class="fw-bold text-navy font-mono mb-1 mt-1">{{ demos().length }}</h3>
                 <span class="small text-success fw-medium">Live Product Walkthroughs</span>
               </div>
               <div class="vb-kpi-icon vb-kpi-icon-emerald">
@@ -120,10 +123,10 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
           </div>
 
           <div class="col-md-6 col-xl-3">
-            <div class="vb-dash-card vb-dash-card-hover p-3 h-100 d-flex align-items-center justify-content-between">
+            <div class="vb-surface p-3 h-100 d-flex align-items-center justify-content-between">
               <div>
                 <span class="text-slate small fw-semibold d-block">Marketplace Solutions</span>
-                <h3 class="fw-bold text-navy mb-1 mt-1">{{ marketplaceProducts().length }}</h3>
+                <h3 class="fw-bold text-navy font-mono mb-1 mt-1">{{ marketplaceProducts().length }}</h3>
                 <span class="small text-muted">Across {{ startups().length }} Indian Vendors</span>
               </div>
               <div class="vb-kpi-icon vb-kpi-icon-sapphire">
@@ -138,13 +141,13 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
         </div>
 
         <!-- Product Discovery Spotlight -->
-        <div class="vb-dash-card p-4 mb-4">
+        <div class="vb-surface p-4 mb-4">
           <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3 pb-2 border-bottom">
             <div>
               <h4 class="font-serif fw-bold text-navy mb-0">Discover Enterprise Solutions</h4>
               <span class="text-slate small">Vetted software products from Indian startups with transparent INR pricing</span>
             </div>
-            <a routerLink="/customer/products" class="btn btn-outline-navy btn-sm rounded-pill px-3">
+            <a routerLink="/customer/products" class="btn btn-outline-navy btn-sm">
               Browse Full Catalog →
             </a>
           </div>
@@ -157,16 +160,16 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
             <div class="row g-3">
               @for (prod of marketplaceProducts().slice(0, 3); track prod.id) {
                 <div class="col-md-4">
-                  <div class="vb-subtle-card rounded-4 p-3 h-100 d-flex flex-column justify-content-between">
+                  <div class="vb-subtle-card rounded-3 p-3 h-100 d-flex flex-column justify-content-between">
                     <div>
                       <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                        <span class="badge vb-elevated-card text-navy border rounded-pill px-2 py-1 small">{{ prod.categoryName || prod.category || 'SaaS' }}</span>
+                        <span class="badge bg-subtle text-navy border rounded-pill px-2 py-1 small">{{ prod.categoryName || prod.category || 'SaaS' }}</span>
                         <button
                           type="button"
-                          class="btn btn-sm p-1 border-0 bg-transparent"
+                          class="btn btn-sm p-1 border-0 bg-transparent text-gold"
                           (click)="toggleSaveProduct(prod)"
                           [title]="isSavedProduct(prod.id) ? 'Remove from shortlist' : 'Save to shortlist'">
-                          <span class="fs-5">{{ isSavedProduct(prod.id) ? '❤️' : '🤍' }}</span>
+                          <svg width="16" height="16" viewBox="0 0 24 24" [attr.fill]="isSavedProduct(prod.id) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
                         </button>
                       </div>
                       <h5 class="font-serif fw-bold text-navy mb-1">{{ prod.name }}</h5>
@@ -175,15 +178,15 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
                     </div>
 
                     <div>
-                      <div class="p-2 px-3 vb-elevated-card border rounded-3 mb-3 d-flex justify-content-between align-items-center small">
+                      <div class="p-2 px-3 vb-subtle-card border rounded-3 mb-3 d-flex justify-content-between align-items-center small">
                         <span class="text-muted">{{ prod.pricingModel || 'Starting Price' }}:</span>
-                        <strong class="text-navy">{{ (prod.startingPrice ?? prod.price ?? 0) | inrCurrency }}</strong>
+                        <strong class="text-navy font-mono">{{ (prod.startingPrice ?? prod.price ?? 0) | inrCurrency }}</strong>
                       </div>
                       <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-outline-navy btn-sm rounded-pill flex-grow-1" (click)="openEnquiryModal(prod)">
+                        <button type="button" class="btn btn-outline-navy btn-sm flex-grow-1" (click)="openEnquiryModal(prod)">
                           Enquire
                         </button>
-                        <button type="button" class="btn btn-gold btn-sm rounded-pill flex-grow-1" (click)="openDemoModal(prod)">
+                        <button type="button" class="btn btn-gold btn-sm flex-grow-1" (click)="openDemoModal(prod)">
                           Book Demo
                         </button>
                       </div>
@@ -198,13 +201,12 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
         <!-- Two-Column Operations: Enquiries/Demos Table & Communication Rail -->
         <div class="row g-4">
           <div class="col-lg-8">
-            <div class="vb-dash-card p-4 h-100">
+            <div class="vb-surface p-4 h-100">
               <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3 pb-2 border-bottom">
-                <div class="btn-group rounded-pill p-1 bg-light border">
+                <div class="vb-segmented">
                   <button
                     type="button"
-                    class="btn btn-sm rounded-pill px-3 fw-semibold"
-                    [ngClass]="activeTab() === 'enquiries' ? 'btn-navy' : 'btn-light border-0 text-slate'"
+                    [class.active]="activeTab() === 'enquiries'"
                     (click)="activeTab.set('enquiries')">
                     My Enquiries ({{ enquiries().length }})
                   </button>
@@ -349,18 +351,18 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
 
           <!-- Right Rail: Procurement Profile & Founder Communications (4 cols) -->
           <div class="col-lg-4 d-flex flex-column gap-4">
-            <div class="vb-dash-card p-4">
+            <div class="vb-surface p-4">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="font-serif fw-bold text-navy mb-0">Procurement Profile</h5>
                 <a routerLink="/customer/profile" class="small text-gold fw-semibold text-decoration-none">Update →</a>
               </div>
-              <div class="p-3 rounded-3 mb-3 small" style="background-color: var(--color-bg-secondary);">
-                <div class="fw-bold text-navy">{{ customerProfile()?.companyName || 'Enterprise Partner' }}</div>
+              <div class="p-3 rounded-3 vb-subtle-card mb-3 small">
+                <div class="fw-semibold text-navy">{{ customerProfile()?.companyName || 'Enterprise Partner' }}</div>
                 <div class="text-slate mb-2">{{ customerProfile()?.jobTitle || 'Technology Buyer' }}</div>
                 <div class="text-muted mb-1">Procurement Focus:</div>
                 <div class="d-flex flex-wrap gap-1">
                   @for (tag of procurementTags(); track tag) {
-                    <span class="badge bg-white text-navy border rounded-pill px-2 py-1">{{ tag }}</span>
+                    <span class="badge bg-subtle text-navy border rounded-pill px-2 py-1">{{ tag }}</span>
                   }
                 </div>
               </div>
@@ -372,10 +374,10 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
                   <div class="mb-2">
                     <div class="d-flex justify-content-between text-slate mb-1">
                       <span>{{ cat.name }}</span>
-                      <span class="fw-bold text-navy">{{ cat.count }}</span>
+                      <span class="fw-bold text-navy font-mono">{{ cat.count }}</span>
                     </div>
-                    <div class="progress rounded-pill" style="height: 6px; background: var(--color-bg-secondary);">
-                      <div class="progress-bar rounded-pill" style="background: #F59E0B;" [style.width.%]="cat.percent"></div>
+                    <div class="progress rounded-pill" style="height: 6px; background: var(--vb-bg-subtle);">
+                      <div class="progress-bar rounded-pill" style="background: var(--vb-accent);" [style.width.%]="cat.percent"></div>
                     </div>
                   </div>
                 }
@@ -383,7 +385,7 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
             </div>
 
             <!-- Recent Founder Messages -->
-            <div class="vb-dash-card p-4">
+            <div class="vb-surface p-4">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="font-serif fw-bold text-navy mb-0">Founder Communication</h5>
                 <a routerLink="/customer/messages" class="small text-gold fw-semibold text-decoration-none">Inbox →</a>

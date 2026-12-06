@@ -12,28 +12,30 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterModule, BrandLogoComponent],
   template: `
-    <div class="auth-wrapper min-vh-100 d-flex align-items-center justify-content-center py-5">
+    <div class="auth-wrapper min-vh-100 d-flex align-items-center justify-content-center py-5 px-3">
       <div class="container" style="max-width: 660px;">
 
-        <div class="card border-0 shadow-lg rounded-5 p-4 p-md-5 auth-card position-relative">
+        <div class="auth-card vb-surface p-4 p-md-5 position-relative">
 
           <!-- Logo & Header -->
           <div class="text-center mb-4">
-            <app-brand-logo size="lg" [showTagline]="false"></app-brand-logo>
-            <h3 class="fw-bold text-navy mt-3 mb-1">Create Your Account</h3>
-            <p class="text-slate small mb-0">Join India's premier startup opportunity network</p>
+            <div class="d-flex justify-content-center mb-2">
+              <app-brand-logo size="md" [showTagline]="false"></app-brand-logo>
+            </div>
+            <h1 class="h4 fw-bold text-navy mt-3 mb-1" style="letter-spacing: -0.02em;">Create Your Account</h1>
+            <p class="text-slate small mb-0">Join India's premier startup capital and enterprise marketplace</p>
           </div>
 
           @if (successMessage) {
-            <div class="alert alert-success py-3 px-3 small rounded-3 mb-3 d-flex align-items-center gap-2" role="status">
-              <span>✓</span>
+            <div class="alert alert-success py-2 px-3 small rounded-3 mb-3 d-flex align-items-center gap-2" role="status">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="flex-shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
               <span>{{ successMessage }}</span>
             </div>
           }
 
           @if (errorMessage) {
             <div class="alert alert-danger py-2 px-3 small rounded-3 mb-3 d-flex align-items-center gap-2" role="alert">
-              <span>⚠️</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
               <span>{{ errorMessage }}</span>
             </div>
           }
@@ -43,49 +45,55 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
 
             <!-- 1. Role Selection -->
             <div class="mb-4">
-              <label class="form-label small fw-semibold text-navy mb-2">
+              <label class="form-label mb-2">
                 Select Your Platform Role <span class="text-danger">*</span>
               </label>
               <div class="row g-2">
                 <div class="col-12 col-sm-4">
                   <button
                     type="button"
-                    class="role-select-box w-100 p-2 p-sm-3 rounded-4 border d-flex flex-sm-column align-items-center justify-content-start justify-content-sm-center gap-3 gap-sm-0 text-start text-sm-center cursor-pointer transition-all h-100"
+                    class="role-select-box w-100 p-3 rounded-3 d-flex flex-sm-column align-items-center justify-content-start justify-content-sm-center gap-3 gap-sm-1 text-start text-sm-center cursor-pointer h-100"
                     [class.active]="registerForm.get('role')?.value === 'FOUNDER'"
                     [attr.aria-pressed]="registerForm.get('role')?.value === 'FOUNDER'"
                     (click)="setRole('FOUNDER')">
-                    <div class="fs-4 mb-0 mb-sm-1 flex-shrink-0">🚀</div>
+                    <div class="role-icon-chip flex-shrink-0">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    </div>
                     <div>
-                      <div class="fw-bold small role-title">Founder</div>
-                      <div class="role-desc" style="font-size: 0.7rem;">Raise capital &amp; showcase</div>
+                      <div class="fw-semibold small role-title">Founder</div>
+                      <div class="role-desc" style="font-size: 0.72rem;">Raise capital &amp; showcase</div>
                     </div>
                   </button>
                 </div>
                 <div class="col-12 col-sm-4">
                   <button
                     type="button"
-                    class="role-select-box w-100 p-2 p-sm-3 rounded-4 border d-flex flex-sm-column align-items-center justify-content-start justify-content-sm-center gap-3 gap-sm-0 text-start text-sm-center cursor-pointer transition-all h-100"
+                    class="role-select-box w-100 p-3 rounded-3 d-flex flex-sm-column align-items-center justify-content-start justify-content-sm-center gap-3 gap-sm-1 text-start text-sm-center cursor-pointer h-100"
                     [class.active]="registerForm.get('role')?.value === 'INVESTOR'"
                     [attr.aria-pressed]="registerForm.get('role')?.value === 'INVESTOR'"
                     (click)="setRole('INVESTOR')">
-                    <div class="fs-4 mb-0 mb-sm-1 flex-shrink-0">💼</div>
+                    <div class="role-icon-chip flex-shrink-0">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    </div>
                     <div>
-                      <div class="fw-bold small role-title">Investor</div>
-                      <div class="role-desc" style="font-size: 0.7rem;">Discover &amp; fund deals</div>
+                      <div class="fw-semibold small role-title">Investor</div>
+                      <div class="role-desc" style="font-size: 0.72rem;">Discover &amp; fund deals</div>
                     </div>
                   </button>
                 </div>
                 <div class="col-12 col-sm-4">
                   <button
                     type="button"
-                    class="role-select-box w-100 p-2 p-sm-3 rounded-4 border d-flex flex-sm-column align-items-center justify-content-start justify-content-sm-center gap-3 gap-sm-0 text-start text-sm-center cursor-pointer transition-all h-100"
+                    class="role-select-box w-100 p-3 rounded-3 d-flex flex-sm-column align-items-center justify-content-start justify-content-sm-center gap-3 gap-sm-1 text-start text-sm-center cursor-pointer h-100"
                     [class.active]="registerForm.get('role')?.value === 'CUSTOMER'"
                     [attr.aria-pressed]="registerForm.get('role')?.value === 'CUSTOMER'"
                     (click)="setRole('CUSTOMER')">
-                    <div class="fs-4 mb-0 mb-sm-1 flex-shrink-0">🛒</div>
+                    <div class="role-icon-chip flex-shrink-0">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                    </div>
                     <div>
-                      <div class="fw-bold small role-title">Customer</div>
-                      <div class="role-desc" style="font-size: 0.7rem;">Enterprise procurement</div>
+                      <div class="fw-semibold small role-title">Customer</div>
+                      <div class="role-desc" style="font-size: 0.72rem;">Enterprise procurement</div>
                     </div>
                   </button>
                 </div>
@@ -96,9 +104,9 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
             </div>
 
             <!-- 2. Personal & Account Details -->
-            <div class="row g-3 mb-3">
+            <div class="row g-3 mb-4">
               <div class="col-md-6">
-                <label class="form-label small fw-semibold text-navy" for="reg-first-name">
+                <label class="form-label" for="reg-first-name">
                   First Name <span class="text-danger">*</span>
                 </label>
                 <input
@@ -115,7 +123,7 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
               </div>
 
               <div class="col-md-6">
-                <label class="form-label small fw-semibold text-navy" for="reg-last-name">
+                <label class="form-label" for="reg-last-name">
                   Last Name <span class="text-danger">*</span>
                 </label>
                 <input
@@ -132,7 +140,7 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
               </div>
 
               <div class="col-md-6">
-                <label class="form-label small fw-semibold text-navy" for="reg-email">
+                <label class="form-label" for="reg-email">
                   Email Address <span class="text-danger">*</span>
                 </label>
                 <input
@@ -149,11 +157,11 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
               </div>
 
               <div class="col-md-6">
-                <label class="form-label small fw-semibold text-navy" for="reg-phone">
-                  Indian Mobile Number (+91) <span class="text-danger">*</span>
+                <label class="form-label" for="reg-phone">
+                  Indian Mobile (+91) <span class="text-danger">*</span>
                 </label>
                 <div class="input-group">
-                  <span class="input-group-text fw-semibold small">+91</span>
+                  <span class="input-group-text fw-semibold">+91</span>
                   <input
                     id="reg-phone"
                     type="tel"
@@ -170,41 +178,59 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
               </div>
 
               <div class="col-md-6">
-                <label class="form-label small fw-semibold text-navy" for="reg-password">
+                <label class="form-label" for="reg-password">
                   Password <span class="text-danger">*</span>
                 </label>
-                <input
-                  id="reg-password"
-                  type="password"
-                  class="form-control"
-                  placeholder="Min 8 chars, A-Z, a-z, 0-9"
-                  formControlName="password"
-                  autocomplete="new-password"
-                  [class.is-invalid]="hasError('password')" />
+                <div class="input-group">
+                  <input
+                    id="reg-password"
+                    [type]="showPassword ? 'text' : 'password'"
+                    class="form-control"
+                    placeholder="Min 8 chars, A-Z, a-z, 0-9"
+                    formControlName="password"
+                    autocomplete="new-password"
+                    [class.is-invalid]="hasError('password')" />
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary px-2"
+                    (click)="showPassword = !showPassword"
+                    [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
                 @if (hasError('password')) {
                   <div class="invalid-feedback d-block small">{{ getError('password', { required: 'Password is required.' }) }}</div>
                 }
               </div>
 
               <div class="col-md-6">
-                <label class="form-label small fw-semibold text-navy" for="reg-confirm-password">
+                <label class="form-label" for="reg-confirm-password">
                   Confirm Password <span class="text-danger">*</span>
                 </label>
-                <input
-                  id="reg-confirm-password"
-                  type="password"
-                  class="form-control"
-                  placeholder="Re-enter your password"
-                  formControlName="confirmPassword"
-                  autocomplete="new-password"
-                  [class.is-invalid]="hasError('confirmPassword')" />
+                <div class="input-group">
+                  <input
+                    id="reg-confirm-password"
+                    [type]="showConfirmPassword ? 'text' : 'password'"
+                    class="form-control"
+                    placeholder="Re-enter your password"
+                    formControlName="confirmPassword"
+                    autocomplete="new-password"
+                    [class.is-invalid]="hasError('confirmPassword')" />
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary px-2"
+                    (click)="showConfirmPassword = !showConfirmPassword"
+                    [attr.aria-label]="showConfirmPassword ? 'Hide confirmation password' : 'Show confirmation password'">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
                 @if (hasError('confirmPassword')) {
                   <div class="invalid-feedback d-block small">{{ getError('confirmPassword', { required: 'Please confirm your password.' }) }}</div>
                 }
               </div>
 
               <div class="col-md-6">
-                <label class="form-label small fw-semibold text-navy" for="reg-company">Company / Fund Name</label>
+                <label class="form-label" for="reg-company">Company / Fund Name</label>
                 <input
                   id="reg-company"
                   type="text"
@@ -214,7 +240,7 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
               </div>
 
               <div class="col-md-6">
-                <label class="form-label small fw-semibold text-navy" for="reg-state">State / UT</label>
+                <label class="form-label" for="reg-state">State / UT</label>
                 <select id="reg-state" class="form-select" formControlName="state">
                   <option value="">Select Indian State</option>
                   @for (s of indianStates; track s) {
@@ -224,7 +250,7 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
               </div>
 
               <div class="col-md-4">
-                <label class="form-label small fw-semibold text-navy" for="reg-city">City</label>
+                <label class="form-label" for="reg-city">City</label>
                 <input
                   id="reg-city"
                   type="text"
@@ -234,7 +260,7 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
               </div>
 
               <div class="col-md-4">
-                <label class="form-label small fw-semibold text-navy" for="reg-pincode">PIN Code</label>
+                <label class="form-label" for="reg-pincode">PIN Code</label>
                 <input
                   id="reg-pincode"
                   type="text"
@@ -249,7 +275,7 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
               </div>
 
               <div class="col-md-4">
-                <label class="form-label small fw-semibold text-navy" for="reg-bio">Brief Bio</label>
+                <label class="form-label" for="reg-bio">Brief Bio</label>
                 <input
                   id="reg-bio"
                   type="text"
@@ -262,7 +288,7 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
             <!-- Submit -->
             <button
               type="submit"
-              class="btn btn-gold w-100 py-3 rounded-pill fw-semibold shadow-sm mb-3 mt-2 d-flex align-items-center justify-content-center gap-2"
+              class="btn btn-gold w-100 py-2 mb-3 d-flex align-items-center justify-content-center gap-2"
               [disabled]="isLoading">
               @if (isLoading) {
                 <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
@@ -287,72 +313,49 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
   `,
   styles: [`
     .auth-wrapper {
-      background: var(--color-bg-secondary);
-      transition: background 0.3s ease;
+      background:
+        radial-gradient(60% 50% at 50% 0%, var(--vb-accent-tint), transparent 65%),
+        var(--vb-canvas);
     }
     .auth-card {
-      background-color: var(--color-card-primary);
-      border: 1px solid var(--border-color) !important;
-      color: var(--color-text-primary);
-      transition: all 0.3s ease;
+      border-radius: var(--vb-radius-lg) !important;
+      box-shadow: var(--vb-shadow-md) !important;
     }
-    .cursor-pointer {
-      cursor: pointer;
-    }
+    .cursor-pointer { cursor: pointer; }
     .role-select-box {
-      border: 1.5px solid var(--border-color) !important;
-      background-color: var(--color-card-primary);
-      color: var(--color-text-primary);
-      transition: all 0.2s ease;
+      border: 1px solid var(--vb-border-strong);
+      background-color: var(--vb-surface);
+      color: var(--vb-ink);
+      transition: all var(--vb-transition);
     }
-    .role-select-box .role-title {
-      color: var(--color-text-primary);
+    .role-icon-chip {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--vb-radius-sm);
+      background: var(--vb-surface-subtle);
+      color: var(--vb-ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.25rem;
     }
-    .role-select-box .role-desc {
-      color: var(--color-text-secondary);
-    }
+    .role-select-box .role-title { color: var(--vb-ink); }
+    .role-select-box .role-desc { color: var(--vb-ink-secondary); }
     .role-select-box:hover {
-      border-color: var(--color-gold) !important;
-      background-color: var(--color-bg-secondary);
+      border-color: var(--vb-accent-bright);
+      background-color: var(--vb-surface-subtle);
     }
     .role-select-box.active {
-      border-color: var(--color-gold) !important;
-      background-color: rgba(197, 138, 40, 0.14) !important;
-      box-shadow: 0 4px 12px rgba(197, 138, 40, 0.18);
+      border-color: var(--vb-accent-bright);
+      background-color: var(--vb-accent-tint);
+      box-shadow: 0 0 0 1px var(--vb-accent-bright);
+    }
+    .role-select-box.active .role-icon-chip {
+      background: var(--vb-accent-bright);
+      color: #FFFFFF;
     }
     .role-select-box.active .role-title {
-      color: var(--color-gold-dark);
-    }
-    :host-context([data-theme="dark"]) .auth-wrapper,
-    :host-context(.dark-theme) .auth-wrapper {
-      background: radial-gradient(circle at 50% 30%, #171F30 0%, #101522 100%) !important;
-    }
-    :host-context([data-theme="dark"]) .role-select-box,
-    :host-context(.dark-theme) .role-select-box {
-      background-color: #171F30 !important;
-      border-color: #344155 !important;
-    }
-    :host-context([data-theme="dark"]) .role-select-box .role-title,
-    :host-context(.dark-theme) .role-select-box .role-title {
-      color: #F5F7FA !important;
-    }
-    :host-context([data-theme="dark"]) .role-select-box .role-desc,
-    :host-context(.dark-theme) .role-select-box .role-desc {
-      color: #AAB5C5 !important;
-    }
-    :host-context([data-theme="dark"]) .role-select-box:hover,
-    :host-context(.dark-theme) .role-select-box:hover {
-      background-color: #222E42 !important;
-      border-color: #E9B85F !important;
-    }
-    :host-context([data-theme="dark"]) .role-select-box.active,
-    :host-context(.dark-theme) .role-select-box.active {
-      background-color: rgba(233, 184, 95, 0.18) !important;
-      border-color: #E9B85F !important;
-    }
-    :host-context([data-theme="dark"]) .role-select-box.active .role-title,
-    :host-context(.dark-theme) .role-select-box.active .role-title {
-      color: #E9B85F !important;
+      color: var(--vb-accent);
     }
   `]
 })
@@ -364,6 +367,8 @@ export class RegisterComponent {
 
   isLoading = false;
   submitted = false;
+  showPassword = false;
+  showConfirmPassword = false;
   errorMessage = '';
   successMessage = '';
 

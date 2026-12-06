@@ -14,15 +14,17 @@ import { AccountNameCardComponent } from '../../../shared/components/account-nam
   imports: [CommonModule, ReactiveFormsModule, AccountNameCardComponent],
   template: `
     <div class="investor-profile-page">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <h3 class="fw-bold text-navy mb-1">Institutional Investor Profile</h3>
-          <p class="text-slate small mb-0">Manage your name, firm credentials, SEBI registration, GSTIN, and principal contact details</p>
+          <span class="vb-eyebrow">Investor Identity</span>
+          <h1 class="vb-page-title">Institutional Investor Profile</h1>
+          <p class="vb-page-subtitle">Manage your name, firm credentials, SEBI registration, GSTIN, and principal contact details</p>
         </div>
-        <div class="mt-3 mt-md-0">
+        <div>
           @if (saveSuccess()) {
-            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2">
-              ✓ Profile Updated Successfully
+            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2 d-inline-flex align-items-center gap-1">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Profile Updated
             </span>
           }
         </div>
@@ -36,8 +38,8 @@ import { AccountNameCardComponent } from '../../../shared/components/account-nam
 
       <div class="row g-4">
         <div class="col-lg-8">
-          <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
-            <h5 class="fw-bold text-navy mb-4">Firm & Institutional Identity</h5>
+          <div class="vb-surface p-4">
+            <h5 class="fw-semibold text-navy mb-4">Firm &amp; Institutional Identity</h5>
 
             <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
               <div class="row g-3 mb-3">
@@ -118,12 +120,14 @@ import { AccountNameCardComponent } from '../../../shared/components/account-nam
 
         <!-- Sidebar Info Card -->
         <div class="col-lg-4">
-          <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
-            <h6 class="fw-bold text-navy mb-3">Accredited Investor Badge</h6>
-            <div class="p-3 bg-light rounded-3 mb-3 text-center">
-              <div class="fs-1 mb-2">🏛️</div>
-              <div class="fw-bold text-navy">{{ profileForm.get('firmName')?.value || 'Institutional Fund' }}</div>
-              <small class="text-success fw-semibold">✓ SEBI / AIF Regulated Tier</small>
+          <div class="vb-surface p-4">
+            <h6 class="fw-semibold text-navy mb-3">Accredited Investor Badge</h6>
+            <div class="p-3 vb-subtle-card rounded-3 mb-3 text-center">
+              <div class="vb-kpi-icon vb-kpi-icon-emerald mx-auto mb-2">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"></path><path d="M6 18V9"></path><path d="M10 18V9"></path><path d="M14 18V9"></path><path d="M18 18V9"></path><polygon points="12 2 2 7 22 7 12 2"></polygon></svg>
+              </div>
+              <div class="fw-semibold text-navy">{{ profileForm.get('firmName')?.value || 'Institutional Fund' }}</div>
+              <small class="text-success fw-medium">✓ SEBI / AIF Regulated Tier</small>
             </div>
             <p class="text-slate small mb-0">
               Your verified accreditation status allows access to confidential startup financials, cap tables, and direct pitch requests.

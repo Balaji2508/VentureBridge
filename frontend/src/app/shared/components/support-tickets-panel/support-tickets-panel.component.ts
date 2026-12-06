@@ -17,38 +17,39 @@ import { IstDatePipe } from '../../pipes/ist-date.pipe';
   imports: [CommonModule, FormsModule, ReactiveFormsModule, IstDatePipe],
   template: `
     <div class="support-tickets-panel">
-      <!-- Sub-Navigation Pills -->
+      <!-- Sub-Navigation Tabs -->
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-        <div class="btn-group rounded-pill p-1 bg-light border">
+        <div class="vb-segmented">
           <button
             type="button"
-            class="btn btn-sm rounded-pill px-3 fw-semibold"
-            [ngClass]="subTab() === 'RAISE' ? 'btn-navy' : 'btn-light border-0 text-slate'"
+            class="btn btn-sm"
+            [class.active]="subTab() === 'RAISE'"
             (click)="subTab.set('RAISE')">
-            + Raise Support Ticket
+            Raise Support Ticket
           </button>
           <button
             type="button"
-            class="btn btn-sm rounded-pill px-3 fw-semibold d-inline-flex align-items-center gap-2"
-            [ngClass]="subTab() === 'MY_TICKETS' ? 'btn-navy' : 'btn-light border-0 text-slate'"
+            class="btn btn-sm d-inline-flex align-items-center gap-2"
+            [class.active]="subTab() === 'MY_TICKETS'"
             (click)="subTab.set('MY_TICKETS')">
-            <span>🎫 My Tickets</span>
-            <span class="badge rounded-pill bg-gold text-navy" style="font-size: 0.68rem;">{{ tickets().length }}</span>
+            <span>My Tickets</span>
+            <span class="badge rounded-pill badge-gold-subtle py-0 px-2" style="font-size: 0.68rem;">{{ tickets().length }}</span>
           </button>
           <button
             type="button"
-            class="btn btn-sm rounded-pill px-3 fw-semibold d-inline-flex align-items-center gap-2"
-            [ngClass]="subTab() === 'COMPLAINTS' ? 'btn-navy' : 'btn-light border-0 text-slate'"
+            class="btn btn-sm d-inline-flex align-items-center gap-2"
+            [class.active]="subTab() === 'COMPLAINTS'"
             (click)="subTab.set('COMPLAINTS')">
-            <span>🛡️ File / Track Complaint</span>
+            <span>File / Track Complaint</span>
             @if (complaints().length > 0) {
-              <span class="badge rounded-pill bg-light text-navy border" style="font-size: 0.68rem;">{{ complaints().length }}</span>
+              <span class="badge rounded-pill badge-gold-subtle py-0 px-2" style="font-size: 0.68rem;">{{ complaints().length }}</span>
             }
           </button>
         </div>
 
-        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" (click)="loadAll()">
-          🔄 Refresh
+        <button type="button" class="btn btn-pill-subtle btn-sm" (click)="loadAll()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span>Refresh</span>
         </button>
       </div>
 
@@ -163,29 +164,31 @@ import { IstDatePipe } from '../../pipes/ist-date.pipe';
         <div class="card border-0 shadow-sm rounded-4 vb-dash-card overflow-hidden">
           @if (isLoadingTickets()) {
             <div class="text-center py-5">
-              <div class="spinner-border text-gold" role="status"></div>
+              <div class="spinner-border spinner-border-sm text-gold" role="status"></div>
               <div class="small text-slate mt-2">Loading your support tickets...</div>
             </div>
           } @else if (tickets().length === 0) {
-            <div class="text-center py-5 p-4">
-              <div class="fs-1 text-gold mb-2">🎫</div>
-              <h5 class="fw-bold text-navy">No Support Tickets Yet</h5>
-              <p class="text-slate small mb-3">Tickets you raise will appear here with real-time status updates and Admin responses.</p>
-              <button type="button" class="btn btn-gold btn-sm rounded-pill px-4" (click)="subTab.set('RAISE')">
-                + Raise First Ticket
+            <div class="vb-empty-state border-0">
+              <div class="vb-kpi-icon vb-kpi-icon-gold mx-auto mb-3">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
+              </div>
+              <h5 class="fw-semibold text-navy mb-1">No Support Tickets Yet</h5>
+              <p class="text-slate small mb-3">Tickets you raise appear here with status updates and Admin responses.</p>
+              <button type="button" class="btn btn-gold btn-sm" (click)="subTab.set('RAISE')">
+                Raise First Ticket
               </button>
             </div>
           } @else {
             <div class="table-responsive">
-              <table class="table table-hover align-middle mb-0 small">
-                <thead class="bg-light">
-                  <tr class="text-navy">
-                    <th class="ps-4">TICKET ID</th>
-                    <th>CATEGORY</th>
-                    <th>SUBJECT</th>
-                    <th>STATUS</th>
-                    <th>UPDATED (IST)</th>
-                    <th class="text-end pe-4">ACTION</th>
+              <table class="table vb-table table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th class="ps-4">Ticket ID</th>
+                    <th>Category</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Updated (IST)</th>
+                    <th class="text-end pe-4">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -226,8 +229,8 @@ import { IstDatePipe } from '../../pipes/ist-date.pipe';
       @if (subTab() === 'COMPLAINTS') {
         <div class="row g-4">
           <div class="col-lg-5">
-            <div class="card border-0 shadow-sm rounded-4 p-4 vb-dash-card h-100">
-              <h5 class="fw-bold text-navy mb-2">Report an Issue or Complaint</h5>
+            <div class="vb-surface p-4 h-100">
+              <h5 class="fw-semibold text-navy mb-2">Report an Issue or Complaint</h5>
               <p class="text-slate small mb-3">Flag suspicious behavior, policy breaches, or vendor disputes for Admin review.</p>
 
               @if (complaintSuccess()) {
@@ -282,8 +285,8 @@ import { IstDatePipe } from '../../pipes/ist-date.pipe';
           </div>
 
           <div class="col-lg-7">
-            <div class="card border-0 shadow-sm rounded-4 p-4 vb-dash-card h-100">
-              <h5 class="fw-bold text-navy mb-3">My Submitted Complaints</h5>
+            <div class="vb-surface p-4 h-100">
+              <h5 class="fw-semibold text-navy mb-3">My Submitted Complaints</h5>
               @if (complaints().length === 0) {
                 <div class="text-center py-5 text-slate small">
                   No complaints submitted yet.
@@ -363,7 +366,7 @@ import { IstDatePipe } from '../../pipes/ist-date.pipe';
                 <div class="p-3 rounded-3 border small" [ngClass]="m.senderRole === 'ADMIN' ? 'thread-admin' : 'thread-self'">
                   <div class="d-flex justify-content-between align-items-center mb-1">
                     <strong class="text-navy">
-                      {{ m.senderRole === 'ADMIN' ? '🛡️ VentureBridge Support (' + m.senderName + ')' : 'You' }}
+                      {{ m.senderRole === 'ADMIN' ? 'VentureBridge Support (' + m.senderName + ')' : 'You' }}
                     </strong>
                     <span class="text-muted" style="font-size: 0.72rem;">{{ m.createdAt | istDate:'datetime' }}</span>
                   </div>

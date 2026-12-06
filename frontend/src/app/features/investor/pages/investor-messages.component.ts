@@ -12,21 +12,22 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
   imports: [CommonModule, FormsModule, IstDatePipe],
   template: `
     <div class="investor-messages-page">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <h3 class="fw-bold text-navy mb-1">Founder Communications & Deal Chat</h3>
-          <p class="text-slate small mb-0">Direct encrypted communications with startup founders and syndicate partners</p>
+          <span class="vb-eyebrow">Deal Communications</span>
+          <h1 class="vb-page-title">Founder Communications &amp; Deal Chat</h1>
+          <p class="vb-page-subtitle">Direct communications with startup founders and syndicate partners</p>
         </div>
       </div>
 
-      <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden" style="min-height: 520px;">
+      <div class="vb-surface overflow-hidden" style="min-height: 520px;">
         <div class="row g-0 h-100">
 
           <!-- Threads List -->
           <div class="col-md-4 border-end p-3">
-            <h6 class="fw-bold text-navy mb-3">Active Conversations</h6>
+            <h6 class="fw-semibold text-navy mb-3 px-1">Active Conversations</h6>
             @if (conversations().length === 0) {
-              <p class="text-slate small">No active chats yet. Reach out to founders from the Explore page.</p>
+              <p class="text-slate small px-1">No active chats yet. Reach out to founders from the Explore page.</p>
             } @else {
               <div class="d-flex flex-column gap-2">
                 @for (c of conversations(); track c.partnerId) {
@@ -34,7 +35,7 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
                     class="p-3 rounded-3 cursor-pointer transition-all border"
                     [class.active-thread]="activePartnerId === c.partnerId"
                     (click)="selectThread(c.partnerId, c.partnerName)">
-                    <div class="fw-bold text-navy small">{{ c.partnerName }}</div>
+                    <div class="fw-semibold text-navy small">{{ c.partnerName }}</div>
                     <p class="text-slate small mb-0 text-truncate">{{ c.lastMessage }}</p>
                   </div>
                 }
@@ -45,9 +46,12 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
           <!-- Active Message Pane -->
           <div class="col-md-8 d-flex flex-column p-4 justify-content-between">
             @if (!activePartnerId) {
-              <div class="text-center py-5 my-auto text-muted">
-                <div class="fs-1 text-gold mb-2">💬</div>
-                <h5>Select a conversation thread to view deal discussion</h5>
+              <div class="vb-empty-state my-auto border-0">
+                <div class="vb-empty-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                </div>
+                <h5 class="fw-semibold text-navy mb-1">Select a conversation thread</h5>
+                <p class="text-slate small mb-0">Choose a founder thread on the left to review deal discussions.</p>
               </div>
             } @else {
               <div class="d-flex justify-content-between align-items-center pb-3 border-bottom mb-3">

@@ -12,13 +12,13 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
   imports: [CommonModule, InrCurrencyPipe],
   template: `
     <div class="admin-analytics-page">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <span class="badge-gold-subtle mb-2 d-inline-block">Ecosystem Telemetry</span>
-          <h3 class="font-serif fw-bold text-navy mb-1">Platform Analytics & Growth Intelligence</h3>
-          <p class="text-slate small mb-0">Real-time user composition, statutory compliance rates, and capital volume in INR (₹)</p>
+          <span class="vb-eyebrow">Ecosystem Telemetry</span>
+          <h1 class="vb-page-title">Platform Analytics &amp; Growth Intelligence</h1>
+          <p class="vb-page-subtitle">Real-time user composition, statutory compliance rates, and capital volume in INR (₹)</p>
         </div>
-        <div class="mt-3 mt-md-0">
+        <div>
           <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2 small">
             Live Database Telemetry
           </span>
@@ -28,9 +28,9 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
       <!-- Key KPI Cards -->
       <div class="row g-4 mb-4">
         <div class="col-md-3">
-          <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
-            <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem;">GROSS PLATFORM REVENUE</small>
-            <div class="fs-4 fw-bold text-gold mt-1">
+          <div class="vb-surface p-4">
+            <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.04em;">Gross Platform Revenue</small>
+            <div class="fs-4 fw-bold text-gold font-mono mt-1">
               {{ (stats()?.totalRevenueInr ?? stats()?.totalRevenue ?? 0) | inrCurrency }}
             </div>
             <small class="text-success small mt-1 d-block">{{ stats()?.activeSubscriptions || 0 }} Active Subscriptions</small>
@@ -38,9 +38,9 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
         </div>
 
         <div class="col-md-3">
-          <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
-            <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem;">TOTAL REGISTERED USERS</small>
-            <div class="fs-4 fw-bold text-navy mt-1">{{ stats()?.totalUsers || 0 }}</div>
+          <div class="vb-surface p-4">
+            <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.04em;">Total Registered Users</small>
+            <div class="fs-4 fw-bold text-navy font-mono mt-1">{{ stats()?.totalUsers || 0 }}</div>
             <small class="text-slate small mt-1 d-block">
               {{ stats()?.totalFounders || 0 }} Founders • {{ stats()?.totalInvestors || 0 }} Investors • {{ stats()?.totalCustomers || 0 }} Customers
             </small>
@@ -48,17 +48,17 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
         </div>
 
         <div class="col-md-3">
-          <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
-            <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem;">MCA VERIFIED VENTURES</small>
-            <div class="fs-4 fw-bold text-success mt-1">{{ stats()?.verifiedStartups || 0 }}</div>
+          <div class="vb-surface p-4">
+            <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.04em;">MCA Verified Ventures</small>
+            <div class="fs-4 fw-bold text-success font-mono mt-1">{{ stats()?.verifiedStartups || 0 }}</div>
             <small class="text-slate small mt-1 d-block">Of {{ stats()?.totalStartups || 0 }} total registered</small>
           </div>
         </div>
 
         <div class="col-md-3">
-          <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
-            <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem;">ENGAGEMENT ACTIVITY</small>
-            <div class="fs-4 fw-bold text-navy mt-1">{{ stats()?.totalAppointments || 0 }}</div>
+          <div class="vb-surface p-4">
+            <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.04em;">Engagement Activity</small>
+            <div class="fs-4 fw-bold text-navy font-mono mt-1">{{ stats()?.totalAppointments || 0 }}</div>
             <small class="text-slate small mt-1 d-block">{{ stats()?.totalPitchRequests || 0 }} Pitch Requests • {{ stats()?.totalEnquiries || 0 }} RFPs</small>
           </div>
         </div>
@@ -67,16 +67,16 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
       <!-- Distribution Visuals Computed from Live Backend Data -->
       <div class="row g-4">
         <div class="col-lg-6">
-          <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+          <div class="vb-surface p-4 h-100">
             <h5 class="font-serif fw-bold text-navy mb-3">Venture Sector Distribution</h5>
             @for (sec of sectorStats(); track sec.name) {
               <div class="mb-3">
                 <div class="d-flex justify-content-between small text-navy fw-semibold mb-1">
                   <span>{{ sec.name }} ({{ sec.count }} ventures)</span>
-                  <span>{{ sec.funding | inrCurrency }}</span>
+                  <span class="font-mono">{{ sec.funding | inrCurrency }}</span>
                 </div>
-                <div class="progress rounded-pill" style="height: 8px; background-color: var(--color-bg-secondary);">
-                  <div class="progress-bar rounded-pill" [style.width.%]="sec.percent" style="background-color: var(--color-gold);"></div>
+                <div class="progress rounded-pill" style="height: 8px; background-color: var(--vb-bg-subtle);">
+                  <div class="progress-bar rounded-pill" [style.width.%]="sec.percent" style="background-color: var(--vb-accent);"></div>
                 </div>
               </div>
             } @empty {
@@ -86,14 +86,14 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
         </div>
 
         <div class="col-lg-6">
-          <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+          <div class="vb-surface p-4 h-100">
             <h5 class="font-serif fw-bold text-navy mb-3">Geographic Hubs (India)</h5>
             <div class="row g-3">
               @for (hub of hubStats(); track hub.city) {
                 <div class="col-6">
-                  <div class="p-3 rounded-4 border" style="background-color: var(--color-bg-subtle);">
-                    <div class="fs-6 fw-bold text-navy">{{ hub.city }}</div>
-                    <small class="text-gold fw-semibold">{{ hub.count }} Startup{{ hub.count === 1 ? '' : 's' }} ({{ hub.percent }}%)</small>
+                  <div class="p-3 rounded-3 vb-subtle-card">
+                    <div class="fs-6 fw-semibold text-navy">{{ hub.city }}</div>
+                    <small class="text-gold fw-semibold font-mono">{{ hub.count }} Startup{{ hub.count === 1 ? '' : 's' }} ({{ hub.percent }}%)</small>
                   </div>
                 </div>
               } @empty {

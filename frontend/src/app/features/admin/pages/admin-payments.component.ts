@@ -12,15 +12,16 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
   imports: [CommonModule, InrCurrencyPipe, IstDatePipe, StatusBadgeComponent],
   template: `
     <div class="admin-payments-page">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <span class="badge-gold-subtle mb-2 d-inline-block">Financial Audit Ledger</span>
-          <h3 class="font-serif fw-bold text-navy mb-1">Razorpay Payments & Tax Invoice Ledger</h3>
-          <p class="text-slate small mb-0">Live platform transaction audit, GST itemization, and verified payment signatures</p>
+          <span class="vb-eyebrow">Financial Audit Ledger</span>
+          <h1 class="vb-page-title">Razorpay Payments &amp; Tax Invoice Ledger</h1>
+          <p class="vb-page-subtitle">Live platform transaction audit, GST itemization, and verified payment signatures</p>
         </div>
-        <div class="mt-3 mt-md-0">
-          <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2 small">
-            ✓ Razorpay Gateway Connected
+        <div>
+          <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2 small d-inline-flex align-items-center gap-1">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            Razorpay Gateway Connected
           </span>
         </div>
       </div>
@@ -28,57 +29,59 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
       <!-- Macro Payment Stats in INR -->
       <div class="row g-4 mb-4">
         <div class="col-md-4">
-          <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
-            <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem;">TOTAL VERIFIED REVENUE</small>
-            <div class="fs-3 fw-bold text-navy mt-1">{{ totalGross() | inrCurrency }}</div>
+          <div class="vb-surface p-4">
+            <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.04em;">Total Verified Revenue</small>
+            <div class="fs-3 fw-bold text-navy font-mono mt-1">{{ totalGross() | inrCurrency }}</div>
             <small class="text-success small mt-1 d-block">{{ successfulCount() }} Settled Transactions</small>
           </div>
         </div>
 
         <div class="col-md-4">
-          <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
-            <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem;">GST COLLECTED (18% IGST)</small>
-            <div class="fs-3 fw-bold text-gold mt-1">{{ totalGst() | inrCurrency }}</div>
+          <div class="vb-surface p-4">
+            <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.04em;">GST Collected (18% IGST)</small>
+            <div class="fs-3 fw-bold text-gold font-mono mt-1">{{ totalGst() | inrCurrency }}</div>
             <small class="text-slate small mt-1 d-block">GSTR-1 Reconciliation Ready</small>
           </div>
         </div>
 
         <div class="col-md-4">
-          <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
-            <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem;">SUCCESS / CONVERSION RATE</small>
-            <div class="fs-3 fw-bold text-success mt-1">{{ successRate() }}%</div>
+          <div class="vb-surface p-4">
+            <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.04em;">Success / Conversion Rate</small>
+            <div class="fs-3 fw-bold text-success font-mono mt-1">{{ successRate() }}%</div>
             <small class="text-slate small mt-1 d-block">{{ payments().length }} Total Gateway Orders</small>
           </div>
         </div>
       </div>
 
       <!-- Payments Table -->
-      <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+      <div class="vb-surface overflow-hidden">
         <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
-          <h6 class="fw-bold text-navy mb-0">Razorpay Transaction Stream</h6>
+          <h6 class="fw-semibold text-navy mb-0">Razorpay Transaction Stream</h6>
           <span class="text-slate small">All amounts recorded in Indian Rupees (INR)</span>
         </div>
 
         @if (isLoading()) {
-          <div class="text-center py-5">
-            <div class="spinner-border text-gold" role="status"></div>
+          <div class="p-4">
+            @for (i of [1,2,3]; track i) {
+              <div class="vb-skeleton mb-2" style="height: 52px;"></div>
+            }
           </div>
         } @else if (payments().length === 0) {
-          <div class="text-center py-5 text-muted">
-            <p class="mb-0">No Razorpay payment records found yet.</p>
+          <div class="vb-empty-state">
+            <p class="text-slate mb-0">No Razorpay payment records found yet.</p>
           </div>
         } @else {
           <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-              <thead class="bg-light">
-                <tr class="small text-navy">
-                  <th class="ps-4">REFERENCE / ORDER ID</th>
-                  <th>SUBSCRIBER</th>
-                  <th>PLAN TIER</th>
-                  <th>AMOUNT (INR)</th>
+            <table class="table vb-table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th class="ps-4">Reference / Order ID</th>
+                  <th>Subscriber</th>
+                  <th>Plan Tier</th>
+                  <th>Amount (INR)</th>
                   <th>18% GST</th>
-                  <th>DATE (IST)</th>
-                  <th class="pe-4">STATUS</th>
+                  <th>Date (IST)</th>
+                  <th class="pe-4">Status</th>
                 </tr>
               </thead>
               <tbody>

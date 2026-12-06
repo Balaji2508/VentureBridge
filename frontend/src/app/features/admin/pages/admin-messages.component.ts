@@ -19,37 +19,38 @@ interface MessageAudit {
   imports: [CommonModule],
   template: `
     <div class="admin-messages-page">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <h3 class="fw-bold text-navy mb-1">Message Safety & Audit Log</h3>
-          <p class="text-slate small mb-0">Platform communications monitoring for security, anti-phishing, and compliance</p>
+          <span class="vb-eyebrow">Communications Audit</span>
+          <h1 class="vb-page-title">Message Safety &amp; Audit Log</h1>
+          <p class="vb-page-subtitle">Platform communications monitoring for security, anti-phishing, and compliance</p>
         </div>
-        <div class="mt-3 mt-md-0">
+        <div>
           <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2 small">
             End-to-End TLS 1.3 Active
           </span>
         </div>
       </div>
 
-      <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+      <div class="vb-surface overflow-hidden">
         <div class="table-responsive">
-          <table class="table align-middle mb-0">
-            <thead class="bg-light">
-              <tr class="small text-navy">
-                <th class="ps-4">SENDER</th>
-                <th>RECIPIENT</th>
-                <th>MESSAGE SNIPPET</th>
-                <th>TIME</th>
-                <th>SAFETY STATUS</th>
-                <th class="text-end pe-4">ACTION</th>
+          <table class="table vb-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th class="ps-4">Sender</th>
+                <th>Recipient</th>
+                <th>Message Snippet</th>
+                <th>Time</th>
+                <th>Safety Status</th>
+                <th class="text-end pe-4">Action</th>
               </tr>
             </thead>
             <tbody>
               @for (m of messageLogs(); track m.id) {
                 <tr>
                   <td class="ps-4">
-                    <div class="fw-bold text-navy">{{ m.senderName }}</div>
-                    <span class="badge bg-light text-navy border small">{{ m.senderRole }}</span>
+                    <div class="fw-semibold text-navy">{{ m.senderName }}</div>
+                    <span class="badge bg-subtle text-navy border small">{{ m.senderRole }}</span>
                   </td>
                   <td>
                     <div class="fw-semibold text-navy small">{{ m.recipientName }}</div>
@@ -59,15 +60,15 @@ interface MessageAudit {
                       {{ m.contentSnippet }}
                     </p>
                   </td>
-                  <td class="text-slate small">{{ m.timestamp }}</td>
+                  <td class="text-slate small font-mono">{{ m.timestamp }}</td>
                   <td>
-                    <span class="badge rounded-pill small px-3 py-1"
+                    <span class="badge rounded-pill small px-3 py-1 d-inline-flex align-items-center gap-1"
                       [ngClass]="m.flagged ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-success-subtle text-success border border-success-subtle'">
-                      {{ m.flagged ? '⚠️ Flagged' : '✓ Clean' }}
+                      {{ m.flagged ? 'Flagged' : 'Clean' }}
                     </span>
                   </td>
                   <td class="text-end pe-4">
-                    <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" (click)="viewThread(m.id)">
+                    <button class="btn btn-outline-navy btn-sm" (click)="viewThread(m.id)">
                       Audit Thread
                     </button>
                   </td>

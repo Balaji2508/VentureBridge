@@ -54,20 +54,21 @@ import { ThemeToggleComponent } from '../../../shared/components/theme-toggle/th
 
             <!-- Portal Title -->
             <div class="portal-badge d-flex align-items-center gap-2">
-              <span class="fw-bold text-navy fs-6">Founder Portal</span>
-              <span class="text-muted d-none d-sm-inline">•</span>
-              <span class="text-slate small d-none d-sm-inline">India Startup Network</span>
+              <span class="fw-semibold text-navy" style="font-size: 0.95rem;">Founder Workspace</span>
+              <span class="text-muted d-none d-sm-inline">/</span>
+              <span class="text-slate small d-none d-sm-inline">Venture &amp; Capital</span>
             </div>
           </div>
 
           <!-- Right Actions -->
-          <div class="d-flex align-items-center gap-2 gap-md-3">
+          <div class="d-flex align-items-center gap-2">
             @if (verificationStatus()) {
               <a
                 routerLink="/founder/verification"
                 class="badge text-decoration-none rounded-pill px-3 py-1 d-none d-md-inline-flex align-items-center gap-1 border"
-                [ngClass]="getVerificationBadgeClass(verificationStatus()!)">
-                <span>🛡️</span>
+                [ngClass]="getVerificationBadgeClass(verificationStatus()!)"
+                style="font-size: 0.72rem;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                 <span>{{ verificationStatus() === 'VERIFIED' ? 'MCA Verified' : 'Verification: ' + verificationStatus() }}</span>
               </a>
             }
@@ -102,19 +103,20 @@ import { ThemeToggleComponent } from '../../../shared/components/theme-toggle/th
     }
 
     .dashboard-main {
-      margin-left: 280px;
-      transition: margin-left 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      margin-left: var(--vb-sidebar-width, 256px);
+      transition: margin-left 0.22s cubic-bezier(0.16, 1, 0.3, 1);
       min-width: 0;
     }
 
     .dashboard-main.sidebar-collapsed {
-      margin-left: 78px;
+      margin-left: var(--vb-sidebar-collapsed, 72px);
     }
 
     .dashboard-topbar {
-      height: 64px;
+      height: var(--vb-topbar-height, 60px);
       z-index: 1030;
-      border-color: var(--border-light) !important;
+      border-color: var(--vb-border) !important;
+      backdrop-filter: blur(10px);
     }
 
     .btn-icon-subtle {

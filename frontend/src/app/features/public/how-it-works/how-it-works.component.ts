@@ -7,55 +7,47 @@ import { RouterModule } from '@angular/router';
   standalone: true,
   imports: [CommonModule, RouterModule],
   template: `
-    <div class="py-5 bg-subtle min-vh-100" style="background-color: var(--color-bg-subtle);">
+    <div class="py-5 min-vh-100">
       <div class="container-xl">
-        <div class="text-center mb-5 pb-3">
-          <span class="badge-gold-subtle mb-2">Process & Architecture</span>
-          <h1 class="display-5 font-serif fw-bold text-navy mb-2">How VentureBridge Works</h1>
-          <p class="text-slate fs-6" style="max-width: 600px; margin: 0 auto;">
-            A unified, compliant ecosystem engineered for founders, investors, and enterprise customers.
-          </p>
+        <div class="vb-page-header">
+          <div>
+            <div class="vb-eyebrow">Architecture</div>
+            <h1 class="vb-page-title">How VentureBridge Works</h1>
+            <p class="vb-page-subtitle">A structured workflow engineered for statutory trust, confidential deal diligence, and enterprise B2B procurement.</p>
+          </div>
+          <a routerLink="/register" class="btn btn-gold btn-sm">Join the Network</a>
         </div>
 
         <div class="row g-4 mb-5">
-          <!-- Step 1 -->
           <div class="col-md-4">
-            <div class="card h-100 border-0 rounded-4 shadow-sm p-4 bg-white text-center">
-              <div class="fs-1 mb-3 text-gold">1</div>
-              <h4 class="fw-bold text-navy mb-2">Register & Verify</h4>
+            <div class="vb-surface h-100 p-4">
+              <div class="font-monospace text-gold fw-semibold small mb-2">01 / REGISTER &amp; VERIFY</div>
+              <h5 class="fw-bold text-navy mb-2">Statutory Screening</h5>
               <p class="text-slate small mb-0">
-                Founders register and submit MCA CIN/LLPIN and DPIIT recognition for statutory screening and verified badge issuance.
+                Founders register and submit MCA CIN/LLPIN, PAN, and DPIIT recognition for compliance verification before publishing fundraising terms.
               </p>
             </div>
           </div>
 
-          <!-- Step 2 -->
           <div class="col-md-4">
-            <div class="card h-100 border-0 rounded-4 shadow-sm p-4 bg-white text-center">
-              <div class="fs-1 mb-3 text-gold">2</div>
-              <h4 class="fw-bold text-navy mb-2">Showcase & Discover</h4>
+            <div class="vb-surface h-100 p-4">
+              <div class="font-monospace text-gold fw-semibold small mb-2">02 / SHOWCASE &amp; DISCOVER</div>
+              <h5 class="fw-bold text-navy mb-2">Curated Deal Flow</h5>
               <p class="text-slate small mb-0">
-                Startups showcase products, metrics, and investment rounds. Angel and institutional investors filter high-growth opportunities.
+                Startups publish private pitch decks and product listings while investors filter ventures by sector, funding stage, and verification status.
               </p>
             </div>
           </div>
 
-          <!-- Step 3 -->
           <div class="col-md-4">
-            <div class="card h-100 border-0 rounded-4 shadow-sm p-4 bg-white text-center">
-              <div class="fs-1 mb-3 text-gold">3</div>
-              <h4 class="fw-bold text-navy mb-2">Connect & Transact</h4>
+            <div class="vb-surface h-100 p-4">
+              <div class="font-monospace text-gold fw-semibold small mb-2">03 / CONNECT &amp; TRANSACT</div>
+              <h5 class="fw-bold text-navy mb-2">Diligence &amp; Procurement</h5>
               <p class="text-slate small mb-0">
-                Schedule pitch sessions, execute enterprise RFPs, and scale with Razorpay GST-compliant subscription billing.
+                Schedule diligence calls, manage enterprise RFP enquiries, and maintain INR GST-compliant Razorpay subscription billing.
               </p>
             </div>
           </div>
-        </div>
-
-        <div class="text-center pt-4">
-          <a routerLink="/register" class="btn btn-gold px-5 py-3 fs-6">
-            Join the Ecosystem Today →
-          </a>
         </div>
       </div>
     </div>

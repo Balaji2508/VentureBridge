@@ -24,64 +24,67 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
   template: `
     <div class="investor-workspace">
       <!-- Institutional Deal Desk Header -->
-      <div class="vb-dash-card vb-hero-banner-investor p-4 mb-4 position-relative overflow-hidden">
-        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
-          <div>
-            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-              <span class="badge rounded-pill px-3 py-1 fw-semibold" style="background: rgba(16,185,129,0.12); color: #10B981; border: 1px solid rgba(16,185,129,0.28); font-size: 0.74rem;">
-                Institutional Investor Desk
+      <div class="vb-page-header">
+        <div>
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <span class="vb-eyebrow mb-0">Institutional Investor Desk</span>
+            @if (investorProfile()?.firmName) {
+              <span class="badge bg-light text-navy border rounded-pill px-2 py-0" style="font-size: 0.7rem;">
+                {{ investorProfile()?.firmName }}
               </span>
-              @if (investorProfile()?.firmName) {
-                <span class="badge vb-elevated-card text-navy border rounded-pill px-3 py-1 small">
-                  🏛️ {{ investorProfile()?.firmName }}
-                </span>
-              }
-            </div>
-            <h2 class="font-serif fw-bold text-navy mb-1">Vanakam, {{ authService.currentUser()?.fullName }}</h2>
-            <p class="text-slate small mb-0">
-              Source MCA-verified startups, evaluate capital allocation mandates, and manage confidential pitch rooms
-            </p>
+            }
           </div>
+          <h1 class="vb-page-title">Welcome back, {{ authService.currentUser()?.fullName }}</h1>
+          <p class="vb-page-subtitle">
+            Source MCA-verified startups, evaluate capital allocation mandates, and manage confidential pitch rooms
+          </p>
+        </div>
 
-          <div class="d-flex flex-wrap gap-2">
-            <a routerLink="/investor/portfolio" [queryParams]="{ tab: 'interests' }" class="btn btn-outline-navy btn-sm rounded-pill px-3 py-2">
-              🎯 Investment Mandate
-            </a>
-            <a routerLink="/investor/portfolio" class="btn btn-outline-navy btn-sm rounded-pill px-3 py-2">
-              📈 Portfolio
-            </a>
-            <a routerLink="/investor/explore" class="btn btn-gold btn-sm rounded-pill px-4 py-2">
-              + Explore Startups
-            </a>
-          </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a routerLink="/investor/portfolio" [queryParams]="{ tab: 'interests' }" class="btn btn-outline-navy btn-sm">
+            Investment Mandate
+          </a>
+          <a routerLink="/investor/portfolio" class="btn btn-outline-navy btn-sm">
+            Portfolio
+          </a>
+          <a routerLink="/investor/explore" class="btn btn-gold btn-sm">
+            Explore Startups
+          </a>
         </div>
       </div>
 
       <!-- Error State -->
       @if (errorMessage()) {
-        <div class="alert alert-danger border-0 rounded-4 shadow-sm p-3 mb-4 d-flex justify-content-between align-items-center small">
+        <div class="alert alert-danger border rounded-3 p-3 mb-4 d-flex justify-content-between align-items-center small">
           <span>{{ errorMessage() }}</span>
-          <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" (click)="loadData()">Retry</button>
+          <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadData()">Retry</button>
         </div>
       }
 
       @if (isLoading()) {
-        <div class="vb-dash-card p-5 text-center mb-4">
-          <div class="spinner-border text-gold" role="status"></div>
-          <p class="text-slate small mt-3 mb-0">Synchronizing live deal flow and watchlist...</p>
+        <div class="row g-3 mb-4">
+          @for (n of [1, 2, 3, 4]; track n) {
+            <div class="col-md-6 col-xl-3">
+              <div class="vb-surface p-3" style="height: 108px;">
+                <div class="vb-skeleton mb-2" style="width: 55%; height: 14px;"></div>
+                <div class="vb-skeleton mb-2" style="width: 40%; height: 26px;"></div>
+                <div class="vb-skeleton" style="width: 65%; height: 12px;"></div>
+              </div>
+            </div>
+          }
         </div>
       } @else {
         <!-- 4 Executive Investor KPI Cards -->
         <div class="row g-3 mb-4">
           <div class="col-md-6 col-xl-3">
-            <div class="vb-dash-card vb-dash-card-hover p-3 h-100 d-flex align-items-center justify-content-between">
+            <div class="vb-surface vb-dash-card-hover p-3 h-100 d-flex align-items-center justify-content-between">
               <div>
-                <span class="text-slate small fw-semibold d-block">Verified Deal Flow</span>
-                <h3 class="fw-bold text-navy mb-1 mt-1">{{ verifiedDeals().length }}</h3>
-                <span class="small text-success fw-medium">100% MCA Screened Deals</span>
+                <span class="text-muted small fw-medium d-block">Verified Deal Flow</span>
+                <h3 class="fw-bold text-navy mb-1 mt-1 tabular-nums">{{ verifiedDeals().length }}</h3>
+                <span class="small text-success fw-medium">100% MCA Screened</span>
               </div>
               <div class="vb-kpi-icon vb-kpi-icon-emerald">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="12" cy="12" r="10"/>
                   <path d="m9 12 2 2 4-4"/>
                 </svg>
@@ -90,14 +93,14 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
           </div>
 
           <div class="col-md-6 col-xl-3">
-            <div class="vb-dash-card vb-dash-card-hover p-3 h-100 d-flex align-items-center justify-content-between">
+            <div class="vb-surface vb-dash-card-hover p-3 h-100 d-flex align-items-center justify-content-between">
               <div>
-                <span class="text-slate small fw-semibold d-block">Saved Watchlist</span>
-                <h3 class="fw-bold text-gold mb-1 mt-1">{{ savedStartups().length }}</h3>
-                <span class="small text-muted">Shortlisted: {{ watchlistRaiseTotal() | inrCurrency }}</span>
+                <span class="text-muted small fw-medium d-block">Saved Watchlist</span>
+                <h3 class="fw-bold text-gold mb-1 mt-1 tabular-nums">{{ savedStartups().length }}</h3>
+                <span class="small text-muted tabular-nums">Shortlisted: {{ watchlistRaiseTotal() | inrCurrency }}</span>
               </div>
               <div class="vb-kpi-icon vb-kpi-icon-gold">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
                 </svg>
               </div>
@@ -105,14 +108,14 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
           </div>
 
           <div class="col-md-6 col-xl-3">
-            <div class="vb-dash-card vb-dash-card-hover p-3 h-100 d-flex align-items-center justify-content-between">
+            <div class="vb-surface vb-dash-card-hover p-3 h-100 d-flex align-items-center justify-content-between">
               <div>
-                <span class="text-slate small fw-semibold d-block">Pitch Deck Requests</span>
-                <h3 class="fw-bold text-navy mb-1 mt-1">{{ pitchRequests().length }}</h3>
-                <span class="small text-primary fw-medium">{{ acceptedPitchCount() }} Approved / NDA Granted</span>
+                <span class="text-muted small fw-medium d-block">Pitch Deck Requests</span>
+                <h3 class="fw-bold text-navy mb-1 mt-1 tabular-nums">{{ pitchRequests().length }}</h3>
+                <span class="small text-primary fw-medium tabular-nums">{{ acceptedPitchCount() }} Approved Access</span>
               </div>
               <div class="vb-kpi-icon vb-kpi-icon-sapphire">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/>
                   <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
                 </svg>
@@ -121,14 +124,14 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
           </div>
 
           <div class="col-md-6 col-xl-3">
-            <div class="vb-dash-card vb-dash-card-hover p-3 h-100 d-flex align-items-center justify-content-between">
+            <div class="vb-surface vb-dash-card-hover p-3 h-100 d-flex align-items-center justify-content-between">
               <div>
-                <span class="text-slate small fw-semibold d-block">Fund Ticket Range</span>
-                <h3 class="fw-bold text-navy mb-1 mt-1 fs-5">{{ (investorProfile()?.investmentRangeMax || 50000000) | inrCurrency }}</h3>
-                <span class="small text-muted">AUM: {{ (investorProfile()?.aum || 450000000) | inrCurrency }}</span>
+                <span class="text-muted small fw-medium d-block">Fund Ticket Range</span>
+                <h3 class="fw-bold text-navy mb-1 mt-1 fs-5 tabular-nums">{{ (investorProfile()?.investmentRangeMax || 50000000) | inrCurrency }}</h3>
+                <span class="small text-muted tabular-nums">AUM: {{ (investorProfile()?.aum || 450000000) | inrCurrency }}</span>
               </div>
               <div class="vb-kpi-icon vb-kpi-icon-navy">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>
                   <path d="M22 12A10 10 0 0 0 12 2v10z"/>
                 </svg>
@@ -141,14 +144,13 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
         <div class="row g-4">
           <!-- Left Deal Flow Column (8 cols) -->
           <div class="col-lg-8 d-flex flex-column gap-4">
-            <!-- Curated Verified Startups Raising Capital -->
-            <div class="vb-dash-card p-4">
+            <div class="vb-surface p-4">
               <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3 pb-2 border-bottom">
                 <div>
-                  <h4 class="font-serif fw-bold text-navy mb-0">Verified Investment Opportunities</h4>
+                  <h5 class="fw-semibold text-navy mb-0">Verified Investment Opportunities</h5>
                   <span class="text-slate small">MCA-verified startups currently raising across Indian tech hubs</span>
                 </div>
-                <a routerLink="/investor/explore" [queryParams]="{ verified: 'true' }" class="btn btn-outline-navy btn-sm rounded-pill px-3">
+                <a routerLink="/investor/explore" [queryParams]="{ verified: 'true' }" class="btn btn-outline-navy btn-sm">
                   All Verified Deals →
                 </a>
               </div>
@@ -375,9 +377,9 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
           <!-- Right Column: Mandate, Sector Breakdown, Portfolio (4 cols) -->
           <div class="col-lg-4 d-flex flex-column gap-4">
             <!-- Investment Mandate & Sector Pipeline Visual -->
-            <div class="vb-dash-card p-4">
+            <div class="vb-surface p-4">
               <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="font-serif fw-bold text-navy mb-0">Mandate & Sector Mix</h5>
+                <h5 class="font-serif fw-bold text-navy mb-0">Mandate &amp; Sector Mix</h5>
                 <a routerLink="/investor/portfolio" [queryParams]="{ tab: 'interests' }" class="small text-gold fw-semibold text-decoration-none">Edit →</a>
               </div>
 
@@ -385,13 +387,13 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
                 <div class="text-muted mb-1">Active Target Sectors:</div>
                 <div class="d-flex flex-wrap gap-1 mb-2">
                   @for (sec of targetSectorTags(); track sec) {
-                    <span class="badge vb-elevated-card text-navy border rounded-pill px-2 py-1">{{ sec }}</span>
+                    <span class="badge bg-subtle text-navy border rounded-pill px-2 py-1">{{ sec }}</span>
                   } @empty {
                     <span class="text-slate small">No sectors selected yet</span>
                   }
                 </div>
                 <div class="text-muted mb-1">Check Size Range:</div>
-                <div class="fw-bold text-navy">
+                <div class="fw-bold text-navy font-mono">
                   {{ (investorProfile()?.investmentRangeMin || 2500000) | inrCurrency }} – {{ (investorProfile()?.investmentRangeMax || 50000000) | inrCurrency }}
                 </div>
               </div>
@@ -402,9 +404,9 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
                   <div class="mb-2">
                     <div class="d-flex justify-content-between text-slate mb-1">
                       <span>{{ sec.name }}</span>
-                      <span class="fw-bold text-navy">{{ sec.count }} Deals</span>
+                      <span class="fw-bold text-navy font-mono">{{ sec.count }} Deals</span>
                     </div>
-                    <div class="progress rounded-pill" style="height: 6px;">
+                    <div class="progress rounded-pill" style="height: 6px; background: var(--vb-bg-subtle);">
                       <div class="progress-bar rounded-pill" style="background: #10B981;" [style.width.%]="sec.percent"></div>
                     </div>
                   </div>
@@ -413,7 +415,7 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
             </div>
 
             <!-- Portfolio & Communications Card -->
-            <div class="vb-dash-card vb-subtle-card p-4">
+            <div class="vb-surface vb-subtle-card p-4">
               <h5 class="font-serif fw-bold text-navy mb-2">Portfolio & Diligence</h5>
               <p class="text-slate small mb-3">
                 Monitor holding valuations, unrealized MOIC, and active MCA compliance filings across investments.

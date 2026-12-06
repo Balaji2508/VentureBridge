@@ -18,30 +18,31 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
   template: `
     <div class="investor-appointments-page">
       <!-- Page Header & Integrated Tab Switcher -->
-      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <h3 class="font-serif fw-bold text-navy mb-1">Pitch Sessions & Founder Communications</h3>
-          <p class="text-slate small mb-0">Manage scheduled founder meetings (IST) and direct deal room conversations</p>
+          <div class="vb-eyebrow">Schedule &amp; Stakeholder Inbox</div>
+          <h1 class="vb-page-title">Pitch Sessions &amp; Founder Communications</h1>
+          <p class="vb-page-subtitle">Manage scheduled founder meetings (IST) and direct deal room conversations</p>
         </div>
 
-        <div class="btn-group rounded-pill p-1 bg-light border align-self-start align-self-lg-auto" role="tablist" aria-label="Appointments and Messages">
+        <div class="vb-segmented" role="tablist" aria-label="Appointments and Messages">
           <button
             type="button"
             role="tab"
             [attr.aria-selected]="activeSection() === 'appointments'"
-            class="btn btn-sm rounded-pill px-3 fw-semibold"
-            [ngClass]="activeSection() === 'appointments' ? 'btn-navy' : 'btn-light border-0 text-slate'"
+            class="btn btn-sm"
+            [class.active]="activeSection() === 'appointments'"
             (click)="switchSection('appointments')">
-            📅 Appointments ({{ appointments().length }})
+            Appointments ({{ appointments().length }})
           </button>
           <button
             type="button"
             role="tab"
             [attr.aria-selected]="activeSection() === 'messages'"
-            class="btn btn-sm rounded-pill px-3 fw-semibold d-inline-flex align-items-center gap-2"
-            [ngClass]="activeSection() === 'messages' ? 'btn-navy' : 'btn-light border-0 text-slate'"
+            class="btn btn-sm d-inline-flex align-items-center gap-2"
+            [class.active]="activeSection() === 'messages'"
             (click)="switchSection('messages')">
-            <span>💬 Messages</span>
+            <span>Messages</span>
             @if (unreadTotal() > 0) {
               <span class="badge rounded-pill bg-danger text-white" style="font-size: 0.65rem;">
                 {{ unreadTotal() }}
@@ -99,22 +100,24 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
             <div class="text-muted mt-2">Loading pitch schedule...</div>
           </div>
         } @else if (filteredList().length === 0) {
-          <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
-            <div class="fs-1 text-muted mb-3">📅</div>
-            <h5 class="fw-bold text-navy">No pitch sessions found</h5>
+          <div class="vb-surface vb-empty-state">
+            <div class="vb-empty-icon mb-3">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            </div>
+            <h5 class="fw-semibold text-navy mb-1">No pitch sessions found</h5>
             <p class="text-slate small mb-0">Explore startups in the directory and click "Request Pitch" to schedule a meeting with founders.</p>
           </div>
         } @else {
           <div class="row g-4">
             @for (apt of filteredList(); track apt.id) {
               <div class="col-lg-6">
-                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 border-start border-4"
-                  [style.border-left-color]="isConfirmedStatus(apt.status) ? 'var(--color-success, #10B981)' : 'var(--color-gold)'">
+                <div class="vb-surface p-4 h-100 border-start border-4"
+                  [style.border-left-color]="isConfirmedStatus(apt.status) ? 'var(--vb-emerald)' : 'var(--vb-accent)'">
 
                   <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
                     <div class="min-w-0 flex-grow-1">
-                      <span class="badge bg-light text-navy border small mb-1 text-wrap text-start">{{ apt.meetingType || apt.appointmentType || 'PITCH_MEETING' }}</span>
-                      <h5 class="fw-bold text-navy mb-0 text-break">{{ apt.startupName || apt.title || getPartnerName(apt) }}</h5>
+                      <span class="badge bg-subtle text-navy border small mb-1 text-wrap text-start">{{ apt.meetingType || apt.appointmentType || 'PITCH_MEETING' }}</span>
+                      <h5 class="fw-semibold text-navy mb-0 text-break">{{ apt.startupName || apt.title || getPartnerName(apt) }}</h5>
                       @if (apt.title && apt.startupName) {
                         <div class="small text-slate text-break">{{ apt.title }}</div>
                       }
@@ -125,15 +128,15 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
                     </span>
                   </div>
 
-                  <div class="p-3 bg-light rounded-3 mb-3 small">
+                  <div class="p-3 vb-subtle-card rounded-3 mb-3 small">
                     <div class="d-flex align-items-center gap-2 mb-2">
-                      <span>🕒</span>
-                      <strong class="text-navy">{{ (apt.scheduledTime || apt.startTime) | istDate:'datetime' }}</strong>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-gold flex-shrink-0"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                      <strong class="text-navy font-mono">{{ (apt.scheduledTime || apt.startTime) | istDate:'datetime' }}</strong>
                       <span class="text-muted">({{ apt.durationMinutes || 45 }} mins)</span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
-                      <span>👤</span>
-                      <span class="text-slate">Founder: <strong>{{ getPartnerName(apt) }}</strong></span>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0 text-slate"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                      <span class="text-slate">Founder: <strong class="text-navy">{{ getPartnerName(apt) }}</strong></span>
                     </div>
                     @if (apt.notes) {
                       <div class="mt-2 text-slate fst-italic pt-2 border-top">
@@ -146,11 +149,12 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
                   <div class="d-flex flex-wrap gap-2 mt-auto align-items-center">
                     <button
                       type="button"
-                      class="btn btn-outline-navy btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-1"
+                      class="btn btn-outline-navy btn-sm d-inline-flex align-items-center gap-1"
                       (click)="openConversationForAppointment(apt)">
-                      <span>💬 Message Founder</span>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                      <span>Message Founder</span>
                       @if (getUnreadCountForPartner(getPartnerId(apt)) > 0) {
-                        <span class="badge rounded-pill bg-danger text-white" style="font-size: 0.62rem;">
+                        <span class="badge rounded-pill bg-danger text-white font-mono" style="font-size: 0.62rem;">
                           {{ getUnreadCountForPartner(getPartnerId(apt)) }}
                         </span>
                       }
@@ -158,14 +162,15 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
 
                     <button
                       type="button"
-                      class="btn btn-outline-secondary btn-sm rounded-pill px-3"
+                      class="btn btn-outline-navy btn-sm"
                       (click)="selectedAppointmentDetails = apt">
                       Details
                     </button>
 
                     @if (isConfirmedStatus(apt.status) && apt.meetingLink) {
-                      <a [href]="apt.meetingLink" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm rounded-pill px-3">
-                        🎥 Join Meet
+                      <a [href]="apt.meetingLink" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm d-inline-flex align-items-center gap-1">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+                        Join Meet
                       </a>
                     }
 
@@ -191,7 +196,7 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
 
       <!-- SECTION 2: INTEGRATED MESSAGES / CONVERSATIONS -->
       @if (activeSection() === 'messages') {
-        <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden" style="min-height: 560px; height: calc(100vh - 250px); max-height: 760px;">
+        <div class="vb-surface overflow-hidden" style="min-height: 560px; height: calc(100vh - 250px); max-height: 760px;">
           <div class="row g-0 h-100">
 
             <!-- Left Panel: Conversations & Appointment Founders -->
@@ -201,18 +206,20 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
 
               <div class="p-3 border-bottom">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                  <h6 class="fw-bold text-navy mb-0">Founder Conversations</h6>
+                  <h6 class="fw-semibold text-navy mb-0">Founder Conversations</h6>
                   @if (unreadTotal() > 0) {
-                    <span class="badge bg-danger rounded-pill px-2 py-1" style="font-size: 0.7rem;">
+                    <span class="badge bg-danger rounded-pill px-2 py-1 font-mono" style="font-size: 0.7rem;">
                       {{ unreadTotal() }} unread
                     </span>
                   }
                 </div>
                 <div class="input-group input-group-sm">
-                  <span class="input-group-text bg-light border-end-0 rounded-start-pill text-muted px-3">🔍</span>
+                  <span class="input-group-text bg-transparent border-end-0 text-muted px-3">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                  </span>
                   <input
                     type="text"
-                    class="form-control bg-light border-start-0 rounded-end-pill ps-0"
+                    class="form-control border-start-0 ps-0"
                     placeholder="Search founder or startup..."
                     [(ngModel)]="conversationSearch" />
                 </div>

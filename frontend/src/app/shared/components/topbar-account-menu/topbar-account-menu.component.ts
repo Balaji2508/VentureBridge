@@ -107,30 +107,35 @@ import { AuthService } from '../../../core/services/auth.service';
   `,
   styles: [`
     .account-trigger {
-      border: 1px solid var(--border-light);
-      background: var(--color-bg-white);
-      transition: all 0.2s ease;
+      border: 1px solid var(--vb-border);
+      background: var(--vb-surface);
+      border-radius: var(--vb-radius-sm) !important;
+      height: 36px;
+      transition: all var(--vb-transition);
     }
     .account-trigger:hover {
-      border-color: var(--color-gold);
-      background: var(--color-bg-subtle);
+      border-color: var(--vb-border-strong);
+      background: var(--vb-surface-subtle);
     }
     .user-avatar-sm {
-      width: 32px;
-      height: 32px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
-      background-color: var(--color-bg-secondary);
-      border: 1.5px solid rgba(197, 138, 40, 0.35);
-      font-size: 0.78rem;
+      background-color: var(--vb-accent-tint);
+      color: var(--vb-accent) !important;
+      border: 1px solid var(--vb-accent-border);
+      font-size: 0.72rem;
     }
     .account-dropdown-panel {
       position: absolute;
       top: calc(100% + 8px);
       right: 0;
-      width: 245px;
+      width: 248px;
       z-index: 1065;
-      border-color: var(--border-light) !important;
-      animation: fadeSlideDown 0.16s ease-out;
+      border: 1px solid var(--vb-border) !important;
+      border-radius: var(--vb-radius-md) !important;
+      box-shadow: var(--vb-shadow-md) !important;
+      animation: fadeSlideDown 0.14s ease-out;
     }
     .dropdown-item-custom {
       transition: background-color 0.15s ease, color 0.15s ease;

@@ -12,12 +12,13 @@ import { RoleDisplayPipe, getRoleBadgeClass } from '../../../shared/pipes/role-d
   imports: [CommonModule, FormsModule, IstDatePipe, RoleDisplayPipe],
   template: `
     <div class="admin-users-page">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <h3 class="fw-bold text-navy mb-1">User Management & Access Control</h3>
-          <p class="text-slate small mb-0">Oversee all registered founders, accredited investors, enterprise buyers, and administrators</p>
+          <span class="vb-eyebrow">Identity &amp; RBAC</span>
+          <h1 class="vb-page-title">User Management &amp; Access Control</h1>
+          <p class="vb-page-subtitle">Oversee registered founders, accredited investors, enterprise buyers, and administrators</p>
         </div>
-        <div class="mt-3 mt-md-0">
+        <div>
           <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2">
             Active RBAC Enforcement
           </span>
@@ -25,11 +26,13 @@ import { RoleDisplayPipe, getRoleBadgeClass } from '../../../shared/pipes/role-d
       </div>
 
       <!-- Filters & Search -->
-      <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+      <div class="vb-surface p-3 mb-4">
         <div class="row g-3 align-items-center">
           <div class="col-md-5">
             <div class="input-group">
-              <span class="input-group-text bg-transparent border-end-0 text-muted">🔍</span>
+              <span class="input-group-text bg-transparent border-end-0 text-muted">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              </span>
               <input
                 type="text"
                 class="form-control border-start-0 ps-0"
@@ -47,41 +50,42 @@ import { RoleDisplayPipe, getRoleBadgeClass } from '../../../shared/pipes/role-d
               <option value="ADMIN">SuperAdmins</option>
             </select>
           </div>
-          <div class="col-md-3 text-end">
-            <span class="text-muted small">Total Found: <strong>{{ users().length }}</strong></span>
+          <div class="col-md-3 text-md-end">
+            <span class="text-muted small">Total Found: <strong class="text-navy font-mono">{{ users().length }}</strong></span>
           </div>
         </div>
       </div>
 
       <!-- Users Table -->
-      <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+      <div class="vb-surface overflow-hidden">
         @if (isLoading()) {
-          <div class="text-center py-5">
-            <div class="spinner-border text-primary" role="status"></div>
-            <div class="text-muted mt-2">Loading user directory...</div>
+          <div class="p-4">
+            @for (i of [1,2,3,4]; track i) {
+              <div class="vb-skeleton mb-2" style="height: 52px;"></div>
+            }
           </div>
         } @else if (users().length === 0) {
-          <div class="p-5 text-center text-muted">
-            <h5>No users match the selected criteria</h5>
+          <div class="vb-empty-state">
+            <h5 class="fw-semibold text-navy mb-0">No users match the selected criteria</h5>
           </div>
         } @else {
           <div class="table-responsive">
-            <table class="table align-middle mb-0">
-              <thead class="bg-light">
-                <tr class="small text-navy">
-                  <th class="ps-4">USER DETAILS</th>
-                  <th>ROLE</th>
-                  <th>CONTACT INFO</th>
-                  <th>ACCOUNT STATUS</th>
-                  <th>JOINED DATE</th>
-                  <th class="text-end pe-4">ACTIONS</th>
+            <table class="table vb-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th class="ps-4">User Details</th>
+                  <th>Role</th>
+                  <th>Contact Info</th>
+                  <th>Account Status</th>
+                  <th>Joined Date</th>
+                  <th class="text-end pe-4">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 @for (u of users(); track u.id) {
                   <tr>
                     <td class="ps-4">
-                      <div class="fw-bold text-navy">{{ u.fullName }}</div>
+                      <div class="fw-semibold text-navy">{{ u.fullName }}</div>
                       <small class="text-muted">{{ u.email }}</small>
                     </td>
                     <td>
@@ -89,13 +93,13 @@ import { RoleDisplayPipe, getRoleBadgeClass } from '../../../shared/pipes/role-d
                         {{ u.primaryRole | roleDisplay }}
                       </span>
                     </td>
-                    <td class="text-slate small">
-                      {{ u.phoneNumber || '+91 98765 43210' }}
+                    <td class="text-slate small font-mono">
+                      {{ u.phoneNumber || '—' }}
                     </td>
                     <td>
                       <span class="badge rounded-pill small px-2 py-1"
                         [ngClass]="u.isActive ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'">
-                        {{ u.isActive ? '● Active' : '○ Suspended' }}
+                        {{ u.isActive ? 'Active' : 'Suspended' }}
                       </span>
                     </td>
                     <td class="text-slate small">

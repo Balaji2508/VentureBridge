@@ -38,21 +38,20 @@ import { ThemeService } from '../../../core/services/theme.service';
     .btn-theme-toggle {
       width: 36px;
       height: 36px;
-      border-radius: 50%;
-      border: 1px solid var(--border-light);
-      background-color: var(--color-bg-white);
-      color: var(--color-text-navy);
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      border-radius: var(--vb-radius-sm);
+      border: 1px solid var(--vb-border);
+      background-color: var(--vb-surface);
+      color: var(--vb-ink);
+      transition: all var(--vb-transition);
       cursor: pointer;
       padding: 0;
     }
     .btn-theme-toggle:hover {
-      background-color: var(--color-bg-secondary);
-      border-color: var(--color-gold);
-      transform: scale(1.05);
+      background-color: var(--vb-surface-subtle);
+      border-color: var(--vb-border-strong);
     }
     .btn-theme-toggle:active {
-      transform: scale(0.95);
+      transform: scale(0.96);
     }
   `]
 })

@@ -20,49 +20,50 @@ type FounderAppointmentsTab = 'ALL' | 'UPCOMING' | 'PENDING' | 'COMPLETED' | 'ME
   template: `
     <div class="founder-appointments-page">
       <!-- Page Header -->
-      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4 pb-3 border-bottom">
+      <div class="vb-page-header">
         <div>
-          <h3 class="font-serif fw-bold text-navy mb-1">Meetings &amp; Appointments</h3>
-          <p class="text-slate small mb-0">
-            Manage investor pitches, customer product demos, and direct stakeholder conversations across your startups
+          <div class="vb-eyebrow">Schedule &amp; Stakeholder Inbox</div>
+          <h1 class="vb-page-title">Meetings &amp; Appointments</h1>
+          <p class="vb-page-subtitle">
+            Manage investor pitches, customer product demos, and direct stakeholder conversations
           </p>
         </div>
 
-        <div class="btn-group rounded-pill p-1 bg-light border flex-wrap align-self-start align-self-lg-auto" role="tablist">
+        <div class="vb-segmented flex-wrap" role="tablist">
           <button
             type="button"
-            class="btn btn-sm rounded-pill px-3 fw-semibold"
-            [ngClass]="activeTab() === 'ALL' ? 'btn-navy' : 'btn-light border-0 text-slate'"
+            class="btn btn-sm"
+            [class.active]="activeTab() === 'ALL'"
             (click)="switchTab('ALL')">
-            All Appointments ({{ appointments().length }})
+            All ({{ appointments().length }})
           </button>
           <button
             type="button"
-            class="btn btn-sm rounded-pill px-3 fw-semibold"
-            [ngClass]="activeTab() === 'UPCOMING' ? 'btn-navy' : 'btn-light border-0 text-slate'"
+            class="btn btn-sm"
+            [class.active]="activeTab() === 'UPCOMING'"
             (click)="switchTab('UPCOMING')">
             Upcoming ({{ countStatus(['CONFIRMED', 'ACCEPTED', 'RESCHEDULED']) }})
           </button>
           <button
             type="button"
-            class="btn btn-sm rounded-pill px-3 fw-semibold"
-            [ngClass]="activeTab() === 'PENDING' ? 'btn-navy' : 'btn-light border-0 text-slate'"
+            class="btn btn-sm"
+            [class.active]="activeTab() === 'PENDING'"
             (click)="switchTab('PENDING')">
             Pending ({{ countStatus(['REQUESTED', 'PENDING']) }})
           </button>
           <button
             type="button"
-            class="btn btn-sm rounded-pill px-3 fw-semibold"
-            [ngClass]="activeTab() === 'COMPLETED' ? 'btn-navy' : 'btn-light border-0 text-slate'"
+            class="btn btn-sm"
+            [class.active]="activeTab() === 'COMPLETED'"
             (click)="switchTab('COMPLETED')">
             Completed ({{ countStatus(['COMPLETED']) }})
           </button>
           <button
             type="button"
-            class="btn btn-sm rounded-pill px-3 fw-semibold d-inline-flex align-items-center gap-2"
-            [ngClass]="activeTab() === 'MESSAGES' ? 'btn-navy' : 'btn-light border-0 text-slate'"
+            class="btn btn-sm d-inline-flex align-items-center gap-2"
+            [class.active]="activeTab() === 'MESSAGES'"
             (click)="switchTab('MESSAGES')">
-            <span>💬 Messages / Conversations</span>
+            <span>Messages</span>
             @if (unreadTotal() > 0) {
               <span class="badge rounded-pill bg-danger text-white" style="font-size: 0.65rem;">
                 {{ unreadTotal() }}
@@ -84,61 +85,64 @@ type FounderAppointmentsTab = 'ALL' | 'UPCOMING' | 'PENDING' | 'COMPLETED' | 'ME
         <!-- KPI Summary Cards -->
         <div class="row g-3 mb-4">
           <div class="col-md-3 col-6">
-            <div class="card border-0 shadow-sm rounded-4 p-3 vb-dash-card">
+            <div class="vb-surface p-3">
               <span class="text-slate small fw-semibold">Total Sessions</span>
-              <h3 class="fw-bold text-navy mb-0 mt-1">{{ appointments().length }}</h3>
+              <h3 class="fw-bold text-navy font-mono mb-0 mt-1">{{ appointments().length }}</h3>
               <span class="text-muted" style="font-size: 0.72rem;">Scheduled meetings</span>
             </div>
           </div>
           <div class="col-md-3 col-6">
-            <div class="card border-0 shadow-sm rounded-4 p-3 vb-dash-card">
+            <div class="vb-surface p-3">
               <span class="text-slate small fw-semibold">Pending Approval</span>
-              <h3 class="fw-bold text-warning-emphasis mb-0 mt-1">{{ countStatus(['REQUESTED', 'PENDING']) }}</h3>
+              <h3 class="fw-bold text-warning-emphasis font-mono mb-0 mt-1">{{ countStatus(['REQUESTED', 'PENDING']) }}</h3>
               <span class="text-muted" style="font-size: 0.72rem;">Needs your action</span>
             </div>
           </div>
           <div class="col-md-3 col-6">
-            <div class="card border-0 shadow-sm rounded-4 p-3 vb-dash-card">
+            <div class="vb-surface p-3">
               <span class="text-slate small fw-semibold">Confirmed / Upcoming</span>
-              <h3 class="fw-bold text-success mb-0 mt-1">{{ countStatus(['CONFIRMED', 'ACCEPTED', 'RESCHEDULED']) }}</h3>
+              <h3 class="fw-bold text-success font-mono mb-0 mt-1">{{ countStatus(['CONFIRMED', 'ACCEPTED', 'RESCHEDULED']) }}</h3>
               <span class="text-muted" style="font-size: 0.72rem;">Active sessions</span>
             </div>
           </div>
           <div class="col-md-3 col-6">
-            <div class="card border-0 shadow-sm rounded-4 p-3 vb-dash-card">
+            <div class="vb-surface p-3">
               <span class="text-slate small fw-semibold">Completed</span>
-              <h3 class="fw-bold text-primary mb-0 mt-1">{{ countStatus(['COMPLETED']) }}</h3>
+              <h3 class="fw-bold text-primary font-mono mb-0 mt-1">{{ countStatus(['COMPLETED']) }}</h3>
               <span class="text-muted" style="font-size: 0.72rem;">Past pitch meetings</span>
             </div>
           </div>
         </div>
 
         <!-- Appointments List Table -->
-        <div class="card border-0 shadow-sm rounded-4 p-4 vb-dash-card">
+        <div class="vb-surface p-4">
           <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
-            <h5 class="fw-bold text-navy mb-0">{{ tabHeading() }}</h5>
+            <h5 class="fw-semibold text-navy mb-0">{{ tabHeading() }}</h5>
             <input
               type="text"
-              class="form-control form-control-sm rounded-pill px-3"
+              class="form-control form-control-sm px-3"
               style="max-width: 240px;"
               placeholder="Search participant or startup..."
               [(ngModel)]="appointmentSearch" />
           </div>
 
           @if (isLoading()) {
-            <div class="text-center py-5">
-              <div class="spinner-border text-gold" role="status"></div>
-              <div class="text-muted mt-2 small">Loading your schedule...</div>
+            <div class="py-3">
+              @for (i of [1,2,3]; track i) {
+                <div class="vb-skeleton mb-2" style="height: 50px;"></div>
+              }
             </div>
           } @else if (filteredAppointments().length === 0) {
-            <div class="text-center py-5 text-muted">
-              <div class="fs-1 text-gold mb-2">📅</div>
-              <h5 class="fw-bold text-navy">No appointments in this view</h5>
+            <div class="vb-empty-state border-0">
+              <div class="vb-empty-icon mb-2">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              </div>
+              <h5 class="fw-semibold text-navy mb-1">No appointments in this view</h5>
               <p class="text-slate small mb-0">Meeting requests from investors and enterprise customers will appear here.</p>
             </div>
           } @else {
             <div class="table-responsive" style="overflow: visible !important; min-height: 220px;">
-              <table class="table table-hover align-middle mb-0 small" style="min-width: 820px;">
+              <table class="table vb-table table-hover align-middle mb-0 small" style="min-width: 820px;">
                 <thead class="table-light">
                   <tr>
                     <th>Participant</th>
@@ -198,15 +202,16 @@ type FounderAppointmentsTab = 'ALL' | 'UPCOMING' | 'PENDING' | 'COMPLETED' | 'ME
                         <div class="d-inline-flex align-items-center gap-1">
                           <button
                             type="button"
-                            class="btn btn-sm btn-outline-navy rounded-pill px-2 py-1"
+                            class="btn btn-sm btn-outline-navy px-2 py-1 d-inline-flex align-items-center gap-1"
                             title="Open conversation with participant"
                             (click)="openConversationForAppointment(apt)">
-                            💬 Chat
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                            Chat
                           </button>
 
                           <div class="dropdown">
                             <button
-                              class="btn btn-sm btn-outline-secondary rounded-pill px-3 dropdown-toggle"
+                              class="btn btn-sm btn-outline-navy px-3 dropdown-toggle"
                               type="button"
                               (click)="toggleDropdown(apt.id, $event)"
                               [class.show]="activeDropdownAptId() === apt.id"
@@ -217,16 +222,16 @@ type FounderAppointmentsTab = 'ALL' | 'UPCOMING' | 'PENDING' | 'COMPLETED' | 'ME
                               <ul
                                 class="dropdown-menu dropdown-menu-end shadow-lg border rounded-3 p-1 small show"
                                 style="position: absolute; right: 0; top: 100%; z-index: 1060; min-width: 185px; margin-top: 4px;">
-                                <li><button class="dropdown-item py-2 rounded-2" (click)="appointmentDetails = apt; closeDropdown()">📋 View Details</button></li>
-                                <li><button class="dropdown-item py-2 rounded-2" (click)="openConversationForAppointment(apt); closeDropdown()">💬 Open Conversation</button></li>
+                                <li><button class="dropdown-item py-2 rounded-2" (click)="appointmentDetails = apt; closeDropdown()">View Details</button></li>
+                                <li><button class="dropdown-item py-2 rounded-2" (click)="openConversationForAppointment(apt); closeDropdown()">Open Conversation</button></li>
                                 @if (apt.status === 'REQUESTED' || apt.status === 'PENDING') {
                                   <li><button class="dropdown-item text-success py-2 rounded-2" (click)="openConfirmModal(apt); closeDropdown()">✓ Accept Session</button></li>
                                   <li><button class="dropdown-item text-danger py-2 rounded-2" (click)="rejectMeeting(apt.id); closeDropdown()">✕ Reject Session</button></li>
                                 }
-                                <li><button class="dropdown-item text-primary py-2 rounded-2" (click)="openRescheduleModal(apt); closeDropdown()">📅 Reschedule</button></li>
+                                <li><button class="dropdown-item text-primary py-2 rounded-2" (click)="openRescheduleModal(apt); closeDropdown()">Reschedule</button></li>
                                 @if (apt.status !== 'CANCELLED' && apt.status !== 'COMPLETED') {
-                                  <li><button class="dropdown-item text-muted py-2 rounded-2" (click)="cancelMeeting(apt.id); closeDropdown()">🚫 Cancel</button></li>
-                                  <li><button class="dropdown-item text-navy py-2 rounded-2" (click)="completeMeeting(apt.id); closeDropdown()">✅ Mark Completed</button></li>
+                                  <li><button class="dropdown-item text-muted py-2 rounded-2" (click)="cancelMeeting(apt.id); closeDropdown()">Cancel</button></li>
+                                  <li><button class="dropdown-item text-navy py-2 rounded-2" (click)="completeMeeting(apt.id); closeDropdown()">Mark Completed</button></li>
                                 }
                               </ul>
                             }
@@ -242,7 +247,7 @@ type FounderAppointmentsTab = 'ALL' | 'UPCOMING' | 'PENDING' | 'COMPLETED' | 'ME
         </div>
       } @else {
         <!-- INTEGRATED MESSAGES / CONVERSATIONS VIEW -->
-        <div class="card border-0 shadow-sm rounded-4 vb-dash-card overflow-hidden" style="min-height: 580px;">
+        <div class="vb-surface overflow-hidden" style="min-height: 580px;">
           <div class="row g-0" style="min-height: 580px;">
             <!-- Left Panel: Conversations List -->
             <div class="col-md-4 border-end d-flex flex-column threads-pane">
@@ -265,9 +270,11 @@ type FounderAppointmentsTab = 'ALL' | 'UPCOMING' | 'PENDING' | 'COMPLETED' | 'ME
                   </div>
                 } @else if (filteredThreads().length === 0) {
                   <div class="text-center py-5 px-3 text-slate small">
-                    <div class="fs-2 mb-2">💬</div>
+                    <div class="vb-empty-icon mx-auto mb-2">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    </div>
                     <p class="mb-2">No conversations yet.</p>
-                    <p class="text-muted mb-0">Click <strong>💬 Chat</strong> on any appointment to start a direct conversation.</p>
+                    <p class="text-muted mb-0">Click <strong>Chat</strong> on any appointment to start a direct conversation.</p>
                   </div>
                 } @else {
                   <div class="d-flex flex-column gap-1">
@@ -311,10 +318,12 @@ type FounderAppointmentsTab = 'ALL' | 'UPCOMING' | 'PENDING' | 'COMPLETED' | 'ME
             <!-- Right Panel: Active Thread Messages -->
             <div class="col-md-8 d-flex flex-column">
               @if (!selectedPartnerId()) {
-                <div class="d-flex flex-column align-items-center justify-content-center flex-grow-1 p-5 text-center text-slate">
-                  <div class="fs-1 text-gold mb-2">💬</div>
-                  <h5 class="fw-bold text-navy">Select a Conversation</h5>
-                  <p class="small mb-0" style="max-width: 340px;">
+                <div class="vb-empty-state my-auto border-0 p-5">
+                  <div class="vb-empty-icon mb-2">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                  </div>
+                  <h5 class="fw-semibold text-navy mb-1">Select a Conversation</h5>
+                  <p class="small text-slate mb-0" style="max-width: 340px;">
                     Choose an investor or enterprise customer thread from the left, or click Chat on any appointment.
                   </p>
                 </div>
@@ -325,12 +334,13 @@ type FounderAppointmentsTab = 'ALL' | 'UPCOMING' | 'PENDING' | 'COMPLETED' | 'ME
                       {{ activePartnerName().slice(0, 2).toUpperCase() }}
                     </div>
                     <div>
-                      <h6 class="fw-bold text-navy mb-0">{{ activePartnerName() }}</h6>
+                      <h6 class="fw-semibold text-navy mb-0">{{ activePartnerName() }}</h6>
                       <small class="text-slate">{{ activePartnerMeta() }}</small>
                     </div>
                   </div>
-                  <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" (click)="refreshSelectedThread()">
-                    🔄 Sync
+                  <button type="button" class="btn btn-outline-navy btn-sm d-inline-flex align-items-center gap-1" (click)="refreshSelectedThread()">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                    Sync
                   </button>
                 </div>
 
