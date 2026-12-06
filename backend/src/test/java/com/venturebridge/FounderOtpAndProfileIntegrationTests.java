@@ -10,7 +10,6 @@ import com.venturebridge.modules.auth.PasswordResetOtpRepository;
 import com.venturebridge.modules.auth.PasswordResetService;
 import com.venturebridge.modules.auth.RefreshTokenRepository;
 import com.venturebridge.modules.founder.FounderProfileRepository;
-import com.venturebridge.modules.startup.PitchDeckStorageService;
 import com.venturebridge.modules.user.Role;
 import com.venturebridge.modules.user.RoleName;
 import com.venturebridge.modules.user.RoleRepository;
@@ -85,9 +84,6 @@ class FounderOtpAndProfileIntegrationTests {
 
     @Autowired
     private PasswordResetService passwordResetService;
-
-    @Autowired
-    private PitchDeckStorageService pitchDeckStorageService;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -344,18 +340,10 @@ class FounderOtpAndProfileIntegrationTests {
             assertEquals(email, json.path("to").get(0).asText());
             assertEquals("VentureBridge Founder Password Reset OTP", json.path("subject").asText());
             assertTrue(Pattern.compile(">\\s*\\d{6}\\s*<").matcher(json.path("html").asText()).find());
-
-            // Production persistent storage guard prevents ephemeral local fallback when required without Supabase keys
-            if (!pitchDeckStorageService.isSupabaseConfigured()) {
-                ReflectionTestUtils.setField(pitchDeckStorageService, "requirePersistentStorage", true);
-                assertThrows(com.venturebridge.common.BadRequestException.class,
-                        () -> pitchDeckStorageService.storePdf(1L, "%PDF-1.4\n%%EOF".getBytes(StandardCharsets.US_ASCII)));
-            }
         } finally {
             ReflectionTestUtils.setField(passwordResetService, "resendApiKey", "");
             ReflectionTestUtils.setField(passwordResetService, "resendFromEmail", "");
             ReflectionTestUtils.setField(passwordResetService, "resendApiUrl", "https://api.resend.com/emails");
-            ReflectionTestUtils.setField(pitchDeckStorageService, "requirePersistentStorage", false);
             server.stop(0);
             deleteUserCascade(userId);
         }

@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpEvent, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
@@ -8,8 +8,7 @@ import {
   StartupDocument,
   VerificationSubmitRequest,
   VerificationReviewRequest,
-  StartupVerificationHistory,
-  PitchDeckAuditLog
+  StartupVerificationHistory
 } from '../models/startup.models';
 
 interface ApiResponse<T> {
@@ -145,69 +144,5 @@ export class StartupService {
 
   getSavedStartups(): Observable<ApiResponse<Startup[]>> {
     return this.http.get<ApiResponse<Startup[]>>(`${this.apiUrl}/investor/saved-startups`);
-  }
-
-  // Active Investor Pitch Decks (Founder + Authorized Investor)
-  getFounderPitchDecks(startupId: number): Observable<ApiResponse<StartupDocument[]>> {
-    return this.http.get<ApiResponse<StartupDocument[]>>(`${this.apiUrl}/founder/startups/${startupId}/pitch-decks`);
-  }
-
-  uploadPitchDeck(
-    startupId: number,
-    file: File,
-    title: string,
-    description: string,
-    replaceActive: boolean = true
-  ): Observable<HttpEvent<ApiResponse<StartupDocument>>> {
-    const formData = new FormData();
-    formData.append('file', file);
-    if (title) formData.append('title', title);
-    if (description) formData.append('description', description);
-    formData.append('replaceActive', String(replaceActive));
-    return this.http.post<ApiResponse<StartupDocument>>(
-      `${this.apiUrl}/founder/startups/${startupId}/pitch-decks`,
-      formData,
-      { reportProgress: true, observe: 'events' }
-    );
-  }
-
-  updatePitchDeck(
-    startupId: number,
-    docId: number,
-    payload: { title: string; description?: string; isPrivate?: boolean }
-  ): Observable<ApiResponse<StartupDocument>> {
-    return this.http.put<ApiResponse<StartupDocument>>(
-      `${this.apiUrl}/founder/startups/${startupId}/pitch-decks/${docId}`,
-      payload
-    );
-  }
-
-  activatePitchDeckVersion(startupId: number, docId: number): Observable<ApiResponse<StartupDocument>> {
-    return this.http.put<ApiResponse<StartupDocument>>(
-      `${this.apiUrl}/founder/startups/${startupId}/pitch-decks/${docId}/activate`,
-      {}
-    );
-  }
-
-  archiveOrDeletePitchDeck(startupId: number, docId: number, permanent: boolean = false): Observable<ApiResponse<void>> {
-    return this.http.delete<ApiResponse<void>>(
-      `${this.apiUrl}/founder/startups/${startupId}/pitch-decks/${docId}`,
-      { params: { permanent: String(permanent) } }
-    );
-  }
-
-  getInvestorPitchDecks(startupId: number): Observable<ApiResponse<StartupDocument[]>> {
-    return this.http.get<ApiResponse<StartupDocument[]>>(`${this.apiUrl}/investor/startups/${startupId}/pitch-decks`);
-  }
-
-  fetchPitchDeckBlob(docId: number, download: boolean = false): Observable<Blob> {
-    return this.http.get(`${this.apiUrl}/pitch-decks/${docId}/content`, {
-      params: { download: String(download) },
-      responseType: 'blob'
-    });
-  }
-
-  getPitchDeckAuditLogs(startupId: number): Observable<ApiResponse<PitchDeckAuditLog[]>> {
-    return this.http.get<ApiResponse<PitchDeckAuditLog[]>>(`${this.apiUrl}/founder/startups/${startupId}/pitch-decks/audit-logs`);
   }
 }

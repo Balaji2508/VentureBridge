@@ -190,12 +190,12 @@ public class AppointmentService {
     }
 
     private String resolveAppointmentLink(User targetUser) {
-        if (targetUser == null || targetUser.getPrimaryRole() == null) return "/founder/appointments";
+        if (targetUser == null || targetUser.getPrimaryRole() == null) return "/founder/ideas-meetings";
         String role = targetUser.getPrimaryRole().toUpperCase();
-        if (role.contains("INVESTOR")) return "/investor/appointments";
+        if (role.contains("INVESTOR")) return "/investor/meetings";
         if (role.contains("CUSTOMER")) return "/customer/demos";
         if (role.contains("ADMIN")) return "/admin/appointments";
-        return "/founder/appointments";
+        return "/founder/ideas-meetings";
     }
 
     @Transactional(readOnly = true)

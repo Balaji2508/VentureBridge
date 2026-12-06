@@ -211,9 +211,9 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
                 </div>
                 <div class="col-6">
                   <div class="p-3 rounded-3 vb-subtle-card">
-                    <span class="text-muted d-block">Pitch Deck Requests</span>
-                    <strong class="fs-4 text-navy font-mono">{{ stats()?.totalPitchRequests || 0 }}</strong>
-                    <a routerLink="/admin/subscriptions" class="d-block text-gold text-decoration-none mt-1">Plan Tiers →</a>
+                    <span class="text-muted d-block">Startup Idea Desk</span>
+                    <strong class="fs-4 text-navy font-mono">{{ stats()?.totalStartups || 0 }}</strong>
+                    <a routerLink="/admin/ideas" class="d-block text-gold text-decoration-none mt-1">Review Ideas →</a>
                   </div>
                 </div>
                 <div class="col-6">

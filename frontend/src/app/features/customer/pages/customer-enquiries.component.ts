@@ -67,11 +67,9 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
                     </td>
                     <td class="text-end pe-4">
                       <a
-                        [routerLink]="['/customer/messages']"
-                        [queryParams]="{ partnerId: enq.startup?.founderId, partnerName: enq.startup?.founderName || enq.startup?.name, startupName: enq.startup?.name }"
+                        [routerLink]="['/customer/demos']"
                         class="btn btn-outline-navy btn-sm d-inline-flex align-items-center gap-1 text-decoration-none">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                        Message
+                        Book Demo
                       </a>
                     </td>
                   </tr>

@@ -97,20 +97,25 @@ export const routes: Routes = [
         loadComponent: () => import('./features/founder/pages/founder-fundraising.component').then(m => m.FounderFundraisingComponent)
       },
       {
+        path: 'ideas-meetings',
+        loadComponent: () => import('./features/founder/pages/founder-ideas-meetings.component').then(m => m.FounderIdeasMeetingsComponent)
+      },
+      {
         path: 'pitch-deck',
-        loadComponent: () => import('./features/founder/pages/founder-pitch-deck.component').then(m => m.FounderPitchDeckComponent)
+        redirectTo: () => inject(Router).createUrlTree(['/founder/ideas-meetings'], { queryParams: { tab: 'ideas' } })
       },
       {
         path: 'pitch-desk',
-        loadComponent: () => import('./features/founder/pages/founder-pitch-deck.component').then(m => m.FounderPitchDeckComponent)
+        redirectTo: () => inject(Router).createUrlTree(['/founder/ideas-meetings'], { queryParams: { tab: 'ideas' } })
       },
       {
         path: 'appointments',
-        loadComponent: () => import('./features/founder/pages/founder-appointments.component').then(m => m.FounderAppointmentsComponent)
+        redirectTo: () => inject(Router).createUrlTree(['/founder/ideas-meetings'], { queryParams: { tab: 'meetings' } })
       },
       {
         path: 'messages',
-        redirectTo: () => inject(Router).createUrlTree(['/founder/appointments'], { queryParams: { tab: 'messages' } })
+        redirectTo: 'ideas-meetings',
+        pathMatch: 'full'
       },
       {
         path: 'notifications',
@@ -176,16 +181,27 @@ export const routes: Routes = [
         redirectTo: () => inject(Router).createUrlTree(['/investor/portfolio'], { queryParams: { tab: 'interests' } })
       },
       {
+        path: 'ideas/:id',
+        loadComponent: () => import('./features/investor/pages/investor-idea-detail.component').then(m => m.InvestorIdeaDetailComponent)
+      },
+      {
         path: 'pitch-requests',
-        loadComponent: () => import('./features/investor/pages/investor-pitch-requests.component').then(m => m.InvestorPitchRequestsComponent)
+        redirectTo: 'meetings',
+        pathMatch: 'full'
       },
       {
         path: 'appointments',
+        redirectTo: 'meetings',
+        pathMatch: 'full'
+      },
+      {
+        path: 'meetings',
         loadComponent: () => import('./features/investor/pages/investor-appointments.component').then(m => m.InvestorAppointmentsComponent)
       },
       {
         path: 'messages',
-        redirectTo: () => inject(Router).createUrlTree(['/investor/appointments'], { queryParams: { tab: 'messages' } })
+        redirectTo: 'meetings',
+        pathMatch: 'full'
       },
       {
         path: 'notifications',
@@ -243,10 +259,6 @@ export const routes: Routes = [
         loadComponent: () => import('./features/customer/pages/customer-demos.component').then(m => m.CustomerDemosComponent)
       },
       {
-        path: 'messages',
-        loadComponent: () => import('./features/customer/pages/customer-messages.component').then(m => m.CustomerMessagesComponent)
-      },
-      {
         path: 'notifications',
         loadComponent: () => import('./features/customer/pages/customer-notifications.component').then(m => m.CustomerNotificationsComponent)
       },
@@ -302,6 +314,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/admin/pages/admin-startups.component').then(m => m.AdminStartupsComponent)
       },
       {
+        path: 'ideas',
+        loadComponent: () => import('./features/admin/pages/admin-ideas.component').then(m => m.AdminIdeasComponent)
+      },
+      {
         path: 'verifications',
         loadComponent: () => import('./features/admin/admin-verifications/admin-verifications.component').then(m => m.AdminVerificationsComponent)
       },
@@ -312,11 +328,6 @@ export const routes: Routes = [
       {
         path: 'appointments',
         loadComponent: () => import('./features/admin/pages/admin-appointments.component').then(m => m.AdminAppointmentsComponent)
-      },
-      {
-        path: 'messages',
-        redirectTo: 'reports',
-        pathMatch: 'full'
       },
       {
         path: 'notifications',

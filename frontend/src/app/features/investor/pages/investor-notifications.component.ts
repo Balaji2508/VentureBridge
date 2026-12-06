@@ -13,7 +13,7 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
         <div>
           <span class="vb-eyebrow">Activity Feed</span>
           <h1 class="vb-page-title">Deal Room Notifications</h1>
-          <p class="vb-page-subtitle">Alerts on pitch deck approvals, founder meeting requests, and new verified deals</p>
+          <p class="vb-page-subtitle">Alerts on startup idea approvals, founder meeting requests, and new verified deals</p>
         </div>
         <div class="d-flex gap-2">
           <button class="btn btn-outline-navy btn-sm d-inline-flex align-items-center gap-1" (click)="markAllAsRead()">

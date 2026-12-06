@@ -192,6 +192,7 @@
 
   .btn-outline-navy,
   .btn-pill-subtle,
+  .btn-icon-subtle,
   .btn-vb-secondary,
   .btn-outline-secondary {
     background-color: var(--vb-surface-subtle) !important;
@@ -239,30 +240,6 @@
 
   .btn-close {
     filter: invert(1) grayscale(100%) brightness(190%);
-  }
-
-  /* Messaging Bubbles & Threads */
-  .thread-card {
-    background-color: var(--vb-surface) !important;
-    border-color: var(--vb-border) !important;
-    color: var(--vb-ink) !important;
-    &:hover { background-color: var(--vb-surface-hover) !important; }
-    &.active-thread {
-      background-color: var(--vb-accent-tint) !important;
-      border-color: var(--vb-accent) !important;
-    }
-  }
-
-  .bubble-partner {
-    background-color: var(--vb-surface-elevated) !important;
-    color: var(--vb-ink) !important;
-    border: 1px solid var(--vb-border-strong) !important;
-  }
-
-  .bubble-founder {
-    background-color: #1A2438 !important;
-    color: var(--vb-ink) !important;
-    border: 1px solid var(--vb-border-strong) !important;
   }
 
   /* Alerts */

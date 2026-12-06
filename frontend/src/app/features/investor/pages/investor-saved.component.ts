@@ -65,8 +65,8 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
                   </div>
 
                   <div class="d-flex gap-2 mt-auto">
-                    <a routerLink="/investor/appointments" class="btn btn-gold btn-sm w-100 rounded-pill">
-                      Schedule Pitch
+                    <a routerLink="/investor/meetings" class="btn btn-gold btn-sm w-100 rounded-pill">
+                      View Meetings
                     </a>
                   </div>
                 </div>

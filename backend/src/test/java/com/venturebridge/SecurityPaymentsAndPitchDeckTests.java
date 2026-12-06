@@ -4,14 +4,16 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.venturebridge.modules.auth.AuthDto;
 import com.venturebridge.modules.auth.AuthService;
+import com.venturebridge.modules.idea.IdeaSubmissionStatus;
 import com.venturebridge.modules.payment.PaymentTransaction;
 import com.venturebridge.modules.payment.PaymentTransactionRepository;
-import com.venturebridge.modules.startup.PitchDeckStorageService;
 import com.venturebridge.modules.startup.Startup;
-import com.venturebridge.modules.startup.StartupDocument;
 import com.venturebridge.modules.startup.StartupDocumentRepository;
 import com.venturebridge.modules.startup.StartupRepository;
 import com.venturebridge.modules.subscription.SubscriptionPlanRepository;
+import com.venturebridge.modules.user.Role;
+import com.venturebridge.modules.user.RoleName;
+import com.venturebridge.modules.user.RoleRepository;
 import com.venturebridge.modules.user.User;
 import com.venturebridge.modules.user.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -21,7 +23,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -65,7 +67,10 @@ class SecurityPaymentsAndPitchDeckTests {
     private SubscriptionPlanRepository planRepository;
 
     @Autowired
-    private PitchDeckStorageService pitchDeckStorageService;
+    private RoleRepository roleRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -196,152 +201,157 @@ class SecurityPaymentsAndPitchDeckTests {
     }
 
     @Test
-    void pitchDeckStorageValidationAccessControlRevocationAndAuditEnforced() throws Exception {
+    void startupIdeaLifecycleEnforcesRbacOwnershipApprovalAndCustomerPrivacy() throws Exception {
         long ts = System.currentTimeMillis();
-        String pwd = "DeckTest#" + ts;
+        String pwd = "IdeaTest#" + ts;
         AuthDto.AuthResponse founderReg = authService.register(AuthDto.RegisterRequest.builder()
-                .email("deck.founder." + ts + "@venturebridge.in").password(pwd).firstName("Neha").lastName("Kulkarni")
+                .email("idea.founder." + ts + "@venturebridge.in").password(pwd).firstName("Neha").lastName("Kulkarni")
                 .phone("9876543221").role("FOUNDER").build());
+        AuthDto.AuthResponse otherFounderReg = authService.register(AuthDto.RegisterRequest.builder()
+                .email("idea.other." + ts + "@venturebridge.in").password(pwd).firstName("Vikram").lastName("Desai")
+                .phone("9876543224").role("FOUNDER").build());
         AuthDto.AuthResponse investorReg = authService.register(AuthDto.RegisterRequest.builder()
-                .email("deck.investor." + ts + "@venturebridge.in").password(pwd).firstName("Arjun").lastName("Bose")
+                .email("idea.investor." + ts + "@venturebridge.in").password(pwd).firstName("Arjun").lastName("Bose")
                 .phone("9876543222").role("INVESTOR").build());
         AuthDto.AuthResponse customerReg = authService.register(AuthDto.RegisterRequest.builder()
-                .email("deck.customer." + ts + "@venturebridge.in").password(pwd).firstName("Sita").lastName("Menon")
+                .email("idea.customer." + ts + "@venturebridge.in").password(pwd).firstName("Sita").lastName("Menon")
                 .phone("9876543223").role("CUSTOMER").build());
 
-        Long founderId = founderReg.getUser().getId();
-        Long investorId = investorReg.getUser().getId();
-        Long customerId = customerReg.getUser().getId();
-        User founder = userRepository.findById(founderId).orElseThrow();
-
-        Startup startup = startupRepository.save(Startup.builder()
-                .founder(founder)
-                .name("Confidential Vault Startup " + ts)
-                .slug("vault-" + ts)
-                .shortDescription("Private pitch deck test startup")
-                .industry("AI & DeepTech")
-                .fundingStage("Series A")
-                .status("ACTIVE")
-                .isPublished(true)
+        Role adminRole = roleRepository.findByName(RoleName.ROLE_ADMIN)
+                .orElseGet(() -> roleRepository.save(Role.builder().name(RoleName.ROLE_ADMIN).build()));
+        User adminUser = userRepository.save(User.builder()
+                .email("idea.admin." + ts + "@venturebridge.in")
+                .password(passwordEncoder.encode(pwd))
+                .firstName("Admin").lastName("Reviewer")
+                .phone("9876543225")
+                .primaryRole("ROLE_ADMIN")
+                .isVerified(true)
+                .isActive(true)
+                .roles(java.util.Collections.singleton(adminRole))
                 .build());
+        String adminToken = objectMapper.readTree(
+                mockMvc.perform(post("/api/v1/auth/login")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"email\":\"" + adminUser.getEmail() + "\",\"password\":\"" + pwd + "\"}"))
+                        .andExpect(status().isOk())
+                        .andReturn().getResponse().getContentAsString()
+        ).path("data").path("accessToken").asText();
 
+        Long ideaId = null;
         try {
-            // 1. Reject fake non-PDF content even with .pdf extension
-            MockMultipartFile fakePdf = new MockMultipartFile(
-                    "file", "fake.pdf", "application/pdf", "Not a real PDF".getBytes(StandardCharsets.UTF_8));
-            mockMvc.perform(multipart("/api/v1/founder/startups/" + startup.getId() + "/pitch-decks")
-                            .file(fakePdf)
-                            .param("title", "Fake Deck")
-                            .header("Authorization", "Bearer " + founderReg.getAccessToken()))
-                    .andExpect(status().isBadRequest());
+            // 1. Founder saves DRAFT startup idea
+            String draftPayload = """
+                    {
+                      "startupName": "BharatGrid AI %d",
+                      "tagline": "Autonomous energy dispatch for industrial microgrids",
+                      "industry": "CleanTech & EV",
+                      "category": "B2B SaaS",
+                      "startupStage": "Seed Round",
+                      "location": "Bengaluru",
+                      "overview": "Real-time AI balancing solar, battery, and DG sets for MSME plants.",
+                      "problemStatement": "MSME factories face costly diesel backup switches and demand penalties.",
+                      "proposedSolution": "Predictive load orchestration controller paired with edge telemetry.",
+                      "targetCustomers": "Tier-1 manufacturing plants in India",
+                      "revenueModel": "Annual SaaS + Per-kWh optimization fee",
+                      "investmentRequired": true,
+                      "investmentAmount": 25000000,
+                      "fundUtilization": "Hardware pilots and engineering hiring",
+                      "preferredInvestorType": "Climate & DeepTech Seed VC",
+                      "fundingStage": "Seed Round",
+                      "submitNow": false
+                    }
+                    """.formatted(ts);
 
-            // 2. Reject PDF containing active JavaScript payload
-            byte[] jsPdfBytes = ("%PDF-1.4\n1 0 obj\n<< /Type /Catalog /OpenAction << /S /JavaScript /JS (app.alert(1)) >> >>\nendobj\n%%EOF\n")
-                    .getBytes(StandardCharsets.US_ASCII);
-            MockMultipartFile jsPdf = new MockMultipartFile(
-                    "file", "malicious.pdf", "application/pdf", jsPdfBytes);
-            mockMvc.perform(multipart("/api/v1/founder/startups/" + startup.getId() + "/pitch-decks")
-                            .file(jsPdf)
-                            .param("title", "JS Payload")
-                            .header("Authorization", "Bearer " + founderReg.getAccessToken()))
-                    .andExpect(status().isBadRequest());
-
-            assertEquals(0, documentRepository.findByStartupId(startup.getId()).size());
-
-            // 3. Upload valid PDF -> stores privately + checksum + UPLOAD audit
-            byte[] validPdf = ("%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Count 0 >>\nendobj\n%%EOF\n")
-                    .getBytes(StandardCharsets.US_ASCII);
-            MockMultipartFile goodPdf = new MockMultipartFile(
-                    "file", "confidential-series-a.pdf", "application/pdf", validPdf);
-            MvcResult upRes = mockMvc.perform(multipart("/api/v1/founder/startups/" + startup.getId() + "/pitch-decks")
-                            .file(goodPdf)
-                            .param("title", "Series A Confidential")
-                            .header("Authorization", "Bearer " + founderReg.getAccessToken()))
+            MvcResult createRes = mockMvc.perform(post("/api/v1/founder/ideas")
+                            .header("Authorization", "Bearer " + founderReg.getAccessToken())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(draftPayload))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.data.sha256Checksum").isNotEmpty())
+                    .andExpect(jsonPath("$.data.submissionStatus").value(IdeaSubmissionStatus.DRAFT.name()))
                     .andReturn();
-            JsonNode uploadedData = objectMapper.readTree(upRes.getResponse().getContentAsString()).path("data");
-            Long docId = uploadedData.path("id").asLong();
+            ideaId = objectMapper.readTree(createRes.getResponse().getContentAsString()).path("data").path("id").asLong();
 
-            if (pitchDeckStorageService.isSupabaseConfigured()) {
-                assertEquals("SUPABASE", uploadedData.path("storageProvider").asText());
-                assertEquals(pitchDeckStorageService.getConfiguredBucketName(), uploadedData.path("storageBucket").asText());
-                StartupDocument storedDoc = documentRepository.findById(docId).orElseThrow();
-                String signedUrl = pitchDeckStorageService.createShortLivedSignedUrl(storedDoc, 60);
-                assertNotNull(signedUrl, "Expected short-lived Supabase signed URL for private pitch deck");
-                assertTrue(signedUrl.contains("token="), "Signed URL should carry a time-limited token");
-                assertFalse(upRes.getResponse().getContentAsString().contains("storageObjectPath"));
-            }
-
-            // 4. Public startup listing never leaks pitch deck metadata
-            MvcResult pubRes = mockMvc.perform(get("/api/v1/startups/public/" + startup.getSlug()))
-                    .andExpect(status().isOk())
-                    .andReturn();
-            assertEquals(0, objectMapper.readTree(pubRes.getResponse().getContentAsString()).path("data").path("documents").size());
-
-            // 5. Unauthenticated & Customer & Unapproved Investor denied (403)
-            mockMvc.perform(get("/api/v1/pitch-decks/" + docId + "/content"))
+            // 2. Ownership & Approval gating
+            mockMvc.perform(get("/api/v1/founder/ideas/" + ideaId)
+                            .header("Authorization", "Bearer " + otherFounderReg.getAccessToken()))
                     .andExpect(status().isForbidden());
-
-            mockMvc.perform(get("/api/v1/pitch-decks/" + docId + "/content")
-                            .header("Authorization", "Bearer " + customerReg.getAccessToken()))
-                    .andExpect(status().isForbidden());
-
-            mockMvc.perform(get("/api/v1/pitch-decks/" + docId + "/content")
+            mockMvc.perform(get("/api/v1/investor/ideas/" + ideaId)
                             .header("Authorization", "Bearer " + investorReg.getAccessToken()))
                     .andExpect(status().isForbidden());
 
-            // 6. Investor submits pitch request -> Founder approves -> Investor can preview & download
-            MvcResult prRes = mockMvc.perform(post("/api/v1/pitch-requests")
+            // 3. Submit -> Admin rejects -> Founder resubmits -> Admin approves
+            mockMvc.perform(post("/api/v1/founder/ideas/" + ideaId + "/submit")
+                            .header("Authorization", "Bearer " + founderReg.getAccessToken()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.submissionStatus").value("SUBMITTED"));
+
+            mockMvc.perform(put("/api/v1/admin/ideas/" + ideaId + "/review")
+                            .header("Authorization", "Bearer " + adminToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"decision\":\"REJECTED\",\"feedback\":\"Please clarify pilot unit economics.\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.submissionStatus").value("REJECTED"));
+
+            mockMvc.perform(post("/api/v1/founder/ideas/" + ideaId + "/submit")
+                            .header("Authorization", "Bearer " + founderReg.getAccessToken()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.submissionStatus").value("SUBMITTED"));
+
+            mockMvc.perform(put("/api/v1/admin/ideas/" + ideaId + "/review")
+                            .header("Authorization", "Bearer " + adminToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"decision\":\"APPROVED\",\"feedback\":\"Approved for deal room discovery.\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.submissionStatus").value("APPROVED"));
+
+            // 4. Investor sees full approved idea (list & detail, including INR investment requirement) & expresses interest
+            mockMvc.perform(get("/api/v1/investor/ideas")
+                            .header("Authorization", "Bearer " + investorReg.getAccessToken()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true));
+
+            mockMvc.perform(get("/api/v1/investor/ideas/" + ideaId)
+                            .header("Authorization", "Bearer " + investorReg.getAccessToken()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.investmentAmount").value(25000000));
+
+            mockMvc.perform(post("/api/v1/investor/ideas/" + ideaId + "/interest")
                             .header("Authorization", "Bearer " + investorReg.getAccessToken())
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"startupId\":" + startup.getId() + ",\"notes\":\"Diligence access request\"}"))
+                            .content("{\"notes\":\"Interested in pilot metrics.\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.hasExpressedInterest").value(true));
+
+            // 5. Customer sees approved idea list & detail WITHOUT internal investment details
+            MvcResult custListRes = mockMvc.perform(get("/api/v1/customer/ideas")
+                            .header("Authorization", "Bearer " + customerReg.getAccessToken()))
                     .andExpect(status().isOk())
                     .andReturn();
-            Long reqId = objectMapper.readTree(prRes.getResponse().getContentAsString()).path("data").path("id").asLong();
+            assertFalse(custListRes.getResponse().getContentAsString().contains("investmentAmount"));
 
-            mockMvc.perform(post("/api/v1/founder/pitch-requests/" + reqId + "/accept")
-                            .header("Authorization", "Bearer " + founderReg.getAccessToken()))
-                    .andExpect(status().isOk());
-
-            mockMvc.perform(get("/api/v1/pitch-decks/" + docId + "/content")
-                            .header("Authorization", "Bearer " + investorReg.getAccessToken()))
+            MvcResult custRes = mockMvc.perform(get("/api/v1/customer/ideas/" + ideaId)
+                            .header("Authorization", "Bearer " + customerReg.getAccessToken()))
                     .andExpect(status().isOk())
-                    .andExpect(header().string("Content-Type", "application/pdf"))
-                    .andExpect(header().string("X-Content-Type-Options", "nosniff"));
-
-            // 7. Founder revokes access -> Investor immediately blocked (403) & audit log records revocation
-            mockMvc.perform(post("/api/v1/founder/pitch-requests/" + reqId + "/revoke")
-                            .param("reason", "NDA period ended")
-                            .header("Authorization", "Bearer " + founderReg.getAccessToken()))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.data.status").value("REVOKED"));
-
-            mockMvc.perform(get("/api/v1/pitch-decks/" + docId + "/content")
-                            .header("Authorization", "Bearer " + investorReg.getAccessToken()))
-                    .andExpect(status().isForbidden());
-
-            MvcResult auditRes = mockMvc.perform(get("/api/v1/founder/startups/" + startup.getId() + "/pitch-decks/audit-logs")
-                            .header("Authorization", "Bearer " + founderReg.getAccessToken()))
-                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.startupName").value("BharatGrid AI " + ts))
                     .andReturn();
-            String auditJson = auditRes.getResponse().getContentAsString();
-            assertTrue(auditJson.contains("ACCESS_GRANTED"));
-            assertTrue(auditJson.contains("ACCESS_REVOKED"));
-            assertTrue(auditJson.contains("ACCESS_DENIED"));
+            String custJson = custRes.getResponse().getContentAsString();
+            assertFalse(custJson.contains("investmentAmount"));
+            assertFalse(custJson.contains("fundUtilization"));
+
+            // 6. Removed messaging endpoint returns 404
+            mockMvc.perform(get("/api/v1/messages/conversations")
+                            .header("Authorization", "Bearer " + investorReg.getAccessToken()))
+                    .andExpect(status().isNotFound());
         } finally {
-            List<StartupDocument> docs = documentRepository.findByStartupId(startup.getId());
-            for (StartupDocument d : docs) {
-                try {
-                    mockMvc.perform(delete("/api/v1/founder/startups/" + startup.getId() + "/pitch-decks/" + d.getId())
-                                    .param("permanent", "true")
-                                    .header("Authorization", "Bearer " + founderReg.getAccessToken()));
-                } catch (Exception ignored) {
-                }
+            if (ideaId != null) {
+                jdbcTemplate.update("DELETE FROM startup_idea_interests WHERE idea_id = ?", ideaId);
+                jdbcTemplate.update("DELETE FROM startup_ideas WHERE id = ?", ideaId);
             }
-            cleanupFounderAndStartup(founderId, startup.getId());
-            deleteUserOnly(investorId);
-            deleteUserOnly(customerId);
+            deleteUserOnly(founderReg.getUser().getId());
+            deleteUserOnly(otherFounderReg.getUser().getId());
+            deleteUserOnly(investorReg.getUser().getId());
+            deleteUserOnly(customerReg.getUser().getId());
+            deleteUserOnly(adminUser.getId());
         }
     }
 

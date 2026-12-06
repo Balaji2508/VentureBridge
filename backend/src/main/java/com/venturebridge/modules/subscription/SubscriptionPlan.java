@@ -72,9 +72,9 @@ public class SubscriptionPlan {
         if ("STARTER".equalsIgnoreCase(code)) {
             return "Essential Indian startup presence, angel investor discovery, and basic verification.";
         } else if ("GROWTH".equalsIgnoreCase(code)) {
-            return "Direct investor pitching, pitch deck vault, unlimited customer discovery, and priority review.";
+            return "Structured startup idea submission, direct investor meetings, and customer discovery.";
         } else {
-            return "Complete enterprise syndicated fundraising, customized deal rooms, and dedicated account manager.";
+            return "Complete enterprise syndicated fundraising, dedicated meetings, and priority account review.";
         }
     }
 
@@ -83,27 +83,27 @@ public class SubscriptionPlan {
         if ("STARTER".equalsIgnoreCase(code)) {
             return Arrays.asList(
                     "Up to 1 Startup Profile",
-                    "5 Investor Pitches / Month",
+                    "5 Investor Meetings / Month",
                     "Basic MCA Verification Screening",
-                    "Direct Messaging with Customers",
+                    "Enterprise Customer Enquiries",
                     "Standard Support"
             );
         } else if ("GROWTH".equalsIgnoreCase(code)) {
             return Arrays.asList(
                     "Up to 3 Startup Profiles",
-                    "20 Investor Pitches / Month",
+                    "20 Investor Meetings / Month",
                     "Priority MCA & DPIIT Verification",
-                    "Pitch Deck & Diligence Vault",
-                    "Direct Accredited Investor Messaging",
+                    "Structured Startup Idea & Profile",
+                    "Direct Accredited Investor Meetings",
                     "Product Marketplace Showcase",
                     "Priority Support"
             );
         } else {
             return Arrays.asList(
                     "Unlimited Startup Profiles",
-                    "Unlimited Investor Pitches",
+                    "Unlimited Investor Meetings",
                     "Fast-Track 24-hr Statutory Verification",
-                    "Full Diligence Vault & Analytics",
+                    "Full Diligence Profile & Analytics",
                     "Featured Deal Room Placement",
                     "Dedicated Venture Partner Support",
                     "Custom Tax Invoice & GST Reporting"

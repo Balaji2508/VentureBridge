@@ -47,10 +47,6 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
               Explore Startups
             </a>
-            <a routerLink="/customer/messages" class="btn btn-outline-navy btn-sm d-inline-flex align-items-center gap-1">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-              Founder Chats ({{ conversations().length }})
-            </a>
             <a routerLink="/customer/products" class="btn btn-gold btn-sm d-inline-flex align-items-center gap-1">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
               Discover Products
@@ -383,34 +379,6 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
                 }
               </div>
             </div>
-
-            <!-- Recent Founder Messages -->
-            <div class="vb-surface p-4">
-              <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="font-serif fw-bold text-navy mb-0">Founder Communication</h5>
-                <a routerLink="/customer/messages" class="small text-gold fw-semibold text-decoration-none">Inbox →</a>
-              </div>
-              @if (conversations().length === 0) {
-                <p class="text-slate small mb-3">Start a direct conversation with startup founders after submitting an enquiry or demo request.</p>
-              } @else {
-                <div class="d-flex flex-column gap-2 mb-3">
-                  @for (conv of conversations().slice(0, 3); track conv.partnerId) {
-                    <div class="p-2 px-3 rounded-3 border bg-light small">
-                      <div class="d-flex justify-content-between fw-semibold text-navy">
-                        <span>{{ conv.partnerName }}</span>
-                        @if (conv.unreadCount > 0) {
-                          <span class="badge bg-danger rounded-pill">{{ conv.unreadCount }}</span>
-                        }
-                      </div>
-                      <div class="text-slate text-truncate">{{ conv.lastMessage }}</div>
-                    </div>
-                  }
-                </div>
-              }
-              <a routerLink="/customer/messages" class="btn btn-outline-navy btn-sm w-100 rounded-pill">
-                Open Messages Desk
-              </a>
-            </div>
           </div>
         </div>
       }
@@ -484,7 +452,6 @@ export class CustomerDashboardComponent implements OnInit {
   marketplaceProducts = signal<Product[]>([]);
   startups = signal<Startup[]>([]);
   demos = signal<Appointment[]>([]);
-  conversations = signal<any[]>([]);
 
   isLoading = signal<boolean>(true);
   errorMessage = signal<string | null>(null);
@@ -543,8 +510,7 @@ export class CustomerDashboardComponent implements OnInit {
       saved: this.productService.getSavedProducts().pipe(catchError(() => of(null))),
       products: this.productService.getPublicProducts(undefined, undefined, 0, 12).pipe(catchError(() => of(null))),
       startups: this.startupService.getPublicStartups(undefined, undefined, undefined, 0, 12).pipe(catchError(() => of(null))),
-      demos: this.appointmentService.getMyAppointments().pipe(catchError(() => of(null))),
-      conversations: this.http.get<any>(`${environment.apiUrl}/messages/conversations`).pipe(catchError(() => of(null)))
+      demos: this.appointmentService.getMyAppointments().pipe(catchError(() => of(null)))
     }).subscribe({
       next: (res) => {
         this.isLoading.set(false);
@@ -554,7 +520,6 @@ export class CustomerDashboardComponent implements OnInit {
         if (res.products?.success && res.products.data) this.marketplaceProducts.set(res.products.data.content || []);
         if (res.startups?.success && res.startups.data) this.startups.set(res.startups.data.content || []);
         if (res.demos?.success && res.demos.data) this.demos.set(res.demos.data);
-        if (res.conversations?.success && res.conversations.data) this.conversations.set(res.conversations.data);
       },
       error: () => {
         this.isLoading.set(false);

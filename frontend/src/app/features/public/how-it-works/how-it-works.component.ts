@@ -34,7 +34,7 @@ import { RouterModule } from '@angular/router';
               <div class="font-monospace text-gold fw-semibold small mb-2">02 / SHOWCASE &amp; DISCOVER</div>
               <h5 class="fw-bold text-navy mb-2">Curated Deal Flow</h5>
               <p class="text-slate small mb-0">
-                Startups publish private pitch decks and product listings while investors filter ventures by sector, funding stage, and verification status.
+                Founders submit structured startup idea profiles and product listings while investors filter approved ventures by sector, stage, and location.
               </p>
             </div>
           </div>

@@ -101,9 +101,9 @@ import { SupportTicketsPanelComponent } from '../../../shared/components/support
                 </div>
               </div>
               <div class="accordion-item bg-transparent py-2">
-                <h6 class="accordion-header fw-semibold text-navy">How do I access confidential pitch decks?</h6>
+                <h6 class="accordion-header fw-semibold text-navy">How do I evaluate startup ideas and schedule a meeting?</h6>
                 <div class="accordion-body px-0 pt-1 pb-2 text-slate small">
-                  Click "Request Pitch" or visit "Pitch Deck Requests". Founders approve institutional access directly or upon NDA execution.
+                  Explore approved startup ideas under "Explore Startups", review full Sections A–H profiles, express interest, and request a meeting directly under "Meetings".
                 </div>
               </div>
             </div>

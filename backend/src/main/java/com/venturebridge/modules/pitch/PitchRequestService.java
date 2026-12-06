@@ -4,7 +4,6 @@ import com.venturebridge.common.BadRequestException;
 import com.venturebridge.common.ResourceNotFoundException;
 import com.venturebridge.modules.notification.Notification;
 import com.venturebridge.modules.notification.NotificationRepository;
-import com.venturebridge.modules.startup.PitchDeckAuditService;
 import com.venturebridge.modules.startup.Startup;
 import com.venturebridge.modules.startup.StartupRepository;
 import com.venturebridge.modules.investor.InvestorProfile;
@@ -31,7 +30,6 @@ public class PitchRequestService {
     private final StartupRepository startupRepository;
     private final InvestorProfileRepository investorProfileRepository;
     private final NotificationRepository notificationRepository;
-    private final PitchDeckAuditService pitchDeckAuditService;
 
     @Transactional
     public PitchRequestDto.Response createPitchRequest(Long investorUserId, PitchRequestDto.CreateRequest request) {
@@ -87,7 +85,7 @@ public class PitchRequestService {
                     .title("New Pitch Request: " + startup.getName())
                     .message(String.format("Investor %s requested a pitch session for %s.", investor.getFullName(), startup.getName()))
                     .notificationType("PITCH_REQUEST")
-                    .actionLink("/founder/pitch-deck")
+                    .actionLink("/founder/ideas-meetings")
                     .isRead(false)
                     .build();
             notificationRepository.save(notification);
@@ -147,30 +145,9 @@ public class PitchRequestService {
 
         pitchRequest = pitchRequestRepository.save(pitchRequest);
 
-        if (request.getStatus() == PitchRequestStatus.ACCEPTED) {
-            pitchDeckAuditService.recordEvent(
-                    pitchRequest.getStartup().getId(),
-                    null,
-                    currentUserId,
-                    "ACCESS_GRANTED",
-                    "ALLOWED",
-                    "Approved investor pitch access for " + pitchRequest.getInvestor().getEmail()
-            );
-        } else if (request.getStatus() == PitchRequestStatus.REVOKED) {
-            pitchDeckAuditService.recordEvent(
-                    pitchRequest.getStartup().getId(),
-                    null,
-                    currentUserId,
-                    "ACCESS_REVOKED",
-                    "ALLOWED",
-                    "Revoked pitch access for " + pitchRequest.getInvestor().getEmail()
-                            + (pitchRequest.getRevocationReason() != null ? " — " + pitchRequest.getRevocationReason() : "")
-            );
-        }
-
         // Notify other party
         User recipient = isFounder ? pitchRequest.getInvestor() : pitchRequest.getFounder();
-        String link = isFounder ? "/investor/pitch-requests" : "/founder/pitch-deck";
+        String link = isFounder ? "/investor/meetings" : "/founder/ideas-meetings";
         try {
             Notification notification = Notification.builder()
                     .user(recipient)

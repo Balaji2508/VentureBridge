@@ -97,8 +97,8 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
                     <a routerLink="/investor/explore" class="btn btn-outline-secondary btn-sm flex-grow-1 rounded-pill">
                       Deal Details
                     </a>
-                    <a routerLink="/investor/appointments" class="btn btn-gold btn-sm flex-grow-1 rounded-pill">
-                      Book Pitch
+                    <a routerLink="/investor/meetings" class="btn btn-gold btn-sm flex-grow-1 rounded-pill">
+                      Meetings
                     </a>
                   </div>
 

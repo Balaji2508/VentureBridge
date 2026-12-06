@@ -63,7 +63,6 @@ export const SUPPORT_CATEGORIES = [
   { value: 'VERIFICATION', label: 'Verification' },
   { value: 'SUBSCRIPTION_PAYMENTS', label: 'Subscription & Payments' },
   { value: 'APPOINTMENTS_MEETINGS', label: 'Appointments & Meetings' },
-  { value: 'MESSAGING', label: 'Messaging' },
   { value: 'TECHNICAL_ISSUES', label: 'Technical Issues' },
   { value: 'OTHER', label: 'Other' }
 ] as const;

@@ -77,7 +77,7 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
                 </li>
                 <li class="d-flex align-items-center gap-2">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-warning-emphasis flex-shrink-0"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  Real-time chat with product founders
+                  Structured startup &amp; product discovery
                 </li>
                 <li class="d-flex align-items-center gap-2">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-warning-emphasis flex-shrink-0"><polyline points="20 6 9 17 4 12"></polyline></svg>

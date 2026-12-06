@@ -11,8 +11,7 @@ export const FOUNDER_NAV_CONFIG: RoleNavConfig = {
     { label: 'My Startup', route: '/founder/startups', icon: 'rocket' },
     { label: 'Manage Products', route: '/founder/products', icon: 'package' },
     { label: 'Investor Discovery', route: '/founder/investors', icon: 'compass' },
-    { label: 'Pitch Desk', route: '/founder/pitch-deck', icon: 'presentation' },
-    { label: 'Appointments', route: '/founder/appointments', icon: 'calendar' },
+    { label: 'Startup Ideas & Meetings', route: '/founder/ideas-meetings', icon: 'presentation' },
     {
       label: 'Startup Verification',
       route: '/founder/verification',

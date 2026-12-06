@@ -32,20 +32,6 @@ export interface StartupDocument {
   updatedAt?: string;
 }
 
-export interface PitchDeckAuditLog {
-  id: number;
-  documentId?: number;
-  startupId: number;
-  actorUserId?: number;
-  actorName: string;
-  actorEmail?: string;
-  actorRole: string;
-  action: string;
-  outcome: string;
-  details?: string;
-  createdAt: string;
-}
-
 export interface Startup {
   id: number;
   founderId: number;

@@ -110,14 +110,13 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
           <div class="col-md-6 col-xl-3">
             <div class="vb-surface vb-dash-card-hover p-3 h-100 d-flex align-items-center justify-content-between">
               <div>
-                <span class="text-muted small fw-medium d-block">Pitch Deck Requests</span>
-                <h3 class="fw-bold text-navy mb-1 mt-1 tabular-nums">{{ pitchRequests().length }}</h3>
-                <span class="small text-primary fw-medium tabular-nums">{{ acceptedPitchCount() }} Approved Access</span>
+                <span class="text-muted small fw-medium d-block">Scheduled Meetings</span>
+                <h3 class="fw-bold text-navy mb-1 mt-1 tabular-nums">{{ appointments().length }}</h3>
+                <span class="small text-primary fw-medium tabular-nums">{{ confirmedAppointmentsCount() }} Confirmed Sessions</span>
               </div>
               <div class="vb-kpi-icon vb-kpi-icon-sapphire">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/>
-                  <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
                 </svg>
               </div>
             </div>
@@ -198,7 +197,7 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
                             type="button"
                             class="btn btn-gold btn-sm rounded-pill flex-grow-1"
                             (click)="openPitchModal(deal)">
-                            Request Pitch Desk
+                            Request Meeting
                           </button>
                         </div>
                       </div>
@@ -208,17 +207,10 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
               }
             </div>
 
-            <!-- Interactive Deal Activity Desk (Pitch Requests / Scheduled Meets / Watchlist) -->
+            <!-- Interactive Deal Activity Desk (Scheduled Meetings / Watchlist) -->
             <div class="vb-dash-card p-4">
               <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3 pb-2 border-bottom">
                 <div class="btn-group rounded-pill p-1 bg-light border">
-                  <button
-                    type="button"
-                    class="btn btn-sm rounded-pill px-3 fw-semibold"
-                    [ngClass]="activeTab() === 'pitches' ? 'btn-navy' : 'btn-light border-0 text-slate'"
-                    (click)="activeTab.set('pitches')">
-                    Pitch Requests ({{ pitchRequests().length }})
-                  </button>
                   <button
                     type="button"
                     class="btn btn-sm rounded-pill px-3 fw-semibold"
@@ -243,57 +235,12 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
                   [(ngModel)]="dealSearch" />
               </div>
 
-              <!-- Pitch Requests Tab -->
-              @if (activeTab() === 'pitches') {
-                @if (filteredPitchRequests().length === 0) {
-                  <div class="vb-empty-state p-4 text-center">
-                    <p class="text-slate small mb-2">No pitch deck requests submitted yet.</p>
-                    <a routerLink="/investor/explore" class="btn btn-outline-navy btn-sm rounded-pill px-3">Browse Deals</a>
-                  </div>
-                } @else {
-                  <div class="table-responsive">
-                    <table class="table table-hover align-middle vb-table mb-0 small">
-                      <thead>
-                        <tr>
-                          <th>Startup</th>
-                          <th>Founder</th>
-                          <th>Ticket Mandate</th>
-                          <th>Status</th>
-                          <th class="text-end">Pitch Room</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        @for (req of filteredPitchRequests(); track req.id) {
-                          <tr>
-                            <td class="fw-bold text-navy">{{ req.startupName }}</td>
-                            <td class="text-slate">{{ req.founderName }}</td>
-                            <td><span class="badge bg-light text-navy border font-monospace">{{ req.investmentRange || 'Custom' }}</span></td>
-                            <td><app-status-badge [status]="req.status"></app-status-badge></td>
-                            <td class="text-end">
-                              @if (req.status === 'ACCEPTED' && req.meetingLink) {
-                                <a [href]="req.meetingLink" target="_blank" class="btn btn-outline-success btn-sm rounded-pill px-3 py-1">
-                                  Join Meet ↗
-                                </a>
-                              } @else {
-                                <a routerLink="/investor/pitch-requests" class="small text-navy text-decoration-none fw-semibold">
-                                  View →
-                                </a>
-                              }
-                            </td>
-                          </tr>
-                        }
-                      </tbody>
-                    </table>
-                  </div>
-                }
-              }
-
               <!-- Scheduled Meetings Tab -->
               @if (activeTab() === 'meetings') {
                 @if (appointments().length === 0) {
                   <div class="vb-empty-state p-4 text-center">
                     <p class="text-slate small mb-2">No founder meetings scheduled yet.</p>
-                    <a routerLink="/investor/appointments" class="btn btn-outline-navy btn-sm rounded-pill px-3">Manage Schedule</a>
+                    <a routerLink="/investor/meetings" class="btn btn-outline-navy btn-sm rounded-pill px-3">View Meetings</a>
                   </div>
                 } @else {
                   <div class="table-responsive">
@@ -424,8 +371,8 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
                 <a routerLink="/investor/portfolio" class="btn btn-gold btn-sm rounded-pill">
                   Open Investment Portfolio →
                 </a>
-                <a routerLink="/investor/appointments" [queryParams]="{ tab: 'messages' }" class="btn btn-outline-navy btn-sm rounded-pill">
-                  Direct Founder Messages
+                <a routerLink="/investor/meetings" class="btn btn-outline-navy btn-sm rounded-pill">
+                  Scheduled Meetings
                 </a>
               </div>
             </div>
@@ -433,16 +380,16 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
         </div>
       }
 
-      <!-- Quick Request Pitch Modal -->
+      <!-- Request Founder Meeting Modal -->
       @if (pitchTargetStartup) {
         <div class="vb-modal-overlay">
           <div class="vb-modal-container p-4" style="max-width: 500px;">
             <div class="d-flex justify-content-between align-items-center pb-3 border-bottom mb-3">
-              <h5 class="font-serif fw-bold text-navy mb-0">Request Pitch: {{ pitchTargetStartup.name }}</h5>
+              <h5 class="font-serif fw-bold text-navy mb-0">Request Meeting: {{ pitchTargetStartup.name }}</h5>
               <button type="button" class="btn-close" (click)="pitchTargetStartup = null"></button>
             </div>
             <div class="mb-3">
-              <label class="form-label small fw-semibold text-navy">Preferred Pitch Date & Time (IST)</label>
+              <label class="form-label small fw-semibold text-navy">Preferred Meeting Date &amp; Time (IST)</label>
               <input type="datetime-local" class="form-control" [(ngModel)]="pitchDateTime" />
             </div>
             <div class="mb-3">
@@ -450,16 +397,16 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
               <input type="text" class="form-control" [(ngModel)]="pitchTicketRange" placeholder="₹1 Crore - ₹5 Crores" />
             </div>
             <div class="mb-3">
-              <label class="form-label small fw-semibold text-navy">Thesis Notes for Founder</label>
+              <label class="form-label small fw-semibold text-navy">Agenda &amp; Notes for Founder</label>
               <textarea rows="3" class="form-control" [(ngModel)]="pitchNotes" placeholder="Share your fund focus or diligence questions..."></textarea>
             </div>
             @if (pitchSuccess()) {
-              <div class="alert alert-success small py-2 mb-3">✓ Pitch request sent to founder successfully!</div>
+              <div class="alert alert-success small py-2 mb-3">✓ Meeting request sent to founder successfully!</div>
             }
             <div class="d-flex justify-content-end gap-2 pt-2 border-top">
               <button type="button" class="btn btn-pill-subtle py-2 px-3" (click)="pitchTargetStartup = null">Cancel</button>
               <button type="button" class="btn btn-gold py-2 px-4" (click)="submitPitchRequest()" [disabled]="isSubmittingPitch()">
-                {{ isSubmittingPitch() ? 'Submitting...' : 'Send Pitch Request' }}
+                {{ isSubmittingPitch() ? 'Submitting...' : 'Request Meeting' }}
               </button>
             </div>
           </div>
@@ -483,7 +430,7 @@ export class InvestorDashboardComponent implements OnInit {
 
   isLoading = signal<boolean>(true);
   errorMessage = signal<string | null>(null);
-  activeTab = signal<'pitches' | 'meetings' | 'watchlist'>('pitches');
+  activeTab = signal<'meetings' | 'watchlist'>('meetings');
   dealSearch = '';
 
   pitchTargetStartup: Startup | null = null;
@@ -499,6 +446,10 @@ export class InvestorDashboardComponent implements OnInit {
 
   watchlistRaiseTotal = computed(() =>
     this.savedStartups().reduce((sum, s) => sum + Number(s.fundingAmountRequired || 0), 0)
+  );
+
+  confirmedAppointmentsCount = computed(() =>
+    this.appointments().filter(a => a.status === 'CONFIRMED' || a.status === 'ACCEPTED').length
   );
 
   acceptedPitchCount = computed(() =>
@@ -590,12 +541,21 @@ export class InvestorDashboardComponent implements OnInit {
   submitPitchRequest(): void {
     if (!this.pitchTargetStartup) return;
     this.isSubmittingPitch.set(true);
-    this.pitchRequestService.createPitchRequest({
+    const isoTime = this.pitchDateTime
+      ? (this.pitchDateTime.length === 16 ? `${this.pitchDateTime}:00` : this.pitchDateTime)
+      : undefined;
+
+    this.appointmentService.createAppointment({
+      hostUserId: this.pitchTargetStartup.founderId,
+      recipientId: this.pitchTargetStartup.founderId,
       startupId: this.pitchTargetStartup.id,
-      preferredDate: this.pitchDateTime ? new Date(this.pitchDateTime).toISOString() : undefined,
-      investmentRange: this.pitchTicketRange,
-      notes: this.pitchNotes || 'Requesting executive pitch presentation & data room access.',
-      meetingType: 'Online Pitch (Google Meet)'
+      title: `Investor Meeting — ${this.pitchTargetStartup.name}`,
+      startTime: isoTime,
+      scheduledTime: isoTime,
+      durationMinutes: 45,
+      appointmentType: 'PITCH_MEETING',
+      meetingType: 'PITCH_MEETING',
+      notes: `${this.pitchTicketRange ? 'Ticket: ' + this.pitchTicketRange + ' — ' : ''}${this.pitchNotes || 'Requesting founder meeting from Investor Dashboard.'}`
     }).subscribe({
       next: () => {
         this.isSubmittingPitch.set(false);

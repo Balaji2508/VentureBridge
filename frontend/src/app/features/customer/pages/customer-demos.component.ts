@@ -148,17 +148,6 @@ type FilterTab = 'ALL' | 'UPCOMING' | 'PENDING' | 'CONFIRMED' | 'PAST';
                     </a>
                   }
 
-                  <!-- Message Founder Shortcut -->
-                  @if (d.hostUserId || d.recipientId) {
-                    <a
-                      [routerLink]="['/customer/messages']"
-                      [queryParams]="{ partnerId: d.hostUserId || d.recipientId, partnerName: d.hostName || d.recipientName, startupName: d.startupName }"
-                      class="btn btn-outline-navy btn-sm d-inline-flex align-items-center gap-1">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                      Message Host
-                    </a>
-                  }
-
                   <!-- Reschedule Option -->
                   @if (canReschedule(d.status)) {
                     <button type="button" class="btn btn-outline-warning btn-sm" (click)="openRescheduleModal(d)">

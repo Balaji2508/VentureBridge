@@ -72,7 +72,7 @@ interface FaqItem {
               </div>
               <div>
                 <h6 class="fw-semibold text-navy mb-0">Investor Matchmaking</h6>
-                <small class="text-muted">Pitch Decks &amp; Deal Rooms</small>
+                <small class="text-muted">Startup Ideas &amp; Deal Rooms</small>
               </div>
             </div>
             <p class="text-slate small mb-3">Assistance with structuring your valuation round or connecting with verified Indian angel networks.</p>
@@ -203,8 +203,8 @@ export class FounderSupportComponent {
       category: 'BILLING'
     },
     {
-      q: 'Who can view my pitch deck?',
-      a: 'Your pitch deck is stored securely in our vault. Only accredited investors registered with VentureBridge who request pitch access and are approved can view your deck.',
+      q: 'Who can view my approved startup idea submission?',
+      a: 'Only startup ideas reviewed and approved by the VentureBridge Admin team are published. Investors see your structured Sections A–H profile and INR funding needs, while enterprise customers only see product-facing innovation details.',
       category: 'FUNDRAISING'
     }
   ];

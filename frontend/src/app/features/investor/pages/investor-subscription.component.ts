@@ -38,7 +38,7 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
             <h3 class="font-serif fw-bold text-navy mb-1">Accredited Institutional Investor Access</h3>
             <p class="text-slate small mb-3">
               As a verified institutional investor or syndicate member on VentureBridge, you enjoy complimentary access
-              to evaluate vetted Indian startups, review statutory DPIIT filings, request pitch decks, and schedule direct founder sessions.
+              to evaluate vetted Indian startups, inspect approved structured startup ideas, review statutory DPIIT filings, and schedule direct founder sessions.
             </p>
 
             <div class="row g-2 small">
@@ -56,7 +56,7 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
               </div>
               <div class="col-sm-4">
                 <div class="p-2 px-3 rounded-3 vb-subtle-card">
-                  <span class="text-muted d-block" style="font-size: 0.7rem;">PITCH DECK REQUESTS</span>
+                  <span class="text-muted d-block" style="font-size: 0.7rem;">MEETING REQUESTS</span>
                   <strong class="text-navy">Unlimited &amp; Direct</strong>
                 </div>
               </div>
@@ -73,15 +73,15 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
                 </li>
                 <li class="d-flex align-items-center gap-2">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-success flex-shrink-0"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  Direct cap table &amp; financial model requests
+                  Structured Section A–H startup idea intelligence
                 </li>
                 <li class="d-flex align-items-center gap-2">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-success flex-shrink-0"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  Direct encrypted founder chat
+                  Express interest &amp; deal shortlist tracking
                 </li>
                 <li class="d-flex align-items-center gap-2">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-success flex-shrink-0"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  Integrated pitch &amp; demo call scheduling
+                  Integrated pitch &amp; founder meeting scheduling
                 </li>
               </ul>
             </div>

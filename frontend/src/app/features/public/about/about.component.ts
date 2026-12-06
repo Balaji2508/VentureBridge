@@ -49,7 +49,7 @@ import { RouterModule } from '@angular/router';
               </div>
               <h4 class="fw-bold text-navy mb-2">India-First Trust Architecture</h4>
               <p class="text-slate small mb-4" style="line-height: 1.65;">
-                Engineered with MCA corporate registry verification, DPIIT Startup India support, private pitch deck vaults with revocation audit trails, and IST appointment workflows.
+                Engineered with MCA corporate registry verification, DPIIT Startup India support, structured admin-reviewed startup idea profiles, and IST appointment workflows.
               </p>
               <div>
                 <a routerLink="/register" class="btn btn-gold btn-sm">Get Started</a>

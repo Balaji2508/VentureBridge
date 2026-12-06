@@ -58,8 +58,8 @@ type EcosystemRoleTab = 'FOUNDER' | 'INVESTOR' | 'CUSTOMER' | 'GOVERNANCE';
                   <div class="text-muted" style="font-size: 0.76rem;">Statutory screening</div>
                 </div>
                 <div class="col-4">
-                  <div class="fw-semibold text-navy small">Private Vault</div>
-                  <div class="text-muted" style="font-size: 0.76rem;">Audited pitch decks</div>
+                  <div class="fw-semibold text-navy small">Curated Ideas</div>
+                  <div class="text-muted" style="font-size: 0.76rem;">Admin-reviewed pitches</div>
                 </div>
                 <div class="col-4">
                   <div class="fw-semibold text-navy small">INR Billing</div>
@@ -127,15 +127,15 @@ type EcosystemRoleTab = 'FOUNDER' | 'INVESTOR' | 'CUSTOMER' | 'GOVERNANCE';
                     <span class="badge-gold-subtle mb-2">Founder Workspace</span>
                     <h3 class="fw-bold text-navy mb-2">Raise Capital with Controlled Confidentiality</h3>
                     <p class="text-slate mb-4">
-                      Register your corporate entity, complete MCA/DPIIT statutory verification, manage private PDF pitch decks with investor-by-investor revocation and audit logs, and showcase B2B products directly to enterprise buyers.
+                      Register your corporate entity, complete MCA/DPIIT statutory verification, submit structured startup ideas through an 8-section review workflow, and showcase B2B products directly to enterprise buyers.
                     </p>
                     <a routerLink="/register" class="btn btn-gold btn-sm">Launch Founder Profile</a>
                   </div>
                   <div class="col-lg-5">
                     <div class="d-flex flex-column gap-2">
                       <div class="vb-surface p-3 d-flex justify-content-between align-items-center">
-                        <span class="small fw-semibold text-navy">Pitch Deck Vault</span>
-                        <span class="status-badge status-verified">Access Audited</span>
+                        <span class="small fw-semibold text-navy">Structured Startup Ideas</span>
+                        <span class="status-badge status-verified">Admin Screened</span>
                       </div>
                       <div class="vb-surface p-3 d-flex justify-content-between align-items-center">
                         <span class="small fw-semibold text-navy">Razorpay INR Subscriptions</span>
@@ -155,7 +155,7 @@ type EcosystemRoleTab = 'FOUNDER' | 'INVESTOR' | 'CUSTOMER' | 'GOVERNANCE';
                     <span class="badge-investor-tag badge rounded-pill px-2 py-1 mb-2" style="font-size: 0.72rem;">Investor Desk</span>
                     <h3 class="fw-bold text-navy mb-2">Diligence-Ready Indian Deal Flow</h3>
                     <p class="text-slate mb-4">
-                      Filter startups by industry, stage, city, and verification status. Request confidential pitch decks, manage saved watchlists inside one unified discovery desk, and track investment interests and portfolio commitments.
+                      Filter approved startup ideas by industry, stage, and city. Evaluate complete Sections A–H profiles, express interest, and schedule founder diligence meetings in one place.
                     </p>
                     <a routerLink="/explore-startups" class="btn btn-navy btn-sm">Browse Deal Flow</a>
                   </div>
@@ -166,8 +166,8 @@ type EcosystemRoleTab = 'FOUNDER' | 'INVESTOR' | 'CUSTOMER' | 'GOVERNANCE';
                         <span class="status-badge status-verified">CIN &amp; PAN Checked</span>
                       </div>
                       <div class="vb-surface p-3 d-flex justify-content-between align-items-center">
-                        <span class="small fw-semibold text-navy">Authorized Pitch Decks</span>
-                        <span class="status-badge status-accepted">Private Signed Access</span>
+                        <span class="small fw-semibold text-navy">Approved Startup Ideas</span>
+                        <span class="status-badge status-accepted">Sections A–H Verified</span>
                       </div>
                       <div class="vb-surface p-3 d-flex justify-content-between align-items-center">
                         <span class="small fw-semibold text-navy">Portfolio &amp; Watchlist</span>
@@ -337,9 +337,9 @@ type EcosystemRoleTab = 'FOUNDER' | 'INVESTOR' | 'CUSTOMER' | 'GOVERNANCE';
             </div>
             <div class="col-md-4">
               <div class="vb-surface p-4 h-100" style="background-color: var(--vb-surface-subtle);">
-                <div class="font-monospace text-gold fw-semibold small mb-2">02 / CONTROLLED DISCLOSURE</div>
-                <h5 class="fw-bold text-navy mb-2">Manage Pitch Access</h5>
-                <p class="text-slate small mb-0">Store confidential pitch decks in private storage with per-investor approval, instant access revocation, and immutable access logs.</p>
+                <div class="font-monospace text-gold fw-semibold small mb-2">02 / CURATED REVIEW</div>
+                <h5 class="fw-bold text-navy mb-2">Structured Startup Evaluation</h5>
+                <p class="text-slate small mb-0">Founders submit comprehensive Sections A–H idea profiles vetted by Admin before reaching verified investors and enterprise buyers.</p>
               </div>
             </div>
             <div class="col-md-4">

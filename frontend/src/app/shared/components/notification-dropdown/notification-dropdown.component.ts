@@ -291,8 +291,13 @@ export class NotificationDropdownComponent {
     const rawLink = (item.actionLink || item.actionUrl || '').trim();
     const notifType = (item.notificationType || item.type || '').toUpperCase();
 
-    // Ensure action links always route within the authenticated user's portal
-    if (rawLink && rawLink !== '/enquiries') {
+    if (rawLink && rawLink !== '/enquiries' && !rawLink.includes('/messages')) {
+      if (rawLink.startsWith('/founder/pitch-deck') || rawLink.startsWith('/founder/pitch-desk') || rawLink.startsWith('/founder/appointments')) {
+        return role === 'FOUNDER' ? '/founder/ideas-meetings' : this.getNotificationsHistoryRoute();
+      }
+      if (rawLink.startsWith('/investor/pitch-requests') || rawLink.startsWith('/investor/appointments')) {
+        return role === 'INVESTOR' ? '/investor/meetings' : this.getNotificationsHistoryRoute();
+      }
       if (role === 'FOUNDER' && rawLink.startsWith('/founder')) return rawLink;
       if (role === 'INVESTOR' && rawLink.startsWith('/investor')) return rawLink;
       if (role === 'CUSTOMER' && rawLink.startsWith('/customer')) return rawLink;
@@ -303,13 +308,13 @@ export class NotificationDropdownComponent {
       return role === 'ADMIN' ? '/admin/verifications' : '/founder/verification';
     }
     if (notifType.includes('PITCH')) {
-      return role === 'INVESTOR' ? '/investor/pitch-requests' : '/founder/pitch-deck';
+      return role === 'INVESTOR' ? '/investor/meetings' : '/founder/ideas-meetings';
     }
     if (notifType === 'APPOINTMENT') {
-      if (role === 'INVESTOR') return '/investor/appointments';
+      if (role === 'INVESTOR') return '/investor/meetings';
       if (role === 'CUSTOMER') return '/customer/demos';
       if (role === 'ADMIN') return '/admin/appointments';
-      return '/founder/appointments';
+      return '/founder/ideas-meetings';
     }
     if (notifType === 'ENQUIRY') {
       return role === 'CUSTOMER' ? '/customer/enquiries' : '/founder/products';

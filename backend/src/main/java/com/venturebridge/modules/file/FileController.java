@@ -28,14 +28,14 @@ import java.util.UUID;
 @Slf4j
 @RestController
 @RequestMapping("/api/v1/files")
-@Tag(name = "File Management", description = "File Uploads and Pitch Deck Downloads")
+@Tag(name = "File Management", description = "File Uploads and Verification Document Storage")
 public class FileController {
 
     @Value("${app.upload.dir:./uploads}")
     private String uploadDir;
 
     @PostMapping("/upload")
-    @Operation(summary = "Upload image, pitch deck or verification document")
+    @Operation(summary = "Upload logo or statutory verification document")
     public ResponseEntity<ApiResponse<Map<String, String>>> uploadFile(@RequestParam("file") MultipartFile file) {
         if (file.isEmpty()) {
             throw new BadRequestException("Uploaded file cannot be empty.");

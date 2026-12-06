@@ -136,35 +136,6 @@ public class StartupDto {
     @NoArgsConstructor
     @AllArgsConstructor
     @Builder
-    public static class PitchDeckAuditLogResponse {
-        private Long id;
-        private Long documentId;
-        private Long startupId;
-        private Long actorUserId;
-        private String actorName;
-        private String actorEmail;
-        private String actorRole;
-        private String action;
-        private String outcome;
-        private String details;
-        private LocalDateTime createdAt;
-    }
-
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Builder
-    public static class PitchDeckUpdateRequest {
-        @NotBlank(message = "Presentation title is required.")
-        private String title;
-        private String description;
-        private Boolean isPrivate;
-    }
-
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Builder
     public static class DocumentCreateRequest {
         @NotBlank(message = "Document title is required")
         private String title;

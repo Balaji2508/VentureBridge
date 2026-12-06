@@ -53,7 +53,7 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
 
         <div class="d-flex flex-wrap gap-2">
           <a routerLink="/founder/startups" class="btn btn-outline-navy btn-sm">My Ventures</a>
-          <a routerLink="/founder/pitch-deck" class="btn btn-outline-navy btn-sm">Pitch Desk</a>
+          <a routerLink="/founder/ideas-meetings" class="btn btn-outline-navy btn-sm">Startup Ideas &amp; Meetings</a>
           <a routerLink="/founder/subscription" class="btn btn-gold btn-sm">Subscription (INR)</a>
         </div>
       </div>
@@ -259,25 +259,18 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
             <!-- Interactive Deal Desk & Appointments Panel -->
             <div class="vb-dash-card p-4">
               <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3 pb-2 border-bottom">
-                <div class="btn-group rounded-pill p-1 bg-light border" role="group">
+                <div class="vb-segmented" role="group">
                   <button
                     type="button"
-                    class="btn btn-sm rounded-pill px-3 fw-semibold"
-                    [ngClass]="activeDeskTab() === 'appointments' ? 'btn-navy' : 'btn-light border-0 text-slate'"
+                    class="btn btn-sm"
+                    [class.active]="activeDeskTab() === 'appointments'"
                     (click)="activeDeskTab.set('appointments')">
-                    Appointments ({{ appointments().length }})
+                    Meetings ({{ appointments().length }})
                   </button>
                   <button
                     type="button"
-                    class="btn btn-sm rounded-pill px-3 fw-semibold"
-                    [ngClass]="activeDeskTab() === 'pitches' ? 'btn-navy' : 'btn-light border-0 text-slate'"
-                    (click)="activeDeskTab.set('pitches')">
-                    Pitch Requests ({{ pitchRequests().length }})
-                  </button>
-                  <button
-                    type="button"
-                    class="btn btn-sm rounded-pill px-3 fw-semibold"
-                    [ngClass]="activeDeskTab() === 'enquiries' ? 'btn-navy' : 'btn-light border-0 text-slate'"
+                    class="btn btn-sm"
+                    [class.active]="activeDeskTab() === 'enquiries'"
                     (click)="activeDeskTab.set('enquiries')">
                     Buyer Enquiries ({{ enquiries().length }})
                   </button>
@@ -295,8 +288,8 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
               @if (activeDeskTab() === 'appointments') {
                 @if (filteredAppointments().length === 0) {
                   <div class="vb-empty-state p-4 text-center">
-                    <p class="text-slate small mb-2">No pitch or demo appointments matching your search.</p>
-                    <a routerLink="/founder/appointments" class="btn btn-outline-navy btn-sm rounded-pill px-3">Open Calendar</a>
+                    <p class="text-slate small mb-2">No pitch or demo meetings matching your search.</p>
+                    <a routerLink="/founder/ideas-meetings" class="btn btn-outline-navy btn-sm rounded-pill px-3">Open Meetings</a>
                   </div>
                 } @else {
                   <div class="table-responsive">
@@ -371,8 +364,8 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
                             <td><span class="badge bg-light text-navy border font-monospace">{{ req.investmentRange || 'TBD' }}</span></td>
                             <td><app-status-badge [status]="req.status"></app-status-badge></td>
                             <td class="text-end">
-                              <a routerLink="/founder/pitch-deck" class="btn btn-outline-navy btn-sm py-1 px-3 rounded-pill">
-                                Open Desk →
+                              <a routerLink="/founder/ideas-meetings" class="btn btn-outline-navy btn-sm py-1 px-3 rounded-pill">
+                                Open Meetings →
                               </a>
                             </td>
                           </tr>
@@ -449,11 +442,11 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
 
                 <div>
                   <div class="d-flex justify-content-between mb-1">
-                    <span class="text-navy fw-semibold">Pitch Requests Accepted</span>
-                    <span class="text-gold fw-bold font-mono">{{ acceptedPitchCount() }}/{{ pitchRequests().length || 0 }}</span>
+                    <span class="text-navy fw-semibold">Confirmed Meetings</span>
+                    <span class="text-gold fw-bold font-mono">{{ confirmedMeetingCount() }}/{{ appointments().length || 0 }}</span>
                   </div>
                   <div class="progress rounded-pill" style="height: 8px; background: var(--vb-bg-subtle);">
-                    <div class="progress-bar rounded-pill" style="background: var(--vb-accent);" [style.width.%]="pitchAcceptanceRate()"></div>
+                    <div class="progress-bar rounded-pill" style="background: var(--vb-accent);" [style.width.%]="meetingConfirmationRate()"></div>
                   </div>
                 </div>
 
@@ -556,6 +549,13 @@ export class FounderDashboardComponent implements OnInit {
     this.startups().reduce((sum, s) => sum + Number(s.valuation || 0), 0)
   );
 
+  confirmedMeetingCount = computed(() =>
+    this.appointments().filter(a => a.status === 'CONFIRMED' || a.status === 'ACCEPTED' || a.status === 'COMPLETED').length
+  );
+  meetingConfirmationRate = computed(() => {
+    const total = this.appointments().length;
+    return total > 0 ? Math.round((this.confirmedMeetingCount() / total) * 100) : 0;
+  });
   pendingPitchCount = computed(() => this.pitchRequests().filter(p => p.status === 'PENDING').length);
   acceptedPitchCount = computed(() => this.pitchRequests().filter(p => p.status === 'ACCEPTED' || p.status === 'COMPLETED').length);
   pitchAcceptanceRate = computed(() => {

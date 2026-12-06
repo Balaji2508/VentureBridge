@@ -17,11 +17,7 @@ export const ADMIN_NAV_CONFIG: RoleNavConfig = {
         { label: 'Investor Management', route: '/admin/investors', icon: 'dollar-sign' },
         { label: 'Customer Management', route: '/admin/customers', icon: 'building-2' },
         { label: 'Startup Management', route: '/admin/startups', icon: 'store' },
-        {
-          label: 'Startup Verification Requests',
-          route: '/admin/verifications',
-          icon: 'file-check-2'
-        },
+        { label: 'Startup Idea Review', route: '/admin/ideas', icon: 'target' },
         { label: 'Product Management', route: '/admin/products', icon: 'layers' },
         { label: 'Appointment Management', route: '/admin/appointments', icon: 'calendar-days' },
         { label: 'Categories Management', route: '/admin/categories', icon: 'tag' }

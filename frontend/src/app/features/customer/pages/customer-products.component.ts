@@ -119,13 +119,6 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
                       (click)="openEnquiryModal(prod)">
                       Inquire / RFP
                     </button>
-                    <a
-                      [routerLink]="['/customer/messages']"
-                      [queryParams]="{ partnerId: prod.founderId, partnerName: prod.founderName || prod.startupName, startupName: prod.startupName }"
-                      class="btn btn-outline-navy btn-sm flex-grow-1 text-center text-decoration-none d-inline-flex align-items-center justify-content-center gap-1">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                      Message
-                    </a>
                     <button
                       class="btn btn-gold btn-sm flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1"
                       (click)="openDemoModal(prod)">

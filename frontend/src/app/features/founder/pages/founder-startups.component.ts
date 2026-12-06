@@ -338,15 +338,9 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
                         }
                       </tr>
                       <tr>
-                        <td class="text-slate">Investor Pitches / Mo</td>
+                        <td class="text-slate">Investor Meetings / Mo</td>
                         @for (plan of availablePlans(); track plan.id) {
                           <td class="text-center fw-semibold">{{ plan.maxAppointmentsPerMonth || 5 }}</td>
-                        }
-                      </tr>
-                      <tr>
-                        <td class="text-slate">Direct Investor Messaging</td>
-                        @for (plan of availablePlans(); track plan.id) {
-                          <td class="text-center">{{ plan.directInvestorMessaging ? '✓' : '—' }}</td>
                         }
                       </tr>
                     </tbody>
