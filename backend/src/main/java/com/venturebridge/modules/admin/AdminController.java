@@ -34,13 +34,28 @@ public class AdminController {
     }
 
     @GetMapping("/users")
-    @Operation(summary = "Get list of registered users with role and search filters")
+    @Operation(summary = "Get list of registered users with role, status, and search filters")
     public ResponseEntity<ApiResponse<PagedResponse<User>>> getUsers(
             @RequestParam(required = false) String role,
+            @RequestParam(required = false) String status,
             @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "15") int size) {
-        return ResponseEntity.ok(ApiResponse.ok(adminService.getUsers(role, search, page, size)));
+        return ResponseEntity.ok(ApiResponse.ok(adminService.getUsers(role, status, search, page, size)));
+    }
+
+    @GetMapping("/users/{id}/details")
+    @Operation(summary = "Get detailed user registration info and associated startups")
+    public ResponseEntity<ApiResponse<AdminDto.UserDetailResponse>> getUserDetails(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.ok(adminService.getUserDetails(id)));
+    }
+
+    @PutMapping("/users/{id}")
+    @Operation(summary = "Edit supported user account fields")
+    public ResponseEntity<ApiResponse<User>> updateUserDetails(
+            @PathVariable Long id,
+            @RequestBody AdminDto.UserUpdateRequest request) {
+        return ResponseEntity.ok(ApiResponse.ok("User profile updated", adminService.updateUserDetails(id, request)));
     }
 
     @PutMapping("/users/{id}/status")
@@ -91,16 +106,60 @@ public class AdminController {
     }
 
     @GetMapping("/payments")
-    @Operation(summary = "Get recent Razorpay payment transactions for admin audit ledger")
+    @Operation(summary = "Get payment transactions for admin audit ledger with optional status & search filters")
     public ResponseEntity<ApiResponse<List<com.venturebridge.modules.payment.PaymentTransaction>>> getRecentPayments(
-            @RequestParam(defaultValue = "25") int size) {
-        return ResponseEntity.ok(ApiResponse.ok(adminService.getRecentPayments(size)));
+            @RequestParam(defaultValue = "100") int size,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String search) {
+        return ResponseEntity.ok(ApiResponse.ok(adminService.getRecentPayments(size, status, search)));
+    }
+
+    @GetMapping("/billing/pending-requests")
+    @Operation(summary = "Get pending subscription payment requests awaiting manual admin verification")
+    public ResponseEntity<ApiResponse<List<com.venturebridge.modules.payment.PaymentTransaction>>> getPendingPaymentRequests() {
+        return ResponseEntity.ok(ApiResponse.ok(adminService.getPendingPaymentRequests()));
+    }
+
+    @PostMapping("/billing/payments/{txId}/confirm")
+    @Operation(summary = "Manually confirm receipt of payment as PAID and activate the subscription")
+    public ResponseEntity<ApiResponse<com.venturebridge.modules.payment.PaymentTransaction>> confirmManualPayment(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long txId,
+            @RequestBody AdminDto.ManualPaymentConfirmRequest request) {
+        return ResponseEntity.ok(ApiResponse.ok("Payment verified and subscription activated",
+                adminService.confirmManualPayment(principal.getId(), txId, request)));
+    }
+
+    @PostMapping("/billing/payments/{txId}/status")
+    @Operation(summary = "Record payment FAILED or REFUNDED status")
+    public ResponseEntity<ApiResponse<com.venturebridge.modules.payment.PaymentTransaction>> updatePaymentStatus(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long txId,
+            @RequestBody AdminDto.PaymentStatusUpdateRequest request) {
+        return ResponseEntity.ok(ApiResponse.ok("Payment status updated",
+                adminService.updatePaymentStatus(principal.getId(), txId, request)));
+    }
+
+    @GetMapping("/billing/audit-logs")
+    @Operation(summary = "Get payment verification and subscription lifecycle audit history")
+    public ResponseEntity<ApiResponse<List<com.venturebridge.modules.payment.PaymentAuditLog>>> getPaymentAuditLogs() {
+        return ResponseEntity.ok(ApiResponse.ok(adminService.getPaymentAuditLogs()));
     }
 
     @GetMapping("/subscriptions")
     @Operation(summary = "Get all founder subscriptions")
     public ResponseEntity<ApiResponse<List<com.venturebridge.modules.subscription.Subscription>>> getAllSubscriptions() {
         return ResponseEntity.ok(ApiResponse.ok(adminService.getAllSubscriptions()));
+    }
+
+    @PutMapping("/subscriptions/{id}/status")
+    @Operation(summary = "Renew, cancel, or expire a subscription (requires confirmed payment for pending requests)")
+    public ResponseEntity<ApiResponse<com.venturebridge.modules.subscription.Subscription>> updateSubscriptionStatus(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long id,
+            @RequestBody AdminDto.SubscriptionStatusUpdateRequest request) {
+        return ResponseEntity.ok(ApiResponse.ok("Subscription updated",
+                adminService.updateSubscriptionStatus(principal.getId(), id, request)));
     }
 
     @PutMapping("/plans/{id}")

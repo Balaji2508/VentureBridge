@@ -108,33 +108,7 @@ import { applyServerValidationErrors, getControlErrorMessage, showFieldError } f
             </button>
           </form>
 
-          <!-- Quick Email Prefill (Passwords are never stored in client code) -->
-          <div class="demo-logins mt-3 pt-3 border-top">
-            <div class="text-center mb-2">
-              <span class="text-muted text-uppercase fw-semibold" style="font-size: 0.68rem; letter-spacing: 0.06em;">
-                Quick Email Prefill
-              </span>
-            </div>
-            <div class="row g-2">
-              <div class="col-4">
-                <button type="button" class="btn btn-sm btn-pill-subtle w-100" (click)="fillDemo('founder')">
-                  Founder
-                </button>
-              </div>
-              <div class="col-4">
-                <button type="button" class="btn btn-sm btn-pill-subtle w-100" (click)="fillDemo('investor')">
-                  Investor
-                </button>
-              </div>
-              <div class="col-4">
-                <button type="button" class="btn btn-sm btn-pill-subtle w-100" (click)="fillDemo('customer')">
-                  Customer
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="text-center mt-4">
+          <div class="text-center mt-4 pt-3 border-top">
             <p class="text-slate small mb-0">
               Don't have an account?
               <a routerLink="/register" class="fw-semibold text-gold text-decoration-none ms-1">Create Account</a>
@@ -190,24 +164,21 @@ export class LoginComponent implements OnInit {
       case 'founder':
         this.pageTitle.set('Founder Portal Sign In');
         this.pageSubtitle.set('Showcase your startup and connect with investors');
-        this.fillDemo('founder');
         break;
       case 'investor':
         this.pageTitle.set('Investor Desk Sign In');
         this.pageSubtitle.set('Discover high-conviction Indian startups & deal flow');
-        this.fillDemo('investor');
         break;
       case 'customer':
         this.pageTitle.set('Enterprise Customer Sign In');
         this.pageSubtitle.set('Procure cutting-edge enterprise startup solutions');
-        this.fillDemo('customer');
         break;
       case 'admin':
         this.pageTitle.set('SuperAdmin Console Sign In');
         this.pageSubtitle.set('Platform telemetry, verifications & governance');
-        this.loginForm.patchValue({ email: '', password: '' });
         break;
     }
+    this.loginForm.patchValue({ email: '', password: '' });
     this.cdr.markForCheck();
   }
 
@@ -224,17 +195,6 @@ export class LoginComponent implements OnInit {
 
   getError(controlName: string, labels: { required?: string; email?: string; minlength?: string } = {}): string {
     return getControlErrorMessage(this.loginForm.get(controlName), labels);
-  }
-
-  fillDemo(role: 'founder' | 'investor' | 'customer'): void {
-    const emails: Record<'founder' | 'investor' | 'customer', string> = {
-      founder: 'founder@venturebridge.com',
-      investor: 'investor@venturebridge.com',
-      customer: 'customer@venturebridge.com'
-    };
-    this.loginForm.patchValue({ email: emails[role], password: '' });
-    this.errorMessage.set('');
-    this.cdr.markForCheck();
   }
 
   onSubmit(event?: Event): void {

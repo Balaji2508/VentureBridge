@@ -13,9 +13,6 @@ export const ADMIN_NAV_CONFIG: RoleNavConfig = {
       label: 'Management',
       icon: 'layers',
       children: [
-        { label: 'Founder Management', route: '/admin/founders', icon: 'briefcase' },
-        { label: 'Investor Management', route: '/admin/investors', icon: 'dollar-sign' },
-        { label: 'Customer Management', route: '/admin/customers', icon: 'building-2' },
         { label: 'Startup Management', route: '/admin/startups', icon: 'store' },
         { label: 'Startup Idea Review', route: '/admin/ideas', icon: 'target' },
         { label: 'Product Management', route: '/admin/products', icon: 'layers' },
@@ -23,8 +20,7 @@ export const ADMIN_NAV_CONFIG: RoleNavConfig = {
         { label: 'Categories Management', route: '/admin/categories', icon: 'tag' }
       ]
     },
-    { label: 'Subscription Management', route: '/admin/subscriptions', icon: 'badge-percent' },
-    { label: 'Payment Management', route: '/admin/payments', icon: 'banknote' },
+    { label: 'Billing & Subscriptions', route: '/admin/billing', icon: 'banknote' },
     { label: 'Reports & Complaints', route: '/admin/reports', icon: 'alert-triangle' },
     { label: 'Platform Analytics', route: '/admin/analytics', icon: 'bar-chart-3' },
     { label: 'Settings', route: '/admin/settings', icon: 'settings' },

@@ -44,7 +44,7 @@ import { FormsModule } from '@angular/forms';
 
               <div class="mb-3">
                 <label class="form-label small fw-semibold text-navy">Announcement Title</label>
-                <input type="text" class="form-control" [(ngModel)]="title" name="title" placeholder="e.g. Scheduled Maintenance & Razorpay Upgrade" required />
+                <input type="text" class="form-control" [(ngModel)]="title" name="title" placeholder="e.g. Scheduled Maintenance & Billing Update" required />
               </div>
 
               <div class="mb-3">

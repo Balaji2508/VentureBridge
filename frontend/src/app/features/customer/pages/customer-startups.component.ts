@@ -135,7 +135,10 @@ import { CustomerStartupIdea } from '../../../core/models/startup-idea.models';
                       <a routerLink="/customer/products" class="btn btn-outline-navy btn-sm">
                         Products
                       </a>
-                      <a routerLink="/customer/demos" class="btn btn-gold btn-sm d-inline-flex align-items-center justify-content-center gap-1">
+                      <a
+                        routerLink="/customer/demos"
+                        [queryParams]="idea.startupId ? { startupId: idea.startupId, founderId: idea.founderId, startupName: idea.startupName, schedule: '1' } : { founderId: idea.founderId, startupName: idea.startupName, schedule: '1' }"
+                        class="btn btn-gold btn-sm d-inline-flex align-items-center justify-content-center gap-1">
                         Book Demo
                       </a>
                     </div>
@@ -180,7 +183,10 @@ import { CustomerStartupIdea } from '../../../core/models/startup-idea.models';
                       <a routerLink="/customer/products" class="btn btn-outline-navy btn-sm flex-grow-1">
                         Products
                       </a>
-                      <a routerLink="/customer/demos" class="btn btn-gold btn-sm flex-grow-1 text-center d-inline-flex align-items-center justify-content-center gap-1">
+                      <a
+                        routerLink="/customer/demos"
+                        [queryParams]="{ startupId: s.id, founderId: s.founderId, startupName: s.name, schedule: '1' }"
+                        class="btn btn-gold btn-sm flex-grow-1 text-center d-inline-flex align-items-center justify-content-center gap-1">
                         Book Demo
                       </a>
                     </div>
@@ -239,7 +245,11 @@ import { CustomerStartupIdea } from '../../../core/models/startup-idea.models';
               <a routerLink="/customer/products" class="btn btn-outline-navy btn-sm rounded-pill px-3" (click)="selectedIdea.set(null)">
                 Explore Products
               </a>
-              <a routerLink="/customer/demos" class="btn btn-gold btn-sm rounded-pill px-4" (click)="selectedIdea.set(null)">
+              <a
+                routerLink="/customer/demos"
+                [queryParams]="selectedIdea()!.startupId ? { startupId: selectedIdea()!.startupId, founderId: selectedIdea()!.founderId, startupName: selectedIdea()!.startupName, schedule: '1' } : { founderId: selectedIdea()!.founderId, startupName: selectedIdea()!.startupName, schedule: '1' }"
+                class="btn btn-gold btn-sm rounded-pill px-4"
+                (click)="selectedIdea.set(null)">
                 Book Product Demo
               </a>
               <button type="button" class="btn btn-pill-subtle btn-sm px-3" (click)="selectedIdea.set(null)">Close</button>

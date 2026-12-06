@@ -44,7 +44,7 @@ import { RouterModule } from '@angular/router';
               <div class="font-monospace text-gold fw-semibold small mb-2">03 / CONNECT &amp; TRANSACT</div>
               <h5 class="fw-bold text-navy mb-2">Diligence &amp; Procurement</h5>
               <p class="text-slate small mb-0">
-                Schedule diligence calls, manage enterprise RFP enquiries, and maintain INR GST-compliant Razorpay subscription billing.
+                Schedule diligence calls, manage enterprise RFP enquiries, and maintain INR GST-compliant subscription billing.
               </p>
             </div>
           </div>

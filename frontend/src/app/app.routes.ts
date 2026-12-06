@@ -299,15 +299,15 @@ export const routes: Routes = [
       },
       {
         path: 'founders',
-        loadComponent: () => import('./features/admin/pages/admin-founders.component').then(m => m.AdminFoundersComponent)
+        redirectTo: () => inject(Router).createUrlTree(['/admin/users'], { queryParams: { tab: 'founders' } })
       },
       {
         path: 'investors',
-        loadComponent: () => import('./features/admin/pages/admin-investors.component').then(m => m.AdminInvestorsComponent)
+        redirectTo: () => inject(Router).createUrlTree(['/admin/users'], { queryParams: { tab: 'investors' } })
       },
       {
         path: 'customers',
-        loadComponent: () => import('./features/admin/pages/admin-customers.component').then(m => m.AdminCustomersComponent)
+        redirectTo: () => inject(Router).createUrlTree(['/admin/users'], { queryParams: { tab: 'customers' } })
       },
       {
         path: 'startups',
@@ -334,12 +334,16 @@ export const routes: Routes = [
         loadComponent: () => import('./features/admin/pages/admin-notifications.component').then(m => m.AdminNotificationsComponent)
       },
       {
+        path: 'billing',
+        loadComponent: () => import('./features/admin/pages/admin-billing.component').then(m => m.AdminBillingComponent)
+      },
+      {
         path: 'subscriptions',
-        loadComponent: () => import('./features/admin/pages/admin-subscriptions.component').then(m => m.AdminSubscriptionsComponent)
+        redirectTo: () => inject(Router).createUrlTree(['/admin/billing'], { queryParams: { tab: 'subscriptions' } })
       },
       {
         path: 'payments',
-        loadComponent: () => import('./features/admin/pages/admin-payments.component').then(m => m.AdminPaymentsComponent)
+        redirectTo: () => inject(Router).createUrlTree(['/admin/billing'], { queryParams: { tab: 'payments' } })
       },
       {
         path: 'reports',

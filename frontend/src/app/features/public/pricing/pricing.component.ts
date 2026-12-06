@@ -97,7 +97,7 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
                       [class.btn-gold]="plan.code === 'GROWTH'"
                       [class.btn-outline-navy]="plan.code !== 'GROWTH'"
                       (click)="onSelectPlan(plan)">
-                      {{ plan.priceInr === 0 ? 'Get Started Free' : 'Upgrade via Razorpay' }}
+                      {{ plan.priceInr === 0 ? 'Get Started Free' : 'Choose ' + plan.name }}
                     </button>
                   </div>
 
@@ -182,32 +182,18 @@ export class PricingComponent implements OnInit {
 
   onSelectPlan(plan: SubscriptionPlan): void {
     if (!this.authService.isAuthenticated()) {
-      this.router.navigate(['/login']);
+      this.router.navigate(['/register'], { queryParams: { role: 'FOUNDER', plan: plan.code } });
       return;
     }
 
-    if (plan.priceInr === 0) {
-      this.router.navigate(['/founder/dashboard']);
+    const role = (this.authService.currentUser()?.primaryRole || '').replace('ROLE_', '');
+    if (role === 'FOUNDER') {
+      this.router.navigate(['/founder/subscription'], {
+        queryParams: { plan: plan.code, autostart: '1' }
+      });
       return;
     }
-
-    this.paymentService.createOrder(plan.id).subscribe({
-      next: (res) => {
-        if (res.success && res.data) {
-          this.paymentService.openCheckout(res.data, (verifyReq) => {
-            this.paymentService.verifyPayment(verifyReq).subscribe({
-              next: (vRes) => {
-                if (vRes.success && vRes.data) {
-                  this.paymentReceipt = vRes.data;
-                }
-              },
-              error: (err) => alert('Payment verification failed: ' + (err.error?.message || 'Unknown error'))
-            });
-          });
-        }
-      },
-      error: (err) => alert('Failed to create payment order: ' + (err.error?.message || 'Unknown error'))
-    });
+    this.router.navigateByUrl(this.authService.getDashboardRoute());
   }
 
   printInvoice(): void {

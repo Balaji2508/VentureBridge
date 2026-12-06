@@ -14,14 +14,14 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/payments")
 @RequiredArgsConstructor
-@Tag(name = "Payments", description = "Payment Processing & Razorpay Gateway")
+@Tag(name = "Payments", description = "Billing Records, GST Receipts & Subscription Payment Lifecycle")
 public class PaymentController {
 
     private final PaymentService paymentService;
     private final PaymentTransactionRepository paymentRepository;
 
     @PostMapping({"/create-order", "/razorpay/create-order"})
-    @Operation(summary = "Create a Razorpay payment order in INR (amount in paise) for plan upgrade")
+    @Operation(summary = "Legacy gateway endpoint disabled while manual billing workflow is active")
     public ResponseEntity<ApiResponse<PaymentDto.OrderResponse>> createOrder(
             @AuthenticationPrincipal UserPrincipal principal,
             @RequestBody PaymentDto.OrderRequest request) {
@@ -63,18 +63,13 @@ public class PaymentController {
     }
 
     @GetMapping({"/history", "/my-history"})
-    @Operation(summary = "Get finalized user payment transaction history (SUCCESS and FAILED only)")
+    @Operation(summary = "Get user payment transaction history (PENDING, PAID, SUCCESS, FAILED, REFUNDED)")
     public ResponseEntity<ApiResponse<List<PaymentTransaction>>> getMyHistory(
             @AuthenticationPrincipal UserPrincipal principal,
             @RequestParam(required = false) Long startupId) {
-        List<PaymentTransaction> list = (startupId != null
+        List<PaymentTransaction> list = startupId != null
                 ? paymentRepository.findByUserIdAndStartupIdOrderByIdDesc(principal.getId(), startupId)
-                : paymentRepository.findByUserIdOrderByIdDesc(principal.getId()))
-                .stream()
-                .filter(tx -> "SUCCESS".equalsIgnoreCase(tx.getStatus())
-                        || "PAID".equalsIgnoreCase(tx.getStatus())
-                        || "FAILED".equalsIgnoreCase(tx.getStatus()))
-                .toList();
+                : paymentRepository.findByUserIdOrderByIdDesc(principal.getId());
         return ResponseEntity.ok(ApiResponse.ok(list));
     }
 }

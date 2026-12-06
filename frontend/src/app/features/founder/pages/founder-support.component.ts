@@ -54,10 +54,10 @@ interface FaqItem {
               </div>
               <div>
                 <h6 class="fw-semibold text-navy mb-0">Billing &amp; GST Queries</h6>
-                <small class="text-muted">Razorpay, Invoices, GST</small>
+                <small class="text-muted">Subscriptions, Invoices, GST</small>
               </div>
             </div>
-            <p class="text-slate small mb-3">Questions about GST invoices, annual subscription plans, or Razorpay payment receipts?</p>
+            <p class="text-slate small mb-3">Questions about GST invoices, annual subscription plans, or billing confirmation status?</p>
             <a href="mailto:billing@venturebridge.in" class="btn btn-pill-subtle btn-sm mt-auto align-self-start">
               Billing Support
             </a>
@@ -198,8 +198,8 @@ export class FounderSupportComponent {
       category: 'VERIFICATION'
     },
     {
-      q: 'How do Razorpay subscription payments and GST work?',
-      a: 'All plans are priced in Indian Rupees (₹) with 18% GST itemized transparently. Payments are processed securely via Razorpay Checkout supporting UPI, Net Banking, and Cards. Tax invoices are instantly generated under "Payment History".',
+      q: 'How do subscription requests, manual billing, and GST invoices work?',
+      a: 'All plans are priced in Indian Rupees (₹) with 18% GST itemized transparently. Submitting a plan upgrade creates a PENDING_PAYMENT request reference; once billing verification completes, your membership activates and tax invoices appear under "Payment History".',
       category: 'BILLING'
     },
     {

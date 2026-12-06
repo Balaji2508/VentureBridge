@@ -51,11 +51,58 @@ public class Subscription extends DateAudit {
 
     @Builder.Default
     @Column(length = 30)
-    private String status = "ACTIVE"; // ACTIVE, CANCELLED, EXPIRED
+    private String status = "ACTIVE"; // PENDING_PAYMENT, ACTIVE, CANCELLED, EXPIRED
 
     @Builder.Default
     @Column(name = "auto_renew")
     private Boolean autoRenew = true;
+
+    @Column(name = "request_reference", length = 100)
+    private String requestReference;
+
+    @Column(name = "customer_name", length = 150)
+    private String customerName;
+
+    @Column(name = "customer_email", length = 180)
+    private String customerEmail;
+
+    @Column(name = "customer_phone", length = 30)
+    private String customerPhone;
+
+    @Column(length = 20)
+    private String gstin;
+
+    @Column(name = "requested_at")
+    private LocalDateTime requestedAt;
+
+    @JsonProperty("userId")
+    public Long getUserId() {
+        try {
+            return user != null ? user.getId() : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    @JsonProperty("userName")
+    public String getUserName() {
+        if (customerName != null && !customerName.isBlank()) return customerName;
+        try {
+            return (user != null && org.hibernate.Hibernate.isInitialized(user)) ? user.getFullName() : "Founder";
+        } catch (Exception e) {
+            return "Founder";
+        }
+    }
+
+    @JsonProperty("userEmail")
+    public String getUserEmail() {
+        if (customerEmail != null && !customerEmail.isBlank()) return customerEmail;
+        try {
+            return (user != null && org.hibernate.Hibernate.isInitialized(user)) ? user.getEmail() : "";
+        } catch (Exception e) {
+            return "";
+        }
+    }
 
     @JsonProperty("startupId")
     public Long getStartupId() {

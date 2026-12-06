@@ -1,9 +1,8 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { ProductService } from '../../../core/services/product.service';
-import { AppointmentService } from '../../../core/services/appointment.service';
 import { Product } from '../../../core/models/product.models';
 import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
 
@@ -138,68 +137,40 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
       @if (activeProductForEnquiry) {
         <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(16, 29, 54, 0.6); backdrop-filter: blur(2px);">
           <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg rounded-4">
-              <div class="modal-header border-bottom px-4 pt-4 pb-3">
+            <div class="modal-content border-0 shadow-lg rounded-4 vb-dash-card">
+              <div class="modal-header border-bottom px-4 pt-4 pb-3" style="border-color: var(--border-color) !important;">
                 <h5 class="modal-title fw-bold text-navy">Submit Product Enquiry</h5>
                 <button type="button" class="btn-close" (click)="activeProductForEnquiry = null"></button>
               </div>
               <div class="modal-body p-4">
                 <div class="mb-3">
-                  <label class="form-label small fw-semibold text-navy">Product / Solution</label>
-                  <input type="text" class="form-control rounded-3 bg-light" [value]="activeProductForEnquiry.name" readonly />
+                  <label class="form-label small fw-semibold text-navy">Product &amp; Startup</label>
+                  <input type="text" class="form-control rounded-3" [value]="activeProductForEnquiry.name + ' (' + (activeProductForEnquiry.startupName || 'Venture Partner') + ')'" readonly />
                 </div>
                 <div class="mb-3">
-                  <label class="form-label small fw-semibold text-navy">Procurement Message / Custom Requirements</label>
+                  <label class="form-label small fw-semibold text-navy">Subject / Enquiry Title</label>
+                  <input type="text" class="form-control rounded-3" [(ngModel)]="enquirySubject" placeholder="e.g. Enterprise licensing & SSO pricing for 50 seats" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold text-navy">Procurement Message / Requirements <span class="text-danger">*</span></label>
                   <textarea rows="4" class="form-control rounded-3" [(ngModel)]="enquiryMessage" placeholder="Specify your team size, expected deployment timeline, or custom integration questions..."></textarea>
                 </div>
+                @if (enquiryError()) {
+                  <div class="alert alert-danger small py-2 mb-0">
+                    {{ enquiryError() }}
+                  </div>
+                }
                 @if (enquirySuccess()) {
-                  <div class="alert alert-success small py-2 mb-0">
-                    Enquiry submitted! The vendor account team will get back to you shortly.
+                  <div class="alert alert-success small py-2 mb-0 d-flex justify-content-between align-items-center">
+                    <span>Enquiry submitted! Saved to My Product Enquiries.</span>
+                    <a routerLink="/customer/enquiries" class="fw-semibold text-decoration-none">View Enquiries →</a>
                   </div>
                 }
               </div>
-              <div class="modal-footer border-top px-4 py-3">
+              <div class="modal-footer border-top px-4 py-3" style="border-color: var(--border-color) !important;">
                 <button type="button" class="btn btn-outline-secondary rounded-pill px-4" (click)="activeProductForEnquiry = null">Close</button>
-                <button type="button" class="btn btn-gold rounded-pill px-4" (click)="submitEnquiry()" [disabled]="!enquiryMessage.trim()">
-                  Send Enquiry
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      }
-
-      <!-- Demo Modal -->
-      @if (activeProductForDemo) {
-        <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(16, 29, 54, 0.6); backdrop-filter: blur(2px);">
-          <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg rounded-4">
-              <div class="modal-header border-bottom px-4 pt-4 pb-3">
-                <h5 class="modal-title fw-bold text-navy">Schedule Live Product Demonstration</h5>
-                <button type="button" class="btn-close" (click)="activeProductForDemo = null"></button>
-              </div>
-              <div class="modal-body p-4">
-                <p class="text-slate small mb-3">
-                  Schedule a tailored demonstration of <strong>{{ activeProductForDemo.name }}</strong> with the engineering team.
-                </p>
-                <div class="mb-3">
-                  <label class="form-label small fw-semibold text-navy">Preferred Date & Time (IST)</label>
-                  <input type="datetime-local" class="form-control rounded-3" [(ngModel)]="demoDateTime" />
-                </div>
-                <div class="mb-3">
-                  <label class="form-label small fw-semibold text-navy">Focus Areas</label>
-                  <input type="text" class="form-control rounded-3" [(ngModel)]="demoNotes" placeholder="e.g. API security, SSO integrations, enterprise SLA..." />
-                </div>
-                @if (demoSuccess()) {
-                  <div class="alert alert-success small py-2 mb-0">
-                    Demo appointment scheduled! Check your Appointments tab for meeting details.
-                  </div>
-                }
-              </div>
-              <div class="modal-footer border-top px-4 py-3">
-                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" (click)="activeProductForDemo = null">Cancel</button>
-                <button type="button" class="btn btn-gold rounded-pill px-4" (click)="submitDemo()" [disabled]="!demoDateTime">
-                  Schedule Demo
+                <button type="button" class="btn btn-gold rounded-pill px-4" (click)="submitEnquiry()" [disabled]="!enquiryMessage.trim() || enquirySubmitting()">
+                  {{ enquirySubmitting() ? 'Sending...' : 'Send Enquiry' }}
                 </button>
               </div>
             </div>
@@ -221,7 +192,7 @@ import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
 })
 export class CustomerProductsComponent implements OnInit {
   private productService = inject(ProductService);
-  private appointmentService = inject(AppointmentService);
+  private router = inject(Router);
 
   allProducts = signal<Product[]>([]);
   filteredProducts = signal<Product[]>([]);
@@ -231,13 +202,11 @@ export class CustomerProductsComponent implements OnInit {
 
   savedIds = signal<number[]>([]);
   activeProductForEnquiry: Product | null = null;
+  enquirySubject = '';
   enquiryMessage = '';
+  enquirySubmitting = signal(false);
   enquirySuccess = signal(false);
-
-  activeProductForDemo: Product | null = null;
-  demoDateTime = '';
-  demoNotes = '';
-  demoSuccess = signal(false);
+  enquiryError = signal<string | null>(null);
 
   ngOnInit(): void {
     this.loadProducts();
@@ -296,56 +265,45 @@ export class CustomerProductsComponent implements OnInit {
 
   openEnquiryModal(prod: Product): void {
     this.activeProductForEnquiry = prod;
+    this.enquirySubject = `Product Enquiry: ${prod.name}`;
     this.enquiryMessage = '';
+    this.enquiryError.set(null);
     this.enquirySuccess.set(false);
   }
 
   submitEnquiry(): void {
     if (!this.activeProductForEnquiry || !this.enquiryMessage.trim()) return;
-    this.productService.submitCustomerEnquiry(this.activeProductForEnquiry.id, this.enquiryMessage).subscribe({
+    this.enquirySubmitting.set(true);
+    this.enquiryError.set(null);
+    this.productService.submitCustomerEnquiry(
+      this.activeProductForEnquiry.id,
+      this.enquiryMessage.trim(),
+      this.activeProductForEnquiry.startupId,
+      this.enquirySubject.trim() || undefined
+    ).subscribe({
       next: () => {
+        this.enquirySubmitting.set(false);
         this.enquirySuccess.set(true);
-        setTimeout(() => this.activeProductForEnquiry = null, 1500);
+        setTimeout(() => {
+          this.activeProductForEnquiry = null;
+          this.enquirySuccess.set(false);
+        }, 1800);
       },
-      error: () => {
-        this.enquirySuccess.set(true);
-        setTimeout(() => this.activeProductForEnquiry = null, 1500);
+      error: (err) => {
+        this.enquirySubmitting.set(false);
+        this.enquiryError.set(err?.error?.message || 'Unable to submit your enquiry. Please verify your details and try again.');
       }
     });
   }
 
   openDemoModal(prod: Product): void {
-    this.activeProductForDemo = prod;
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    tomorrow.setHours(11, 0, 0, 0);
-    this.demoDateTime = tomorrow.toISOString().slice(0, 16);
-    this.demoNotes = '';
-    this.demoSuccess.set(false);
-  }
-
-  submitDemo(): void {
-    if (!this.activeProductForDemo || !this.demoDateTime) return;
-    const hostId = this.activeProductForDemo.founderId;
-    this.appointmentService.createAppointment({
-      hostUserId: hostId,
-      recipientId: hostId,
-      startupId: this.activeProductForDemo.startupId,
-      productId: this.activeProductForDemo.id,
-      title: 'Demo: ' + this.activeProductForDemo.name,
-      scheduledTime: new Date(this.demoDateTime).toISOString(),
-      durationMinutes: 45,
-      meetingType: 'PRODUCT_DEMO',
-      notes: this.demoNotes || 'Product demonstration request'
-    }).subscribe({
-      next: (res) => {
-        if (res.success) {
-          this.demoSuccess.set(true);
-          setTimeout(() => this.activeProductForDemo = null, 1500);
-        }
-      },
-      error: (err) => {
-        alert(err.error?.message || 'Failed to schedule demo. Please verify the time is in the future.');
+    this.router.navigate(['/customer/demos'], {
+      queryParams: {
+        startupId: prod.startupId,
+        productId: prod.id,
+        founderId: prod.founderId,
+        startupName: prod.startupName || 'Venture Partner',
+        schedule: '1'
       }
     });
   }

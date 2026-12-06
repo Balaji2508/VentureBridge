@@ -20,7 +20,7 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
         <div>
           <div class="vb-eyebrow">Billing &amp; GST Invoices</div>
           <h1 class="vb-page-title">Payment History &amp; Tax Invoices</h1>
-          <p class="vb-page-subtitle">Razorpay transactions and statutory GST invoices linked to your startup subscriptions</p>
+          <p class="vb-page-subtitle">Subscription payment requests, confirmed transactions, and GST invoices in INR</p>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-2">
           @if (startups().length > 0) {
@@ -95,9 +95,9 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
           </div>
         } @else if (payments().length === 0) {
           <div class="vb-empty-state border-0">
-            <h5 class="fw-semibold text-navy mb-1">No payment transactions recorded yet</h5>
+            <h5 class="fw-semibold text-navy mb-1">No payment records yet</h5>
             <p class="text-slate small mb-0">
-              Verified Razorpay subscription payments and tax invoices appear here automatically.
+              Submitted subscription requests, payment statuses, and confirmed GST invoices appear here automatically.
             </p>
           </div>
         } @else {
@@ -139,7 +139,7 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
                     <td class="fw-semibold text-navy tabular-nums">{{ p.amountInr | inrCurrency }}</td>
                     <td>
                       <span class="status-badge"
-                        [ngClass]="getDisplayStatus(p.status) === 'SUCCESS' ? 'status-accepted' : 'status-rejected'">
+                        [ngClass]="getDisplayStatusClass(p.status)">
                         {{ getDisplayStatus(p.status) }}
                       </span>
                     </td>
@@ -161,6 +161,10 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                           </button>
                         </div>
+                      } @else if (getDisplayStatus(p.status) === 'PENDING') {
+                        <span class="text-warning-emphasis small fw-semibold">Awaiting Confirmation</span>
+                      } @else if (getDisplayStatus(p.status) === 'REFUNDED') {
+                        <span class="text-slate small">Refunded</span>
                       } @else {
                         <span class="text-muted small">Payment Failed</span>
                       }
@@ -208,7 +212,7 @@ import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
                 @if (selectedInvoice.gstNumber) {
                   <div class="text-muted mt-1" style="font-size: 0.72rem;">GSTIN: {{ selectedInvoice.gstNumber }}</div>
                 }
-                <div class="text-success fw-semibold mt-1">Razorpay Verified (PAID)</div>
+                <div class="text-success fw-semibold mt-1">Payment Verified (PAID)</div>
               </div>
             </div>
 
@@ -284,9 +288,21 @@ export class FounderPaymentsComponent implements OnInit {
     this.payments().filter(p => this.getDisplayStatus(p.status) === 'FAILED').length
   );
 
-  getDisplayStatus(status?: string): 'SUCCESS' | 'FAILED' {
+  getDisplayStatus(status?: string): 'PAID' | 'PENDING' | 'FAILED' | 'REFUNDED' {
     const upper = (status || '').toUpperCase();
-    return upper === 'SUCCESS' || upper === 'PAID' ? 'SUCCESS' : 'FAILED';
+    if (upper === 'SUCCESS' || upper === 'PAID') return 'PAID';
+    if (upper === 'REFUNDED') return 'REFUNDED';
+    if (upper === 'FAILED') return 'FAILED';
+    return 'PENDING';
+  }
+
+  getDisplayStatusClass(status?: string): string {
+    switch (this.getDisplayStatus(status)) {
+      case 'PAID': return 'status-accepted';
+      case 'PENDING': return 'status-pending';
+      case 'REFUNDED': return 'status-rescheduled';
+      default: return 'status-rejected';
+    }
   }
 
   ngOnInit(): void {
@@ -311,9 +327,7 @@ export class FounderPaymentsComponent implements OnInit {
       next: (res) => {
         this.isLoading.set(false);
         if (res.success && res.data) {
-          this.payments.set(
-            res.data.filter(p => ['SUCCESS', 'PAID', 'FAILED'].includes((p.status || '').toUpperCase()))
-          );
+          this.payments.set(res.data);
         }
       },
       error: () => {

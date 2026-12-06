@@ -10,7 +10,12 @@ import java.util.Optional;
 
 @Repository
 public interface SubscriptionRepository extends JpaRepository<Subscription, Long> {
-    Optional<Subscription> findTopByUserIdAndStatusOrderByCreatedAtDesc(Long userId, String status);
+    @Query("SELECT s FROM Subscription s LEFT JOIN FETCH s.startup WHERE s.user.id = :userId AND s.status = :status ORDER BY s.id DESC")
+    List<Subscription> findByUserIdAndStatusOrderByCreatedAtDesc(@Param("userId") Long userId, @Param("status") String status);
+
+    default Optional<Subscription> findTopByUserIdAndStatusOrderByCreatedAtDesc(Long userId, String status) {
+        return findByUserIdAndStatusOrderByCreatedAtDesc(userId, status).stream().findFirst();
+    }
 
     @Query("SELECT s FROM Subscription s LEFT JOIN FETCH s.startup WHERE s.user.id = :userId AND s.startup.id = :startupId AND s.status = :status ORDER BY s.id DESC")
     List<Subscription> findByUserIdAndStartupIdAndStatusOrderByIdDesc(@Param("userId") Long userId, @Param("startupId") Long startupId, @Param("status") String status);
@@ -19,7 +24,8 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
         return findByUserIdAndStartupIdAndStatusOrderByIdDesc(userId, startupId, status).stream().findFirst();
     }
 
-    List<Subscription> findByUserIdOrderByCreatedAtDesc(Long userId);
+    @Query("SELECT s FROM Subscription s LEFT JOIN FETCH s.startup WHERE s.user.id = :userId ORDER BY s.id DESC")
+    List<Subscription> findByUserIdOrderByCreatedAtDesc(@Param("userId") Long userId);
 
     @Query("SELECT s FROM Subscription s LEFT JOIN FETCH s.startup WHERE s.user.id = :userId ORDER BY s.id DESC")
     List<Subscription> findByUserIdOrderByIdDesc(@Param("userId") Long userId);
@@ -29,6 +35,11 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
 
     @Query("SELECT CASE WHEN COUNT(s) > 0 THEN true ELSE false END FROM Subscription s WHERE s.startup.id = :startupId AND s.status = :status")
     boolean existsByStartupIdAndStatus(@Param("startupId") Long startupId, @Param("status") String status);
+
+    @Query("SELECT s FROM Subscription s LEFT JOIN FETCH s.user LEFT JOIN FETCH s.startup LEFT JOIN FETCH s.plan ORDER BY s.id DESC")
+    List<Subscription> findAllWithDetailsOrderByIdDesc();
+
+    Optional<Subscription> findByRequestReference(String requestReference);
 
     @Query("SELECT COUNT(s) FROM Subscription s WHERE s.status = 'ACTIVE' AND s.plan.code != 'STARTER'")
     long countActivePaidSubscriptions();

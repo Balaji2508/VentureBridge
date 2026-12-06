@@ -73,7 +73,7 @@ public class PaymentTransaction {
 
     @Builder.Default
     @Column(length = 30)
-    private String status = "PENDING"; // PENDING, SUCCESS, FAILED
+    private String status = "PENDING"; // PENDING, PAID, SUCCESS, FAILED, REFUNDED
 
     @Column(name = "invoice_number", length = 50)
     private String invoiceNumber;
@@ -90,11 +90,69 @@ public class PaymentTransaction {
     @Column(name = "invoice_url", length = 500)
     private String invoiceUrl;
 
+    @Column(name = "payment_method", length = 60)
+    private String paymentMethod;
+
+    @Column(name = "payment_reference_external", length = 120)
+    private String paymentReferenceExternal;
+
+    @Column(name = "payment_notes", columnDefinition = "TEXT")
+    private String paymentNotes;
+
+    @Column(name = "verified_by_user_id")
+    private Long verifiedByUserId;
+
+    @Column(name = "verified_by_name", length = 150)
+    private String verifiedByName;
+
+    @Column(name = "verified_at")
+    private LocalDateTime verifiedAt;
+
     @Builder.Default
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
 
     // Frontend compatibility properties
+    @JsonProperty("userId")
+    public Long getUserId() {
+        try {
+            return user != null ? user.getId() : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    @JsonProperty("subscriptionId")
+    public Long getSubscriptionId() {
+        try {
+            return subscription != null ? subscription.getId() : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    @JsonProperty("subscriptionStatus")
+    public String getSubscriptionStatus() {
+        try {
+            return (subscription != null && org.hibernate.Hibernate.isInitialized(subscription))
+                    ? subscription.getStatus()
+                    : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    @JsonProperty("requestReference")
+    public String getRequestReference() {
+        try {
+            return (subscription != null && org.hibernate.Hibernate.isInitialized(subscription))
+                    ? subscription.getRequestReference()
+                    : razorpayOrderId;
+        } catch (Exception e) {
+            return razorpayOrderId;
+        }
+    }
+
     @JsonProperty("transactionId")
     public String getTransactionId() {
         return transactionReference;
@@ -168,7 +226,8 @@ public class PaymentTransaction {
 
     @JsonProperty("hasInvoice")
     public Boolean getHasInvoice() {
-        return "SUCCESS".equalsIgnoreCase(status) && invoiceNumber != null && !invoiceNumber.isBlank();
+        return ("PAID".equalsIgnoreCase(status) || "SUCCESS".equalsIgnoreCase(status))
+                && invoiceNumber != null && !invoiceNumber.isBlank();
     }
 
     @JsonProperty("userName")

@@ -138,7 +138,7 @@ type EcosystemRoleTab = 'FOUNDER' | 'INVESTOR' | 'CUSTOMER' | 'GOVERNANCE';
                         <span class="status-badge status-verified">Admin Screened</span>
                       </div>
                       <div class="vb-surface p-3 d-flex justify-content-between align-items-center">
-                        <span class="small fw-semibold text-navy">Razorpay INR Subscriptions</span>
+                        <span class="small fw-semibold text-navy">INR GST Subscriptions</span>
                         <span class="status-badge status-active">GST Invoiced</span>
                       </div>
                       <div class="vb-surface p-3 d-flex justify-content-between align-items-center">
@@ -211,7 +211,7 @@ type EcosystemRoleTab = 'FOUNDER' | 'INVESTOR' | 'CUSTOMER' | 'GOVERNANCE';
                     <span class="badge-admin-tag badge rounded-pill px-2 py-1 mb-2" style="font-size: 0.72rem;">Admin &amp; Compliance</span>
                     <h3 class="fw-bold text-navy mb-2">Verification Governance &amp; Support Operations</h3>
                     <p class="text-slate mb-4">
-                      Dedicated verification desk for reviewing CIN/LLPIN, PAN, and DPIIT certificates, user and startup governance, Razorpay subscription oversight, and integrated support ticket resolution.
+                      Dedicated verification desk for reviewing CIN/LLPIN, PAN, and DPIIT certificates, user and startup governance, subscription &amp; billing oversight, and integrated support ticket resolution.
                     </p>
                     <a routerLink="/admin/login" class="btn btn-navy btn-sm">Admin Portal</a>
                   </div>
@@ -346,7 +346,7 @@ type EcosystemRoleTab = 'FOUNDER' | 'INVESTOR' | 'CUSTOMER' | 'GOVERNANCE';
               <div class="vb-surface p-4 h-100" style="background-color: var(--vb-surface-subtle);">
                 <div class="font-monospace text-gold fw-semibold small mb-2">03 / CAPITAL &amp; COMMERCE</div>
                 <h5 class="fw-bold text-navy mb-2">Close &amp; Scale</h5>
-                <p class="text-slate small mb-0">Schedule diligence calls, handle enterprise RFP demos, and manage Razorpay INR subscriptions with GST invoices.</p>
+                <p class="text-slate small mb-0">Schedule diligence calls, handle enterprise RFP demos, and manage INR subscriptions with GST invoices.</p>
               </div>
             </div>
           </div>

@@ -29,7 +29,7 @@ import { RouterModule } from '@angular/router';
                 <div class="col-sm-6">
                   <div class="vb-subtle-card border rounded-3 p-3">
                     <div class="fw-bold text-navy">INR Native</div>
-                    <div class="text-muted small">GST-ready Razorpay checkout &amp; invoicing</div>
+                    <div class="text-muted small">GST-ready subscription billing &amp; invoicing</div>
                   </div>
                 </div>
                 <div class="col-sm-6">

@@ -14,6 +14,8 @@ export interface User {
   city?: string;
   pincode?: string;
   companyName?: string;
+  gstin?: string;
+  businessAddress?: string;
   isVerified?: boolean;
   isActive?: boolean;
   createdAt?: string;

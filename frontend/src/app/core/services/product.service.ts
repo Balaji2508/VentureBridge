@@ -2,7 +2,13 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Product, ProductCreateRequest, CustomerEnquiry } from '../models/product.models';
+import {
+  Product,
+  ProductCreateRequest,
+  CustomerEnquiry,
+  ProcurementRfp,
+  ProcurementRfpCreateRequest
+} from '../models/product.models';
 
 interface ApiResponse<T> {
   success: boolean;
@@ -53,16 +59,38 @@ export class ProductService {
     return this.http.delete<ApiResponse<void>>(`${this.apiUrl}/founder/products/${id}`);
   }
 
-  submitCustomerEnquiry(productId: number, message: string, startupId?: number): Observable<ApiResponse<CustomerEnquiry>> {
+  submitCustomerEnquiry(
+    productId: number | null | undefined,
+    message: string,
+    startupId?: number | null,
+    subject?: string
+  ): Observable<ApiResponse<CustomerEnquiry>> {
     return this.http.post<ApiResponse<CustomerEnquiry>>(`${this.apiUrl}/customer/enquiries`, {
-      productId,
-      startupId,
+      productId: productId || null,
+      startupId: startupId || null,
+      subject,
       message
     });
   }
 
   getCustomerEnquiries(): Observable<ApiResponse<CustomerEnquiry[]>> {
     return this.http.get<ApiResponse<CustomerEnquiry[]>>(`${this.apiUrl}/customer/enquiries`);
+  }
+
+  getCustomerEnquiryDetail(id: number): Observable<ApiResponse<CustomerEnquiry>> {
+    return this.http.get<ApiResponse<CustomerEnquiry>>(`${this.apiUrl}/customer/enquiries/${id}`);
+  }
+
+  submitCustomerRfp(request: ProcurementRfpCreateRequest): Observable<ApiResponse<ProcurementRfp>> {
+    return this.http.post<ApiResponse<ProcurementRfp>>(`${this.apiUrl}/customer/procurement-queries`, request);
+  }
+
+  getCustomerRfps(): Observable<ApiResponse<ProcurementRfp[]>> {
+    return this.http.get<ApiResponse<ProcurementRfp[]>>(`${this.apiUrl}/customer/procurement-queries`);
+  }
+
+  getCustomerRfpDetail(id: number): Observable<ApiResponse<ProcurementRfp>> {
+    return this.http.get<ApiResponse<ProcurementRfp>>(`${this.apiUrl}/customer/procurement-queries/${id}`);
   }
 
   getFounderEnquiries(): Observable<ApiResponse<CustomerEnquiry[]>> {

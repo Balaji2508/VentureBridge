@@ -48,6 +48,16 @@ public class SubscriptionController {
         return ResponseEntity.ok(ApiResponse.ok(subscriptionService.getSubscriptionOverview(principal.getId(), startupId)));
     }
 
+    @PostMapping("/api/v1/founder/subscriptions/request")
+    @Operation(summary = "Submit a subscription request in PENDING_PAYMENT state awaiting manual payment verification")
+    public ResponseEntity<ApiResponse<SubscriptionService.SubscriptionRequestConfirmation>> submitSubscriptionRequest(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @RequestBody SubscriptionService.SubscriptionRequestInput request) {
+        SubscriptionService.SubscriptionRequestConfirmation confirmation =
+                subscriptionService.createSubscriptionRequest(principal.getId(), request);
+        return ResponseEntity.ok(ApiResponse.ok("Subscription request submitted cleanly (PENDING_PAYMENT)", confirmation));
+    }
+
     @PostMapping("/api/v1/founder/subscriptions/activate-free")
     @Operation(summary = "Confirm and activate a free-tier subscription plan without payment")
     public ResponseEntity<ApiResponse<Subscription>> activateFreeSubscription(
@@ -59,7 +69,7 @@ public class SubscriptionController {
     }
 
     @PostMapping("/api/v1/founder/subscriptions/upgrade")
-    @Operation(summary = "Upgrade / switch free subscription plan (paid plans require Razorpay verification)")
+    @Operation(summary = "Upgrade / switch free subscription plan (paid plans require payment confirmation)")
     public ResponseEntity<ApiResponse<Subscription>> upgradeSubscription(
             @AuthenticationPrincipal UserPrincipal principal,
             @RequestBody UpgradeRequest request) {

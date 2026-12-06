@@ -5,8 +5,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.venturebridge.modules.auth.AuthDto;
 import com.venturebridge.modules.auth.AuthService;
 import com.venturebridge.modules.idea.IdeaSubmissionStatus;
+import com.venturebridge.modules.payment.PaymentAuditLogRepository;
 import com.venturebridge.modules.payment.PaymentTransaction;
 import com.venturebridge.modules.payment.PaymentTransactionRepository;
+import com.venturebridge.modules.product.Product;
+import com.venturebridge.modules.product.ProductRepository;
 import com.venturebridge.modules.startup.Startup;
 import com.venturebridge.modules.startup.StartupDocumentRepository;
 import com.venturebridge.modules.startup.StartupRepository;
@@ -18,7 +21,6 @@ import com.venturebridge.modules.user.User;
 import com.venturebridge.modules.user.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
@@ -27,11 +29,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -58,10 +56,16 @@ class SecurityPaymentsAndPitchDeckTests {
     private StartupRepository startupRepository;
 
     @Autowired
+    private ProductRepository productRepository;
+
+    @Autowired
     private StartupDocumentRepository documentRepository;
 
     @Autowired
     private PaymentTransactionRepository paymentRepository;
+
+    @Autowired
+    private PaymentAuditLogRepository paymentAuditLogRepository;
 
     @Autowired
     private SubscriptionPlanRepository planRepository;
@@ -75,14 +79,8 @@ class SecurityPaymentsAndPitchDeckTests {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-    @Value("${app.razorpay.key-secret:}")
-    private String razorpayKeySecret;
-
-    @Value("${app.razorpay.webhook-secret:}")
-    private String razorpayWebhookSecret;
-
     @Test
-    void paymentVerificationRejectsSimulationAndHandlesWebhookIdempotently() throws Exception {
+    void manualSubscriptionRequestAndAdminPaymentConfirmationLifecycle() throws Exception {
         long ts = System.currentTimeMillis();
         String pwd = "PayTest#" + ts;
         String email = "pay.founder." + ts + "@venturebridge.in";
@@ -91,13 +89,34 @@ class SecurityPaymentsAndPitchDeckTests {
                 .phone("9876543219").role("FOUNDER").build());
         Long founderId = reg.getUser().getId();
         User founder = userRepository.findById(founderId).orElseThrow();
-        String token = reg.getAccessToken();
+        String founderToken = reg.getAccessToken();
+
+        // Admin user to verify Admin billing confirmation & user consolidation
+        Role adminRole = roleRepository.findByName(RoleName.ROLE_ADMIN)
+                .orElseGet(() -> roleRepository.save(Role.builder().name(RoleName.ROLE_ADMIN).build()));
+        User adminUser = userRepository.save(User.builder()
+                .email("pay.admin." + ts + "@venturebridge.in")
+                .password(passwordEncoder.encode(pwd))
+                .firstName("Billing").lastName("Admin")
+                .phone("9876543218")
+                .primaryRole("ROLE_ADMIN")
+                .isVerified(true)
+                .isActive(true)
+                .roles(java.util.Collections.singleton(adminRole))
+                .build());
+        String adminToken = objectMapper.readTree(
+                mockMvc.perform(post("/api/v1/auth/login")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"email\":\"" + adminUser.getEmail() + "\",\"password\":\"" + pwd + "\"}"))
+                        .andExpect(status().isOk())
+                        .andReturn().getResponse().getContentAsString()
+        ).path("data").path("accessToken").asText();
 
         Startup startup = startupRepository.save(Startup.builder()
                 .founder(founder)
-                .name("SecurePay Startup " + ts)
-                .slug("securepay-" + ts)
-                .shortDescription("Payment security verification test")
+                .name("ManualPay Startup " + ts)
+                .slug("manualpay-" + ts)
+                .shortDescription("Manual subscription lifecycle test")
                 .industry("FinTech")
                 .fundingStage("Seed")
                 .status("ACTIVE")
@@ -105,98 +124,211 @@ class SecurityPaymentsAndPitchDeckTests {
                 .build());
 
         try {
-            assertNotNull(razorpayKeySecret);
-            assertFalse(razorpayKeySecret.isBlank());
-
-            String orderId1 = "order_test_sec_" + ts;
-            paymentRepository.save(PaymentTransaction.builder()
-                    .user(founder).startup(startup)
-                    .transactionReference("VB-TXN-TEST-1-" + ts)
-                    .razorpayOrderId(orderId1)
-                    .baseAmount(new BigDecimal("999.00"))
-                    .taxAmount(new BigDecimal("179.82"))
-                    .amount(new BigDecimal("1178.82"))
-                    .status("PENDING")
-                    .planCode("GROWTH")
-                    .billingCycle("MONTHLY")
-                    .createdAt(LocalDateTime.now())
-                    .build());
-
-            // 1. Old sandbox backdoor signature & unverified signatures must be rejected (400)
-            mockMvc.perform(post("/api/v1/payments/verify")
-                            .header("Authorization", "Bearer " + token)
+            // 1. Founder submits 5-step upgrade request -> PENDING_PAYMENT & PENDING (never auto-activated)
+            MvcResult reqRes = mockMvc.perform(post("/api/v1/founder/subscriptions/request")
+                            .header("Authorization", "Bearer " + founderToken)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"razorpayOrderId\":\"" + orderId1 + "\",\"razorpayPaymentId\":\"pay_fake\",\"razorpaySignature\":\"sig_vb_sandbox_" + orderId1 + "\"}"))
-                    .andExpect(status().isBadRequest());
+                            .content("""
+                                {
+                                  "startupId": %d,
+                                  "planCode": "GROWTH",
+                                  "billingCycle": "MONTHLY",
+                                  "customerName": "Rohan Kapoor",
+                                  "customerEmail": "%s",
+                                  "customerPhone": "9876543219",
+                                  "gstin": "29ABCDE1234F1Z5",
+                                  "notes": "Bank NEFT planned"
+                                }
+                                """.formatted(startup.getId(), email)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.subscriptionStatus").value("PENDING_PAYMENT"))
+                    .andExpect(jsonPath("$.data.paymentStatus").value("PENDING"))
+                    .andReturn();
 
-            assertEquals("FAILED", paymentRepository.findByRazorpayOrderId(orderId1).orElseThrow().getStatus());
+            JsonNode reqData = objectMapper.readTree(reqRes.getResponse().getContentAsString()).path("data");
+            long txId = reqData.path("paymentTransactionId").asLong();
+            assertTrue(txId > 0);
+            assertTrue(reqData.path("requestReference").asText().startsWith("VB-REQ-"));
 
-            // Overview must NEVER expose pending payment UI state
+            // Overview shows pending request & NO active paid subscription yet
             mockMvc.perform(get("/api/v1/founder/subscriptions/overview")
                             .param("startupId", String.valueOf(startup.getId()))
-                            .header("Authorization", "Bearer " + token))
+                            .header("Authorization", "Bearer " + founderToken))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.data.hasPendingPayment").value(false))
+                    .andExpect(jsonPath("$.data.hasPendingPayment").value(true))
                     .andExpect(jsonPath("$.data.hasActiveSubscription").value(false));
 
-            // 2. Pending rows must not leak into user-facing /payments/history
-            String orderPending = "order_pending_hidden_" + ts;
-            paymentRepository.save(PaymentTransaction.builder()
-                    .user(founder).startup(startup)
-                    .transactionReference("VB-TXN-PEND-" + ts)
-                    .razorpayOrderId(orderPending)
-                    .baseAmount(new BigDecimal("999.00"))
-                    .taxAmount(new BigDecimal("179.82"))
-                    .amount(new BigDecimal("1178.82"))
-                    .status("PENDING")
-                    .planCode("GROWTH")
-                    .billingCycle("MONTHLY")
-                    .createdAt(LocalDateTime.now())
-                    .build());
-
-            MvcResult histRes = mockMvc.perform(get("/api/v1/payments/history")
-                            .param("startupId", String.valueOf(startup.getId()))
-                            .header("Authorization", "Bearer " + token))
-                    .andExpect(status().isOk())
-                    .andReturn();
-            JsonNode histArr = objectMapper.readTree(histRes.getResponse().getContentAsString()).path("data");
-            assertEquals(1, histArr.size());
-            assertEquals("FAILED", histArr.get(0).path("status").asText());
-
-            // 3. Valid HMAC webhook verification activates cleanly & duplicate webhook is idempotent
-            String webhookPayload = "{\"event\":\"payment.captured\",\"payload\":{\"payment\":{\"entity\":{\"id\":\"pay_wh_" + ts + "\",\"order_id\":\"" + orderPending + "\"}}}}";
-            String whSecret = (razorpayWebhookSecret != null && !razorpayWebhookSecret.isBlank()) ? razorpayWebhookSecret : razorpayKeySecret;
-            String whSig = hmacSha256(webhookPayload, whSecret);
-
-            // Forged webhook rejected
-            mockMvc.perform(post("/api/v1/payments/webhook")
-                            .header("X-Razorpay-Signature", "forged_sig")
+            // Founder cannot access admin payment confirmation
+            mockMvc.perform(post("/api/v1/admin/billing/payments/" + txId + "/confirm")
+                            .header("Authorization", "Bearer " + founderToken)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(webhookPayload))
+                            .content("{\"paymentMethod\":\"UPI\",\"externalReference\":\"UTR123456\"}"))
+                    .andExpect(status().isForbidden());
+
+            // Legacy payment verification endpoint does not simulate activation
+            mockMvc.perform(post("/api/v1/payments/verify")
+                            .header("Authorization", "Bearer " + founderToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"razorpayOrderId\":\"fake\",\"razorpayPaymentId\":\"pay_fake\",\"razorpaySignature\":\"sig_fake\"}"))
                     .andExpect(status().isBadRequest());
 
-            // Authentic webhook accepted -> marks SUCCESS & activates subscription
-            mockMvc.perform(post("/api/v1/payments/webhook")
-                            .header("X-Razorpay-Signature", whSig)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(webhookPayload))
+            // 2. Admin reviews pending requests & confirms payment -> PAID + ACTIVE subscription + audit log
+            mockMvc.perform(get("/api/v1/admin/billing/pending-requests")
+                            .header("Authorization", "Bearer " + adminToken))
                     .andExpect(status().isOk());
 
-            PaymentTransaction updated = paymentRepository.findByRazorpayOrderId(orderPending).orElseThrow();
-            assertEquals("SUCCESS", updated.getStatus());
-            assertNotNull(updated.getInvoiceNumber());
-
-            // Duplicate webhook call -> returns 200 idempotently, no duplicate tx/invoice
-            mockMvc.perform(post("/api/v1/payments/webhook")
-                            .header("X-Razorpay-Signature", whSig)
+            mockMvc.perform(post("/api/v1/admin/billing/payments/" + txId + "/confirm")
+                            .header("Authorization", "Bearer " + adminToken)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(webhookPayload))
+                            .content("""
+                                {
+                                  "paymentMethod": "NEFT",
+                                  "externalReference": "UTR-HDFC-%d",
+                                  "notes": "Verified against HDFC settlement"
+                                }
+                                """.formatted(ts)))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.data").value("Already processed"));
+                    .andExpect(jsonPath("$.data.status").value("PAID"));
 
-            assertEquals(2, paymentRepository.findByUserIdAndStartupIdOrderByIdDesc(founderId, startup.getId()).size());
+            PaymentTransaction updated = paymentRepository.findById(txId).orElseThrow();
+            assertEquals("PAID", updated.getStatus());
+            assertNotNull(updated.getInvoiceNumber());
+            assertFalse(paymentAuditLogRepository.findByPaymentTransactionIdOrderByCreatedAtDesc(txId).isEmpty());
+
+            // Overview now reflects active Growth subscription
+            mockMvc.perform(get("/api/v1/founder/subscriptions/overview")
+                            .param("startupId", String.valueOf(startup.getId()))
+                            .header("Authorization", "Bearer " + founderToken))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.hasActiveSubscription").value(true))
+                    .andExpect(jsonPath("$.data.hasPendingPayment").value(false));
+
+            // 3. Duplicate confirmation must be rejected (400)
+            mockMvc.perform(post("/api/v1/admin/billing/payments/" + txId + "/confirm")
+                            .header("Authorization", "Bearer " + adminToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"paymentMethod\":\"NEFT\",\"externalReference\":\"DUP\"}"))
+                    .andExpect(status().isBadRequest());
+
+            // 4. Consolidated Admin User Management lists & filters the founder
+            mockMvc.perform(get("/api/v1/admin/users")
+                            .param("role", "FOUNDER")
+                            .param("search", email)
+                            .header("Authorization", "Bearer " + adminToken))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.content[0].email").value(email));
         } finally {
             cleanupFounderAndStartup(founderId, startup.getId());
+            deleteUserOnly(adminUser.getId());
+        }
+    }
+
+    @Test
+    void customerEnquiryAndProcurementRfpEnforceIsolationAndMetadata() throws Exception {
+        long ts = System.currentTimeMillis();
+        String pwd = "CustTest#" + ts;
+
+        AuthDto.AuthResponse founderReg = authService.register(AuthDto.RegisterRequest.builder()
+                .email("enq.founder." + ts + "@venturebridge.in").password(pwd).firstName("Vikram").lastName("Mehta")
+                .phone("9876543230").role("FOUNDER").build());
+        AuthDto.AuthResponse custAReg = authService.register(AuthDto.RegisterRequest.builder()
+                .email("enq.custa." + ts + "@venturebridge.in").password(pwd).firstName("Ananya").lastName("Rao")
+                .phone("9876543231").role("CUSTOMER").build());
+        AuthDto.AuthResponse custBReg = authService.register(AuthDto.RegisterRequest.builder()
+                .email("enq.custb." + ts + "@venturebridge.in").password(pwd).firstName("Karan").lastName("Shah")
+                .phone("9876543232").role("CUSTOMER").build());
+
+        User founder = userRepository.findById(founderReg.getUser().getId()).orElseThrow();
+        Startup startup = startupRepository.save(Startup.builder()
+                .founder(founder)
+                .name("BharatCloud SaaS " + ts)
+                .slug("bharatcloud-" + ts)
+                .shortDescription("Enterprise compliance automation")
+                .industry("Enterprise SaaS")
+                .fundingStage("Series A")
+                .status("ACTIVE")
+                .isPublished(true)
+                .build());
+
+        Product product = productRepository.save(Product.builder()
+                .startup(startup)
+                .name("CompliancePulse Pro " + ts)
+                .description("Automated GST & DPDP compliance workflow engine")
+                .pricingModel("Subscription")
+                .startingPrice(new BigDecimal("19999.00"))
+                .isActive(true)
+                .build());
+
+        try {
+            // 1. Customer A submits product enquiry with subject
+            MvcResult enqPost = mockMvc.perform(post("/api/v1/customer/enquiries")
+                            .header("Authorization", "Bearer " + custAReg.getAccessToken())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                {
+                                  "startupId": %d,
+                                  "productId": %d,
+                                  "subject": "Enterprise SLA & SSO enquiry",
+                                  "message": "Need 100 enterprise seats with SAML SSO."
+                                }
+                                """.formatted(startup.getId(), product.getId())))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.startupName").value("BharatCloud SaaS " + ts))
+                    .andExpect(jsonPath("$.data.productName").value("CompliancePulse Pro " + ts))
+                    .andExpect(jsonPath("$.data.subject").value("Enterprise SLA & SSO enquiry"))
+                    .andReturn();
+            long enqId = objectMapper.readTree(enqPost.getResponse().getContentAsString()).path("data").path("id").asLong();
+
+            // Customer A list returns eager startup/product names (never fallback strings)
+            mockMvc.perform(get("/api/v1/customer/enquiries")
+                            .header("Authorization", "Bearer " + custAReg.getAccessToken()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data[0].startupName").value("BharatCloud SaaS " + ts))
+                    .andExpect(jsonPath("$.data[0].productName").value("CompliancePulse Pro " + ts));
+
+            // Customer B cannot read Customer A's enquiry (403)
+            mockMvc.perform(get("/api/v1/customer/enquiries/" + enqId)
+                            .header("Authorization", "Bearer " + custBReg.getAccessToken()))
+                    .andExpect(status().isForbidden());
+
+            // 2. Customer A publishes RFP & Customer B is isolated (403)
+            MvcResult rfpPost = mockMvc.perform(post("/api/v1/customer/procurement-queries")
+                            .header("Authorization", "Bearer " + custAReg.getAccessToken())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                {
+                                  "subject": "Pan-India GST Reconciliation RFP",
+                                  "category": "ENTERPRISE_SAAS",
+                                  "startupId": %d,
+                                  "productId": %d,
+                                  "description": "Looking for multi-GSTIN automated filing integration.",
+                                  "quantity": "150 branches",
+                                  "budgetInr": 650000,
+                                  "timeline": "45 days"
+                                }
+                                """.formatted(startup.getId(), product.getId())))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.subject").value("Pan-India GST Reconciliation RFP"))
+                    .andExpect(jsonPath("$.data.startupName").value("BharatCloud SaaS " + ts))
+                    .andReturn();
+            long rfpId = objectMapper.readTree(rfpPost.getResponse().getContentAsString()).path("data").path("id").asLong();
+
+            mockMvc.perform(get("/api/v1/customer/procurement-queries")
+                            .header("Authorization", "Bearer " + custAReg.getAccessToken()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data[0].id").value(rfpId));
+
+            mockMvc.perform(get("/api/v1/customer/procurement-queries/" + rfpId)
+                            .header("Authorization", "Bearer " + custBReg.getAccessToken()))
+                    .andExpect(status().isForbidden());
+        } finally {
+            jdbcTemplate.update("DELETE FROM procurement_queries WHERE customer_id IN (?, ?)",
+                    custAReg.getUser().getId(), custBReg.getUser().getId());
+            jdbcTemplate.update("DELETE FROM enquiries WHERE sender_id IN (?, ?)",
+                    custAReg.getUser().getId(), custBReg.getUser().getId());
+            cleanupFounderAndStartup(founderReg.getUser().getId(), startup.getId());
+            deleteUserOnly(custAReg.getUser().getId());
+            deleteUserOnly(custBReg.getUser().getId());
         }
     }
 
@@ -357,8 +489,10 @@ class SecurityPaymentsAndPitchDeckTests {
 
     private void cleanupFounderAndStartup(Long founderId, Long startupId) {
         if (startupId != null) {
+            jdbcTemplate.update("DELETE FROM payment_audit_logs WHERE payment_transaction_id IN (SELECT id FROM payment_transactions WHERE startup_id = ?)", startupId);
             jdbcTemplate.update("DELETE FROM pitch_deck_access_logs WHERE startup_id = ?", startupId);
             jdbcTemplate.update("DELETE FROM pitch_requests WHERE startup_id = ?", startupId);
+            jdbcTemplate.update("DELETE FROM products WHERE startup_id = ?", startupId);
             jdbcTemplate.update("DELETE FROM payment_transactions WHERE startup_id = ?", startupId);
             jdbcTemplate.update("DELETE FROM subscriptions WHERE startup_id = ?", startupId);
             jdbcTemplate.update("DELETE FROM startup_documents WHERE startup_id = ?", startupId);
@@ -369,6 +503,7 @@ class SecurityPaymentsAndPitchDeckTests {
 
     private void deleteUserOnly(Long userId) {
         if (userId == null) return;
+        jdbcTemplate.update("DELETE FROM payment_audit_logs WHERE actor_user_id = ?", userId);
         jdbcTemplate.update("DELETE FROM notifications WHERE user_id = ?", userId);
         jdbcTemplate.update("DELETE FROM refresh_tokens WHERE user_id = ?", userId);
         jdbcTemplate.update("DELETE FROM founder_profiles WHERE user_id = ?", userId);
@@ -376,18 +511,5 @@ class SecurityPaymentsAndPitchDeckTests {
         jdbcTemplate.update("DELETE FROM customer_profiles WHERE user_id = ?", userId);
         jdbcTemplate.update("DELETE FROM user_roles WHERE user_id = ?", userId);
         jdbcTemplate.update("DELETE FROM users WHERE id = ?", userId);
-    }
-
-    private String hmacSha256(String payload, String secret) throws Exception {
-        Mac sha256Hmac = Mac.getInstance("HmacSHA256");
-        sha256Hmac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-        byte[] hash = sha256Hmac.doFinal(payload.getBytes(StandardCharsets.UTF_8));
-        StringBuilder sb = new StringBuilder();
-        for (byte b : hash) {
-            String hex = Integer.toHexString(0xff & b);
-            if (hex.length() == 1) sb.append('0');
-            sb.append(hex);
-        }
-        return sb.toString();
     }
 }

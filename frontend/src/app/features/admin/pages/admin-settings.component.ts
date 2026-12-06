@@ -43,21 +43,14 @@ import { FormsModule } from '@angular/forms';
           </div>
 
           <div class="vb-surface p-4 mb-4">
-            <h5 class="fw-semibold text-navy mb-3">Razorpay Gateway Integration (India)</h5>
+            <h5 class="fw-semibold text-navy mb-3">Billing &amp; GST Configuration (India)</h5>
 
             <div class="d-flex justify-content-between align-items-center py-3 border-bottom">
               <div>
-                <strong class="text-navy small d-block">Razorpay Environment Mode</strong>
-                <small class="text-slate">Switch between Test Sandbox and Live Production payments in INR (₹).</small>
+                <strong class="text-navy small d-block">Manual Payment Verification Mode</strong>
+                <small class="text-slate">Subscription upgrade requests remain PENDING_PAYMENT until manually verified by Admin in Billing &amp; Subscriptions.</small>
               </div>
-              <div class="vb-segmented">
-                <button type="button" [class.active]="isTestMode" (click)="isTestMode = true">
-                  Test Sandbox
-                </button>
-                <button type="button" [class.active]="!isTestMode" (click)="isTestMode = false">
-                  Live Production
-                </button>
-              </div>
+              <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 small">Active</span>
             </div>
 
             <div class="py-3 border-bottom">
@@ -98,16 +91,16 @@ import { FormsModule } from '@angular/forms';
               <strong class="text-success font-mono">Healthy (200 OK)</strong>
             </div>
             <div class="p-3 vb-subtle-card rounded-3 mb-2 small d-flex justify-content-between">
-              <span>MySQL 8 InnoDB</span>
+              <span>PostgreSQL / Flyway</span>
               <strong class="text-success">● Connected</strong>
             </div>
-            <div class="p-3 bg-light rounded-3 mb-2 small d-flex justify-content-between">
+            <div class="p-3 vb-subtle-card rounded-3 mb-2 small d-flex justify-content-between">
               <span>WebSocket Broker</span>
               <strong class="text-success">● Running</strong>
             </div>
-            <div class="p-3 bg-light rounded-3 small d-flex justify-content-between">
-              <span>Razorpay Client</span>
-              <strong class="text-gold">● Test Mode</strong>
+            <div class="p-3 vb-subtle-card rounded-3 small d-flex justify-content-between">
+              <span>Billing Mode</span>
+              <strong class="text-gold">● Manual Verification</strong>
             </div>
           </div>
         </div>

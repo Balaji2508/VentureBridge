@@ -123,7 +123,10 @@ public class CustomerController {
                 .sender(sender)
                 .startup(startup)
                 .product(product)
-                .message(request.getMessage())
+                .subject(request.getSubject() != null && !request.getSubject().isBlank()
+                        ? request.getSubject().trim()
+                        : (product != null ? "Product Enquiry: " + product.getName() : "Vendor Enquiry: " + startup.getName()))
+                .message(request.getMessage().trim())
                 .contactEmail(request.getContactEmail() != null ? request.getContactEmail() : sender.getEmail())
                 .phone(request.getPhone() != null ? request.getPhone() : sender.getPhone())
                 .status("NEW")
@@ -147,12 +150,28 @@ public class CustomerController {
 
     @GetMapping("/api/v1/customer/enquiries")
     @Operation(summary = "Get list of enquiries sent by this customer")
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public ResponseEntity<ApiResponse<List<Enquiry>>> getSentEnquiries(@AuthenticationPrincipal UserPrincipal principal) {
         return ResponseEntity.ok(ApiResponse.ok(enquiryRepository.findBySenderIdOrderByCreatedAtDesc(principal.getId())));
     }
 
+    @GetMapping("/api/v1/customer/enquiries/{id}")
+    @Operation(summary = "Get single enquiry details belonging to this customer")
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public ResponseEntity<ApiResponse<Enquiry>> getSentEnquiryDetail(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long id) {
+        Enquiry enquiry = enquiryRepository.findWithDetailsById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Enquiry", "id", id));
+        if (!enquiry.getSender().getId().equals(principal.getId())) {
+            throw new org.springframework.security.access.AccessDeniedException("You do not have permission to view this enquiry.");
+        }
+        return ResponseEntity.ok(ApiResponse.ok(enquiry));
+    }
+
     @GetMapping("/api/v1/founder/customer-enquiries")
     @Operation(summary = "Get list of customer enquiries received by founder")
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public ResponseEntity<ApiResponse<List<Enquiry>>> getReceivedEnquiries(@AuthenticationPrincipal UserPrincipal principal) {
         return ResponseEntity.ok(ApiResponse.ok(enquiryRepository.findByStartupFounderIdOrderByCreatedAtDesc(principal.getId())));
     }
@@ -179,6 +198,8 @@ public class CustomerController {
         private Long startupId;
 
         private Long productId;
+
+        private String subject;
 
         @NotBlank(message = "Message is required")
         private String message;

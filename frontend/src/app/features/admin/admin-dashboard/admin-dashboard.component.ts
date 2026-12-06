@@ -220,7 +220,7 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
                   <div class="p-3 rounded-3 vb-subtle-card">
                     <span class="text-muted d-block">Enterprise Enquiries</span>
                     <strong class="fs-4 text-navy font-mono">{{ stats()?.totalEnquiries || 0 }}</strong>
-                    <a routerLink="/admin/payments" class="d-block text-gold text-decoration-none mt-1">Payment Ledger →</a>
+                    <a routerLink="/admin/billing" class="d-block text-gold text-decoration-none mt-1">Billing &amp; Ledger →</a>
                   </div>
                 </div>
               </div>
@@ -249,7 +249,7 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
                 class="btn btn-sm rounded-pill px-3 fw-semibold"
                 [ngClass]="activeQueueTab() === 'payments' ? 'btn-navy' : 'btn-light border-0 text-slate'"
                 (click)="activeQueueTab.set('payments')">
-                Razorpay Ledger ({{ payments().length }})
+                Billing Ledger ({{ payments().length }})
               </button>
               <button
                 type="button"
@@ -347,11 +347,11 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
             </div>
           }
 
-          <!-- Razorpay Payments Queue -->
+          <!-- Billing Payments Queue -->
           @if (activeQueueTab() === 'payments') {
             @if (payments().length === 0) {
               <div class="vb-empty-state p-4 text-center">
-                <p class="text-slate small mb-0">No Razorpay payment records logged yet.</p>
+                <p class="text-slate small mb-0">No billing payment records logged yet.</p>
               </div>
             } @else {
               <div class="table-responsive">

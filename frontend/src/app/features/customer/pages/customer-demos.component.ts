@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AppointmentService } from '../../../core/services/appointment.service';
 import { StartupService } from '../../../core/services/startup.service';
 import { ProductService } from '../../../core/services/product.service';
@@ -56,6 +56,158 @@ type FilterTab = 'ALL' | 'UPCOMING' | 'PENDING' | 'CONFIRMED' | 'PAST';
           Showing <strong class="font-mono text-navy">{{ filteredDemos().length }}</strong> session{{ filteredDemos().length === 1 ? '' : 's' }}
         </div>
       </div>
+
+      <!-- INLINE PRE-SELECTED / BOOK DEMO PANEL -->
+      @if (showBookingModal()) {
+        <div class="vb-surface p-4 mb-4 border" style="border-color: var(--vb-accent-border) !important;">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 pb-3 mb-3 border-bottom" style="border-color: var(--border-color) !important;">
+            <div>
+              <span class="vb-eyebrow">Schedule Demonstration</span>
+              <h5 class="fw-bold text-navy mb-0">Request Product Demo or Meeting</h5>
+              <p class="text-slate small mb-0">
+                @if (startupLockedFromLink()) {
+                  Startup preselected from catalog — confirm your preferred date, time slot (IST), and requirements.
+                } @else {
+                  Select a verified startup, preferred date, time slot (IST), and meeting scope.
+                }
+              </p>
+            </div>
+            <button type="button" class="btn-close" aria-label="Close" (click)="closeBookingModal()"></button>
+          </div>
+
+          @if (bookingSuccess()) {
+            <div class="alert alert-success rounded-3 border-0 py-3">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                  <h6 class="fw-bold mb-1">Demo Request Submitted!</h6>
+                  <p class="small mb-0">Your meeting request has been saved and the founder has been notified.</p>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" (click)="closeBookingModal()">
+                  Done
+                </button>
+              </div>
+            </div>
+          } @else {
+            @if (bookingError()) {
+              <div class="alert alert-danger rounded-3 py-2 px-3 small mb-3">
+                {{ bookingError() }}
+              </div>
+            }
+
+            <form (ngSubmit)="submitBooking()">
+              <div class="row g-3 mb-3">
+                <!-- Startup (Preselected when navigated via Book Demo) -->
+                <div class="col-md-6">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label small fw-semibold text-navy mb-0">
+                      Startup / Vendor <span class="text-danger">*</span>
+                    </label>
+                    @if (startupLockedFromLink()) {
+                      <button
+                        type="button"
+                        class="btn btn-link btn-sm p-0 text-decoration-none small"
+                        (click)="unlockStartupSelection()">
+                        Change Startup
+                      </button>
+                    }
+                  </div>
+
+                  @if (startupLockedFromLink()) {
+                    <div class="p-2 px-3 rounded-3 vb-subtle-card border d-flex align-items-center justify-content-between">
+                      <div>
+                        <div class="fw-semibold text-navy small">{{ preselectedStartupDisplay() }}</div>
+                        <div class="text-muted" style="font-size: 0.72rem;">Preselected startup vendor</div>
+                      </div>
+                      <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Selected</span>
+                    </div>
+                  } @else {
+                    <select
+                      class="form-select rounded-3"
+                      [(ngModel)]="bookStartupId"
+                      name="startupId"
+                      (change)="onStartupChange()"
+                      required>
+                      <option [ngValue]="null">-- Select Active Startup --</option>
+                      @for (st of eligibleStartups(); track st.id) {
+                        <option [ngValue]="st.id">{{ st.name }} ({{ st.industry || 'Tech' }})</option>
+                      }
+                    </select>
+                  }
+                </div>
+
+                <!-- Product / Offering -->
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold text-navy">Product / Offering (Optional)</label>
+                  <select class="form-select rounded-3" [(ngModel)]="bookProductId" name="productId">
+                    <option [ngValue]="null">-- General Startup Walkthrough --</option>
+                    @for (p of filteredProducts(); track p.id) {
+                      <option [ngValue]="p.id">{{ p.name }}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold text-navy">Meeting Purpose <span class="text-danger">*</span></label>
+                  <select class="form-select rounded-3" [(ngModel)]="bookPurpose" name="purpose">
+                    <option value="PRODUCT_DEMO">Live Product Demonstration (45 min)</option>
+                    <option value="PITCH_MEETING">Founder Architecture Overview (30 min)</option>
+                    <option value="PARTNERSHIP_DISCUSSION">Enterprise Procurement &amp; SLA (45 min)</option>
+                    <option value="DUE_DILIGENCE">Security &amp; Compliance Diligence (60 min)</option>
+                  </select>
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold text-navy">Preferred Date <span class="text-danger">*</span></label>
+                  <input
+                    type="date"
+                    class="form-control rounded-3"
+                    [(ngModel)]="bookDate"
+                    name="bookDate"
+                    [min]="minDate"
+                    required />
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold text-navy">Time Slot (IST) <span class="text-danger">*</span></label>
+                  <select class="form-select rounded-3" [(ngModel)]="bookTimeSlot" name="bookTimeSlot" required>
+                    @for (slot of timeSlots; track slot.value) {
+                      <option [value]="slot.value">{{ slot.label }}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label small fw-semibold text-navy">Requirements / Notes for the Founder</label>
+                <textarea
+                  rows="3"
+                  class="form-control rounded-3"
+                  [(ngModel)]="bookNotes"
+                  name="notes"
+                  placeholder="Share your company context, integrations to preview, compliance needs, or team size..."></textarea>
+              </div>
+
+              <div class="d-flex justify-content-end gap-2 pt-2">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" (click)="closeBookingModal()">
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  class="btn btn-gold rounded-pill px-4 fw-semibold"
+                  [disabled]="(!bookStartupId && !bookHostFounderId) || !bookDate || !bookTimeSlot || isSubmitting()">
+                  @if (isSubmitting()) {
+                    <span class="spinner-border spinner-border-sm me-1" role="status"></span> Submitting...
+                  } @else {
+                    Confirm Demo Request
+                  }
+                </button>
+              </div>
+            </form>
+          }
+        </div>
+      }
 
       <!-- Content Area -->
       @if (isLoading()) {
@@ -166,122 +318,6 @@ type FilterTab = 'ALL' | 'UPCOMING' | 'PENDING' | 'CONFIRMED' | 'PAST';
               </div>
             </div>
           }
-        </div>
-      }
-
-      <!-- BOOKING MODAL -->
-      @if (showBookingModal()) {
-        <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(16, 29, 54, 0.65); backdrop-filter: blur(2px);">
-          <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content border-0 shadow-lg rounded-4 vb-dash-card">
-
-              <div class="modal-header border-bottom px-4 pt-4 pb-3" style="border-color: var(--border-color) !important;">
-                <h5 class="modal-title fw-bold text-navy">Schedule Meeting / Request Product Demo</h5>
-                <button type="button" class="btn-close" (click)="closeBookingModal()"></button>
-              </div>
-
-              <div class="modal-body p-4">
-                @if (bookingSuccess()) {
-                  <div class="alert alert-success rounded-3 border-0 py-3 text-center">
-                    <div class="fs-3 mb-1">✓</div>
-                    <h5 class="fw-bold">Meeting Request Submitted!</h5>
-                    <p class="small mb-0">The founder has been notified. You can track confirmation status directly in this dashboard.</p>
-                  </div>
-                } @else {
-                  @if (bookingError()) {
-                    <div class="alert alert-danger rounded-3 py-2 px-3 small mb-3">
-                      {{ bookingError() }}
-                    </div>
-                  }
-
-                  <form (ngSubmit)="submitBooking()">
-                    <div class="row g-3 mb-3">
-                      <!-- Select Startup -->
-                      <div class="col-md-6">
-                        <label class="form-label small fw-semibold text-navy">Startup / Vendor <span class="text-danger">*</span></label>
-                        <select
-                          class="form-select rounded-3"
-                          [(ngModel)]="bookStartupId"
-                          name="startupId"
-                          (change)="onStartupChange()"
-                          required>
-                          <option [ngValue]="null">-- Select Verified Startup --</option>
-                          @for (st of availableStartups(); track st.id) {
-                            <option [value]="st.id">{{ st.name }} ({{ st.industry || 'Tech' }})</option>
-                          }
-                        </select>
-                      </div>
-
-                      <!-- Select Product (Optional) -->
-                      <div class="col-md-6">
-                        <label class="form-label small fw-semibold text-navy">Product / Offering (Optional)</label>
-                        <select class="form-select rounded-3" [(ngModel)]="bookProductId" name="productId">
-                          <option [ngValue]="null">-- General Startup Walkthrough --</option>
-                          @for (p of filteredProducts(); track p.id) {
-                            <option [value]="p.id">{{ p.name }}</option>
-                          }
-                        </select>
-                      </div>
-                    </div>
-
-                    <div class="row g-3 mb-3">
-                      <!-- Purpose -->
-                      <div class="col-md-6">
-                        <label class="form-label small fw-semibold text-navy">Meeting Purpose <span class="text-danger">*</span></label>
-                        <select class="form-select rounded-3" [(ngModel)]="bookPurpose" name="purpose">
-                          <option value="PRODUCT_DEMO">Live Product Demonstration (45 min)</option>
-                          <option value="PITCH_MEETING">Founder Pitch & Architecture Overview (30 min)</option>
-                          <option value="PARTNERSHIP_DISCUSSION">Enterprise Procurement & Custom SLA (45 min)</option>
-                          <option value="DUE_DILIGENCE">Security & Compliance Diligence (60 min)</option>
-                        </select>
-                      </div>
-
-                      <!-- Date & Time -->
-                      <div class="col-md-6">
-                        <label class="form-label small fw-semibold text-navy">Date & Time (IST) <span class="text-danger">*</span></label>
-                        <input
-                          type="datetime-local"
-                          class="form-control rounded-3"
-                          [(ngModel)]="bookDateTime"
-                          name="dateTime"
-                          [min]="minDateTime"
-                          required />
-                        <div class="form-text small" style="font-size: 0.72rem;">Indian Standard Time (IST). Past dates are prevented.</div>
-                      </div>
-                    </div>
-
-                    <!-- Meeting Notes -->
-                    <div class="mb-3">
-                      <label class="form-label small fw-semibold text-navy">Requirements / Questions for the Founder</label>
-                      <textarea
-                        rows="3"
-                        class="form-control rounded-3"
-                        [(ngModel)]="bookNotes"
-                        name="notes"
-                        placeholder="Share your company context, specific integrations you wish to see, or attendee counts..."></textarea>
-                    </div>
-
-                    <div class="d-flex justify-content-end gap-2 pt-2">
-                      <button type="button" class="btn btn-outline-secondary rounded-pill px-4" (click)="closeBookingModal()">
-                        Cancel
-                      </button>
-                      <button
-                        type="submit"
-                        class="btn btn-gold rounded-pill px-4 fw-semibold"
-                        [disabled]="!bookStartupId || !bookDateTime || isSubmitting()">
-                        @if (isSubmitting()) {
-                          <span class="spinner-border spinner-border-sm me-1" role="status"></span> Submitting...
-                        } @else {
-                          Confirm Request
-                        }
-                      </button>
-                    </div>
-                  </form>
-                }
-              </div>
-
-            </div>
-          </div>
         </div>
       }
 
@@ -403,6 +439,8 @@ export class CustomerDemosComponent implements OnInit {
   private appointmentService = inject(AppointmentService);
   private startupService = inject(StartupService);
   private productService = inject(ProductService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
 
   allDemos = signal<Appointment[]>([]);
   availableStartups = signal<Startup[]>([]);
@@ -412,16 +450,29 @@ export class CustomerDemosComponent implements OnInit {
   isSubmitting = signal(false);
   activeTab = signal<FilterTab>('ALL');
 
-  // Booking Modal State
+  // Booking Panel State
   showBookingModal = signal(false);
+  startupLockedFromLink = signal(false);
   bookingSuccess = signal(false);
   bookingError = signal<string | null>(null);
   bookStartupId: number | null = null;
   bookProductId: number | null = null;
+  bookHostFounderId: number | null = null;
+  bookCustomStartupName = '';
   bookPurpose = 'PRODUCT_DEMO';
-  bookDateTime = '';
+  bookDate = '';
+  bookTimeSlot = '11:30';
   bookNotes = '';
+  minDate = '';
   minDateTime = '';
+
+  readonly timeSlots = [
+    { value: '10:00', label: '10:00 AM IST' },
+    { value: '11:30', label: '11:30 AM IST' },
+    { value: '14:00', label: '02:00 PM IST' },
+    { value: '15:30', label: '03:30 PM IST' },
+    { value: '17:00', label: '05:00 PM IST' }
+  ];
 
   // Reschedule State
   activeRescheduleDemo = signal<Appointment | null>(null);
@@ -432,6 +483,20 @@ export class CustomerDemosComponent implements OnInit {
   // Cancel State
   activeCancelDemo = signal<Appointment | null>(null);
   cancelReason = 'Cancelled by customer';
+
+  eligibleStartups = computed(() =>
+    this.availableStartups().filter(s => s.status !== 'INACTIVE')
+  );
+
+  preselectedStartupDisplay = computed(() => {
+    if (this.bookStartupId) {
+      const matched = this.availableStartups().find(s => s.id === Number(this.bookStartupId));
+      if (matched) {
+        return `${matched.name}${matched.industry ? ' (' + matched.industry + ')' : ''}`;
+      }
+    }
+    return this.bookCustomStartupName || `Startup #${this.bookStartupId || ''}`;
+  });
 
   filteredProducts = computed(() => {
     if (!this.bookStartupId) return this.availableProducts();
@@ -482,13 +547,28 @@ export class CustomerDemosComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    const now = new Date();
+    this.minDate = now.toISOString().slice(0, 10);
+    this.minDateTime = now.toISOString().slice(0, 16);
     const tomorrow = new Date(Date.now() + 86400000);
-    tomorrow.setHours(11, 0, 0, 0);
-    this.minDateTime = new Date().toISOString().slice(0, 16);
-    this.bookDateTime = tomorrow.toISOString().slice(0, 16);
+    this.bookDate = tomorrow.toISOString().slice(0, 10);
 
     this.loadDemos();
     this.loadMetadata();
+
+    this.route.queryParamMap.subscribe(params => {
+      const startupIdRaw = params.get('startupId');
+      const productIdRaw = params.get('productId');
+      const founderIdRaw = params.get('founderId');
+      const startupNameRaw = params.get('startupName') || '';
+      const shouldOpen = params.get('schedule') === '1' || !!startupIdRaw || !!productIdRaw || !!founderIdRaw;
+      if (shouldOpen) {
+        const sId = startupIdRaw && Number(startupIdRaw) > 0 ? Number(startupIdRaw) : undefined;
+        const pId = productIdRaw && Number(productIdRaw) > 0 ? Number(productIdRaw) : undefined;
+        const fId = founderIdRaw && Number(founderIdRaw) > 0 ? Number(founderIdRaw) : undefined;
+        this.openBookingModal(sId, pId, fId, startupNameRaw);
+      }
+    });
   }
 
   loadDemos(): void {
@@ -508,7 +588,14 @@ export class CustomerDemosComponent implements OnInit {
     this.startupService.getPublicStartups().subscribe({
       next: (res: any) => {
         if (res.success && res.data) {
-          this.availableStartups.set(res.data.content || res.data);
+          const startups: Startup[] = res.data.content || res.data;
+          this.availableStartups.set(startups);
+          if (!this.bookStartupId && this.bookHostFounderId) {
+            const matched = startups.find(s => s.founderId === this.bookHostFounderId && s.status !== 'INACTIVE');
+            if (matched) {
+              this.bookStartupId = matched.id;
+            }
+          }
         }
       }
     });
@@ -516,62 +603,111 @@ export class CustomerDemosComponent implements OnInit {
     this.productService.getPublicProducts().subscribe({
       next: (res: any) => {
         if (res.success && res.data) {
-          this.availableProducts.set(res.data.content || res.data);
+          const products: Product[] = res.data.content || res.data;
+          this.availableProducts.set(products);
+          if (!this.bookStartupId && this.bookProductId) {
+            const prod = products.find(p => p.id === this.bookProductId);
+            if (prod?.startupId) {
+              this.bookStartupId = prod.startupId;
+            }
+          }
         }
       }
     });
   }
 
-  openBookingModal(preselectedStartupId?: number, preselectedProductId?: number): void {
+  openBookingModal(
+    preselectedStartupId?: number,
+    preselectedProductId?: number,
+    preselectedFounderId?: number,
+    preselectedStartupName?: string
+  ): void {
     this.bookingSuccess.set(false);
     this.bookingError.set(null);
     this.bookStartupId = preselectedStartupId || null;
     this.bookProductId = preselectedProductId || null;
+    this.bookHostFounderId = preselectedFounderId || null;
+    this.bookCustomStartupName = preselectedStartupName || '';
+    this.startupLockedFromLink.set(!!(preselectedStartupId || preselectedFounderId || preselectedStartupName));
     this.bookPurpose = 'PRODUCT_DEMO';
+    this.bookTimeSlot = '11:30';
     this.bookNotes = '';
 
     const tomorrow = new Date(Date.now() + 86400000);
-    tomorrow.setHours(11, 0, 0, 0);
-    this.bookDateTime = tomorrow.toISOString().slice(0, 16);
+    this.bookDate = tomorrow.toISOString().slice(0, 10);
     this.showBookingModal.set(true);
+  }
+
+  unlockStartupSelection(): void {
+    this.startupLockedFromLink.set(false);
+    this.bookHostFounderId = null;
+    this.bookCustomStartupName = '';
   }
 
   closeBookingModal(): void {
     this.showBookingModal.set(false);
+    this.startupLockedFromLink.set(false);
+    this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
   }
 
   onStartupChange(): void {
     this.bookProductId = null;
+    this.bookHostFounderId = null;
   }
 
   submitBooking(): void {
-    if (!this.bookStartupId || !this.bookDateTime) return;
-    this.isSubmitting.set(true);
-    this.bookingError.set(null);
+    if ((!this.bookStartupId && !this.bookHostFounderId) || !this.bookDate || !this.bookTimeSlot) {
+      this.bookingError.set('Please choose a startup, preferred date, and IST time slot.');
+      return;
+    }
+
+    const scheduledIsoLocal = `${this.bookDate}T${this.bookTimeSlot}:00`;
+    const scheduledDate = new Date(`${this.bookDate}T${this.bookTimeSlot}:00+05:30`);
+    if (isNaN(scheduledDate.getTime()) || scheduledDate <= new Date()) {
+      this.bookingError.set('Please select a future date and time slot in IST.');
+      return;
+    }
 
     const st = this.availableStartups().find(s => s.id === Number(this.bookStartupId));
     const pr = this.availableProducts().find(p => p.id === Number(this.bookProductId));
+    const resolvedHostId = st?.founderId || pr?.founderId || this.bookHostFounderId || undefined;
+
+    const duplicate = this.allDemos().some(d => {
+      if (d.status === 'CANCELLED' || d.status === 'REJECTED') return false;
+      const sameTarget = (this.bookStartupId && d.startupId === Number(this.bookStartupId))
+        || (resolvedHostId && d.hostUserId === resolvedHostId);
+      if (!sameTarget) return false;
+      const existingDt = new Date(d.startTime || d.scheduledTime || '');
+      return !isNaN(existingDt.getTime()) && Math.abs(existingDt.getTime() - scheduledDate.getTime()) < 60000;
+    });
+    if (duplicate) {
+      this.bookingError.set('You already have an active demo request for this startup at the selected slot.');
+      return;
+    }
+
+    this.isSubmitting.set(true);
+    this.bookingError.set(null);
+
+    const startupLabel = st?.name || this.bookCustomStartupName || 'Startup';
 
     this.appointmentService.createAppointment({
-      hostUserId: st?.founderId,
-      recipientId: st?.founderId,
-      startupId: Number(this.bookStartupId),
+      hostUserId: resolvedHostId,
+      recipientId: resolvedHostId,
+      startupId: this.bookStartupId ? Number(this.bookStartupId) : undefined,
       productId: this.bookProductId ? Number(this.bookProductId) : undefined,
-      title: pr ? `Demo: ${pr.name}` : `Meeting: ${st?.name || 'Startup'}`,
+      title: pr ? `Demo: ${pr.name} (${startupLabel})` : `Demo: ${startupLabel}`,
       appointmentType: this.bookPurpose as any,
       meetingType: this.bookPurpose,
-      scheduledTime: new Date(this.bookDateTime).toISOString(),
-      durationMinutes: this.bookPurpose === 'DUE_DILIGENCE' ? 60 : 45,
-      notes: this.bookNotes || 'Enterprise product demonstration & discussion'
+      startTime: scheduledIsoLocal,
+      scheduledTime: scheduledDate.toISOString(),
+      durationMinutes: this.bookPurpose === 'DUE_DILIGENCE' ? 60 : (this.bookPurpose === 'PITCH_MEETING' ? 30 : 45),
+      notes: this.bookNotes.trim() || 'Enterprise product demonstration & discussion'
     }).subscribe({
       next: (res) => {
         this.isSubmitting.set(false);
         if (res.success) {
           this.bookingSuccess.set(true);
-          setTimeout(() => {
-            this.closeBookingModal();
-            this.loadDemos();
-          }, 1400);
+          this.loadDemos();
         }
       },
       error: (err) => {

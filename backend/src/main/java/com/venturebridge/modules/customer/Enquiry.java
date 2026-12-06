@@ -37,6 +37,9 @@ public class Enquiry extends DateAudit {
     @com.fasterxml.jackson.annotation.JsonIgnore
     private Startup startup;
 
+    @Column(length = 200)
+    private String subject;
+
     @Column(columnDefinition = "TEXT", nullable = false)
     private String message;
 
@@ -48,7 +51,12 @@ public class Enquiry extends DateAudit {
 
     @Builder.Default
     @Column(length = 30)
-    private String status = "NEW"; // NEW, IN_PROGRESS, RESOLVED, CLOSED
+    private String status = "NEW"; // NEW, IN_PROGRESS, REPLIED, RESOLVED, CLOSED
+
+    @com.fasterxml.jackson.annotation.JsonProperty("customerId")
+    public Long getCustomerId() {
+        return sender != null ? sender.getId() : null;
+    }
 
     @com.fasterxml.jackson.annotation.JsonProperty("customerName")
     public String getCustomerName() {
@@ -63,12 +71,17 @@ public class Enquiry extends DateAudit {
 
     @com.fasterxml.jackson.annotation.JsonProperty("productId")
     public Long getProductIdValue() {
-        return (product != null && org.hibernate.Hibernate.isInitialized(product)) ? product.getId() : null;
+        return product != null ? product.getId() : null;
     }
 
     @com.fasterxml.jackson.annotation.JsonProperty("productName")
     public String getProductName() {
-        return (product != null && org.hibernate.Hibernate.isInitialized(product)) ? product.getName() : "Enterprise Solution";
+        return (product != null && org.hibernate.Hibernate.isInitialized(product)) ? product.getName() : null;
+    }
+
+    @com.fasterxml.jackson.annotation.JsonProperty("startupId")
+    public Long getStartupIdValue() {
+        return startup != null ? startup.getId() : null;
     }
 
     @com.fasterxml.jackson.annotation.JsonProperty("startupName")

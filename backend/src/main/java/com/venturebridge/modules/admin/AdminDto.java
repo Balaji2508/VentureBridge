@@ -53,4 +53,53 @@ public class AdminDto {
         private Boolean isFeatured;
         private Boolean isPublished;
     }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class UserUpdateRequest {
+        private String firstName;
+        private String lastName;
+        private String phone;
+        private String state;
+        private String city;
+        private String pincode;
+        private String businessAddress;
+        private String gstin;
+        private Boolean isActive;
+        private Boolean isVerified;
+    }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class UserDetailResponse {
+        private com.venturebridge.modules.user.User user;
+        private java.util.List<com.venturebridge.modules.startup.StartupDto.Response> startups;
+    }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class ManualPaymentConfirmRequest {
+        private String paymentMethod;
+        private String paymentReference;
+        private String notes;
+    }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class PaymentStatusUpdateRequest {
+        private String status; // FAILED or REFUNDED
+        private String notes;
+    }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class SubscriptionStatusUpdateRequest {
+        private String status; // RENEW, CANCELLED, EXPIRED
+    }
 }

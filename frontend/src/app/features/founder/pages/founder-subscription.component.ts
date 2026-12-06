@@ -11,9 +11,7 @@ import { Startup } from '../../../core/models/startup.models';
 import {
   SubscriptionPlan,
   SubscriptionOverview,
-  PaymentReceipt,
-  PaymentVerifyRequest,
-  RazorpayOrderResponse
+  SubscriptionRequestConfirmation
 } from '../../../core/models/payment.models';
 import { InrCurrencyPipe } from '../../../shared/pipes/inr-currency.pipe';
 import { IstDatePipe } from '../../../shared/pipes/ist-date.pipe';
@@ -31,71 +29,107 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
           <div class="vb-eyebrow">Founder Membership</div>
           <h1 class="vb-page-title">Subscription &amp; Membership Plans</h1>
           <p class="vb-page-subtitle">
-            Manage your VentureBridge membership tier, investor deal room access, and GST-compliant Razorpay billing
+            Select your VentureBridge membership tier, review GST billing breakdown in INR, and submit a subscription request
           </p>
         </div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          @if (startups().length > 0) {
+            <select
+              class="form-select form-select-sm"
+              style="width: 220px;"
+              [ngModel]="selectedStartupId()"
+              (ngModelChange)="onSelectStartup($event)"
+              aria-label="Filter subscription by startup">
+              @for (s of startups(); track s.id) {
+                <option [ngValue]="s.id">{{ s.name }}</option>
+              }
+            </select>
+          }
           <a routerLink="/founder/payments" class="btn btn-outline-navy btn-sm">
             Payment History &amp; Invoices
           </a>
         </div>
       </div>
 
-      <!-- Error / Warning Banners -->
+      <!-- Error Notice -->
       @if (errorMessage()) {
-        <div class="alert alert-danger border-0 shadow-sm rounded-4 p-3 mb-4 d-flex justify-content-between align-items-center">
-          <div class="small">
-            <strong>Payment Notice:</strong> {{ errorMessage() }}
-          </div>
+        <div class="alert alert-danger border rounded-4 p-3 mb-4 d-flex justify-content-between align-items-center small">
+          <span>{{ errorMessage() }}</span>
           <button type="button" class="btn-close btn-sm" (click)="errorMessage.set(null)"></button>
         </div>
       }
 
-      <!-- Loading State -->
+      <!-- Pending Request Notice Banner -->
+      @if (!isLoading() && overview()?.hasPendingPayment) {
+        <div class="alert alert-warning border rounded-4 p-3 mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 small">
+          <div>
+            <strong>Pending Subscription Request:</strong>
+            Your request <code class="font-monospace fw-bold">{{ overview()?.pendingOrderId }}</code> for
+            <strong>{{ overview()?.pendingPlanName }}</strong>
+            ({{ (overview()?.pendingAmountInr || 0) | inrCurrency }} incl. GST) is currently
+            <strong>PENDING_PAYMENT</strong>. Payment confirmation is handled separately by platform administration before activation.
+          </div>
+          <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-3 py-1 flex-shrink-0">
+            Payment: PENDING
+          </span>
+        </div>
+      }
+
       @if (isLoading()) {
         <div class="row g-4 mb-4">
           @for (i of [1,2,3]; track i) {
-            <div class="col-md-4"><div class="vb-skeleton" style="height: 240px;"></div></div>
+            <div class="col-md-4"><div class="vb-skeleton" style="height: 320px;"></div></div>
           }
         </div>
       } @else {
-        <!-- Top Compact Subscription Status Banner -->
-        <div class="vb-surface p-3 mb-4"
-             [style.border-left]="(isEffectiveActive() ? '4px solid var(--vb-accent)' : (overview()?.effectiveStatus === 'EXPIRED' ? '4px solid var(--vb-rose)' : '4px solid var(--vb-text-muted)')) + ' !important'">
+        <!-- Top Subscription Status Card -->
+        <div class="vb-surface p-3 p-md-4 mb-4 status-banner-card"
+             [class.status-banner-active]="isEffectiveActive()"
+             [class.status-banner-expired]="overview()?.effectiveStatus === 'EXPIRED'">
           <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
             <div class="d-flex align-items-center gap-3">
-              @if (isEffectiveActive() && (activeSubscription() || overview()?.subscription); as curSub) {
-                <div class="badge rounded-pill bg-gold-subtle text-dark border px-3 py-2 fw-semibold" style="font-size: 0.72rem;">
+              @if (isEffectiveActive() && activeSubscription(); as curSub) {
+                <span class="badge-gold-subtle rounded-pill px-3 py-2 fw-semibold" style="font-size: 0.72rem;">
                   ACTIVE PLAN
-                </div>
+                </span>
                 <div>
                   <h5 class="fw-semibold text-navy mb-0">
                     Your Current Plan: {{ curSub.plan.name }}
                   </h5>
                   <span class="text-slate small">
-                    Status: <strong class="text-success">{{ overview()?.effectiveStatus || 'ACTIVE' }}</strong>
-                    • Valid through: <strong class="font-mono">{{ curSub.endDate | istDate:'date' }}</strong>
+                    Status: <strong class="text-success">{{ curSub.status }}</strong>
+                    • Valid through: <strong class="font-mono text-navy">{{ curSub.endDate | istDate:'date' }}</strong>
                     • {{ curSub.billingCycle || 'MONTHLY' }} Billing
                   </span>
                 </div>
-              } @else if (overview()?.effectiveStatus === 'EXPIRED') {
-                <div class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 small">
-                  EXPIRED
+              } @else if (overview()?.hasPendingPayment) {
+                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-3 py-2 small fw-semibold">
+                  PENDING_PAYMENT
+                </span>
+                <div>
+                  <h5 class="fw-semibold text-navy mb-0">Subscription Request Awaiting Payment Confirmation</h5>
+                  <span class="text-slate small">
+                    Reference {{ overview()?.pendingOrderId }} • Plan remains pending until Admin verifies payment receipt.
+                  </span>
                 </div>
+              } @else if (overview()?.effectiveStatus === 'EXPIRED') {
+                <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-2 small fw-semibold">
+                  EXPIRED
+                </span>
                 <div>
                   <h5 class="fw-semibold text-navy mb-0">Your subscription has expired.</h5>
                   <span class="text-slate small">
-                    Expired on {{ overview()?.subscription?.endDate | istDate:'date' }}. Choose a plan below to renew membership.
+                    Expired on {{ overview()?.subscription?.endDate | istDate:'date' }}. Submit a renewal request below.
                   </span>
                 </div>
               } @else {
-                <div class="badge rounded-pill bg-subtle text-muted border px-3 py-2 small">
+                <span class="badge bg-subtle text-slate border rounded-pill px-3 py-2 small fw-semibold">
                   NO ACTIVE TIER
-                </div>
+                </span>
                 <div>
                   <h5 class="fw-semibold text-navy mb-0">You currently have no active subscription.</h5>
                   <span class="text-slate small">
-                    Choose a verified membership tier below to unlock founder deal room features.
+                    Choose a membership tier below and submit a subscription request to get started.
                   </span>
                 </div>
               }
@@ -103,28 +137,30 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
 
             <div class="d-flex align-items-center gap-2">
               <span class="badge bg-subtle text-navy border px-3 py-2 rounded-pill small">
-                UPI • Cards • NetBanking via Razorpay
+                INR Billing • 18% GST Invoice
               </span>
             </div>
           </div>
         </div>
 
         <!-- Plans Toolbar & Billing Cycle Selector -->
-        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
           <div>
-            <h5 class="fw-semibold text-navy mb-0">Available Membership Tiers (INR + 18% GST)</h5>
-            <span class="text-slate small">All amounts displayed in Indian Rupees (₹)</span>
+            <h5 class="fw-semibold text-navy mb-0">Step 1 &amp; 2 — Select Plan &amp; Billing Cycle</h5>
+            <span class="text-slate small">All prices displayed in Indian Rupees (₹) excluding 18% GST</span>
           </div>
 
           <div class="vb-segmented" role="group" aria-label="Billing cycle toggle">
             <button
               type="button"
+              class="btn btn-sm"
               [class.active]="selectedBillingCycle() === 'MONTHLY'"
               (click)="selectedBillingCycle.set('MONTHLY')">
               Monthly Billing
             </button>
             <button
               type="button"
+              class="btn btn-sm"
               [class.active]="selectedBillingCycle() === 'ANNUAL'"
               (click)="selectedBillingCycle.set('ANNUAL')">
               Annual (Save 17%)
@@ -135,61 +171,60 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
         <!-- Plans Grid -->
         <div class="row g-4 mb-4">
           @for (plan of plans(); track plan.id) {
-            <div class="col-md-4">
+            <div class="col-md-4 d-flex">
               <div
-                class="vb-surface h-100 p-4 d-flex flex-column justify-content-between plan-card"
+                class="vb-surface w-100 p-4 d-flex flex-column justify-content-between plan-card"
                 [class.current-active-card]="isCurrentActivePlan(plan)"
                 [class.featured-card]="!isCurrentActivePlan(plan) && plan.code === 'GROWTH'">
                 <div>
                   <!-- Top Badges -->
-                  <div class="d-flex justify-content-between align-items-center mb-2">
+                  <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
                     <span
-                      class="badge rounded-pill px-3 py-1 text-uppercase fw-bold"
-                      [ngClass]="plan.code === 'GROWTH' || isCurrentActivePlan(plan) ? 'bg-gold-subtle text-gold-dark border' : 'bg-light text-navy border'"
-                      style="font-size: 0.7rem; letter-spacing: 0.05em;">
+                      class="badge rounded-pill px-3 py-1 text-uppercase fw-bold tier-code-pill"
+                      [ngClass]="plan.code === 'GROWTH' || isCurrentActivePlan(plan) ? 'tier-code-accent' : 'tier-code-neutral'">
                       {{ plan.code }}
                     </span>
 
                     @if (isCurrentActivePlan(plan)) {
-                      <span class="badge rounded-pill bg-success text-white px-3 py-1 fw-bold" style="font-size: 0.7rem;">
+                      <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-1 fw-bold" style="font-size: 0.72rem;">
                         ✓ CURRENT PLAN
                       </span>
                     } @else if (plan.code === 'GROWTH') {
-                      <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill small">
+                      <span class="badge-gold-subtle rounded-pill px-3 py-1 fw-semibold" style="font-size: 0.72rem;">
                         Most Popular
                       </span>
                     }
                   </div>
 
-                  <h4 class="font-serif fw-bold text-navy mb-1">{{ plan.name }}</h4>
-                  <p class="text-slate small mb-3">{{ plan.description }}</p>
+                  <h4 class="font-serif fw-bold text-navy mb-2">{{ plan.name }}</h4>
+                  <p class="text-slate small mb-3" style="min-height: 42px;">{{ plan.description }}</p>
 
-                  <!-- Pricing Display in INR -->
-                  <div class="p-3 rounded-3 mb-3" style="background-color: var(--color-bg-secondary);">
+                  <!-- Pricing Box using theme tokens -->
+                  <div class="vb-subtle-card p-3 rounded-3 mb-3 border">
                     <div class="d-flex align-items-baseline gap-1">
-                      <span class="fs-2 fw-bold text-navy">{{ getPlanCyclePrice(plan, selectedBillingCycle()) | inrCurrency }}</span>
+                      <span class="fs-2 fw-bold text-navy font-mono">{{ getPlanCyclePrice(plan, selectedBillingCycle()) | inrCurrency }}</span>
                       <span class="text-muted small"> / {{ selectedBillingCycle() === 'ANNUAL' ? 'year' : 'month' }}</span>
                     </div>
-                    <div class="text-muted small" style="font-size: 0.74rem;">
+                    <div class="text-slate small mt-1" style="font-size: 0.76rem;">
                       + 18% GST ({{ (getPlanCyclePrice(plan, selectedBillingCycle()) * 0.18) | inrCurrency }}) =
                       <strong class="text-navy">{{ (getPlanCyclePrice(plan, selectedBillingCycle()) * 1.18) | inrCurrency }} total</strong>
                     </div>
                   </div>
 
-                  <!-- Active Subscription Dates inside the Current Plan Card -->
+                  <!-- Active Plan Validity Box (Theme Token Safe) -->
                   @if (isCurrentActivePlan(plan) && activeSubscription(); as sub) {
-                    <div class="p-3 rounded-3 mb-3 border border-success-subtle" style="background-color: #ECFDF5;">
+                    <div class="active-plan-details p-3 rounded-3 mb-3 border">
                       <div class="d-flex justify-content-between align-items-center mb-1 small">
-                        <span class="text-success fw-semibold">Status:</span>
+                        <span class="fw-semibold text-success">Status:</span>
                         <app-status-badge [status]="sub.status"></app-status-badge>
                       </div>
-                      <div class="d-flex justify-content-between small text-navy mb-1">
-                        <span class="text-slate">Started:</span>
-                        <strong>{{ sub.startDate | istDate:'date' }}</strong>
+                      <div class="d-flex justify-content-between small text-slate mb-1">
+                        <span>Started:</span>
+                        <strong class="text-navy font-mono">{{ sub.startDate | istDate:'date' }}</strong>
                       </div>
-                      <div class="d-flex justify-content-between small text-navy">
-                        <span class="text-slate">Valid Until:</span>
-                        <strong>{{ sub.endDate | istDate:'date' }}</strong>
+                      <div class="d-flex justify-content-between small text-slate">
+                        <span>Valid Until:</span>
+                        <strong class="text-navy font-mono">{{ sub.endDate | istDate:'date' }}</strong>
                       </div>
                     </div>
                   }
@@ -205,15 +240,15 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
                   </ul>
                 </div>
 
-                <!-- Card Footer: HIDDEN ACTION BUTTON for Current Active Plan! -->
+                <!-- Card Footer -->
                 @if (!isCurrentActivePlan(plan)) {
                   <div class="mt-auto pt-3 border-top">
                     <button
                       type="button"
                       class="btn w-100 rounded-pill py-2 fw-semibold"
                       [ngClass]="plan.code === 'GROWTH' ? 'btn-gold' : 'btn-outline-navy'"
-                      (click)="openConfirmModal(plan)"
-                      [disabled]="isProcessingPayment()">
+                      (click)="openUpgradeWizard(plan)"
+                      [disabled]="isSubmittingRequest()">
                       {{ getActionLabel(plan) }}
                     </button>
                   </div>
@@ -224,128 +259,222 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
                     </span>
                   </div>
                 }
-
               </div>
             </div>
           } @empty {
             <div class="col-12">
               <div class="vb-surface vb-empty-state">
-                <div class="vb-empty-icon">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-                </div>
                 <h5 class="fw-semibold text-navy mb-1">No Subscription Plans Available</h5>
-                <p class="text-slate small mb-0">Subscription plans are currently being configured by the platform administrator.</p>
+                <p class="text-slate small mb-0">Subscription plans are currently being configured by platform administration.</p>
               </div>
             </div>
           }
         </div>
       }
 
-      <!-- Plan Change / Upgrade Confirmation Modal -->
-      @if (planPendingConfirmation) {
+      <!-- 5-STEP SUBSCRIPTION REQUEST WIZARD MODAL (Zero Razorpay) -->
+      @if (wizardPlan()) {
         <div class="vb-modal-overlay">
-          <div class="vb-modal-container p-4" style="max-width: 520px;">
-            <div class="d-flex justify-content-between align-items-center pb-3 border-bottom mb-3">
-              <h5 class="font-serif fw-bold text-navy mb-0">Confirm Subscription Selection</h5>
-              <button type="button" class="btn-close" (click)="planPendingConfirmation = null"></button>
+          <div class="vb-modal-container p-4" style="max-width: 620px; max-height: 92vh; overflow-y: auto;">
+            <div class="d-flex justify-content-between align-items-start pb-3 border-bottom mb-3">
+              <div>
+                <div class="vb-eyebrow mb-1">Subscription Upgrade Request</div>
+                <h5 class="font-serif fw-bold text-navy mb-0">
+                  {{ wizardStep() === 'CONFIRMATION' ? 'Subscription Request Submitted' : wizardPlan()!.name }}
+                </h5>
+              </div>
+              <button type="button" class="btn-close" (click)="closeWizard()"></button>
             </div>
 
-            <p class="text-slate small mb-3">
-              @if (isEffectiveActive() && activeSubscription(); as cur) {
-                You are about to change your plan from <strong>{{ cur.plan.name }}</strong> to
-                <strong>{{ planPendingConfirmation.name }}</strong> ({{ selectedBillingCycle() }}).
-              } @else {
-                You are subscribing to the <strong>{{ planPendingConfirmation.name }}</strong> ({{ selectedBillingCycle() }}).
-              }
-              Your subscription will update only after server-side Razorpay verification completes.
-            </p>
+            <!-- Wizard Step Progress Indicator -->
+            @if (wizardStep() !== 'CONFIRMATION') {
+              <div class="d-flex flex-wrap gap-2 mb-4 pb-3 border-bottom small">
+                <span class="badge rounded-pill px-3 py-1" [ngClass]="wizardStep() === 'REVIEW' ? 'btn-gold' : 'bg-subtle text-slate border'">
+                  Steps 1–3: Plan, Cycle &amp; GST Review
+                </span>
+                <span class="badge rounded-pill px-3 py-1" [ngClass]="wizardStep() === 'DETAILS' ? 'btn-gold' : 'bg-subtle text-slate border'">
+                  Step 4 &amp; 5: Details &amp; Confirm Request
+                </span>
+              </div>
+            }
 
-            <div class="p-3 rounded-3 mb-4 small" style="background-color: var(--color-bg-secondary);">
-              <div class="d-flex justify-content-between mb-1">
-                <span class="text-slate">Selected Plan:</span>
-                <strong class="text-navy">{{ planPendingConfirmation.name }} ({{ selectedBillingCycle() }})</strong>
-              </div>
-              <div class="d-flex justify-content-between mb-1">
-                <span class="text-slate">Base Price:</span>
-                <span class="text-navy fw-semibold">{{ getPlanCyclePrice(planPendingConfirmation, selectedBillingCycle()) | inrCurrency }}</span>
-              </div>
-              <div class="d-flex justify-content-between mb-2">
-                <span class="text-slate">IGST (18%):</span>
-                <span class="text-navy fw-semibold">{{ (getPlanCyclePrice(planPendingConfirmation, selectedBillingCycle()) * 0.18) | inrCurrency }}</span>
-              </div>
-              <div class="d-flex justify-content-between pt-2 border-top">
-                <strong class="text-navy">Total Payable (INR):</strong>
-                <strong class="fs-6 text-gold">{{ (getPlanCyclePrice(planPendingConfirmation, selectedBillingCycle()) * 1.18) | inrCurrency }}</strong>
-              </div>
-            </div>
+            @if (wizardError()) {
+              <div class="alert alert-danger py-2 px-3 small rounded-3 mb-3">{{ wizardError() }}</div>
+            }
 
-            <div class="d-flex justify-content-end gap-2">
-              <button type="button" class="btn btn-pill-subtle py-2 px-3" (click)="planPendingConfirmation = null">
-                Cancel
-              </button>
-              <button
-                type="button"
-                class="btn btn-gold py-2 px-4"
-                (click)="proceedWithSelectedPlan()"
-                [disabled]="isProcessingPayment()">
-                @if (isProcessingPayment()) {
-                  Creating Order...
-                } @else if (getPlanCyclePrice(planPendingConfirmation, selectedBillingCycle()) <= 0) {
-                  Confirm &amp; Activate Free Plan
-                } @else {
-                  Proceed to Pay ₹{{ (getPlanCyclePrice(planPendingConfirmation, selectedBillingCycle()) * 1.18).toFixed(2) }}
-                }
-              </button>
-            </div>
-          </div>
-        </div>
-      }
+            <!-- STEPS 1-3: PLAN, BILLING CYCLE & GST REVIEW -->
+            @if (wizardStep() === 'REVIEW' && wizardPlan(); as plan) {
+              <div class="d-flex flex-column gap-3">
+                <div class="row g-3">
+                  <div class="col-sm-6">
+                    <label class="form-label small fw-semibold text-navy">Step 1 — Selected Plan</label>
+                    <select class="form-select" [ngModel]="plan.id" (ngModelChange)="switchWizardPlan($event)">
+                      @for (p of plans(); track p.id) {
+                        @if (!isCurrentActivePlan(p)) {
+                          <option [ngValue]="p.id">{{ p.name }} ({{ p.code }})</option>
+                        }
+                      }
+                    </select>
+                  </div>
+                  <div class="col-sm-6">
+                    <label class="form-label small fw-semibold text-navy">Step 2 — Billing Cycle</label>
+                    <select class="form-select" [ngModel]="wizardBillingCycle()" (ngModelChange)="wizardBillingCycle.set($event)">
+                      <option value="MONTHLY">Monthly (1 Month / 30 Days)</option>
+                      <option value="ANNUAL">Annual (12 Months / Save 17%)</option>
+                    </select>
+                  </div>
+                </div>
 
-      <!-- Tax Invoice Receipt Modal -->
-      @if (paymentReceipt) {
-        <div class="vb-modal-overlay">
-          <div class="vb-modal-container p-4" style="max-width: 560px;">
-            <div class="d-flex justify-content-between align-items-center pb-3 border-bottom mb-3">
-              <div class="d-flex align-items-center gap-2">
-                <span class="fs-4">🎉</span>
-                <h5 class="font-serif fw-bold text-navy mb-0">Payment Verified & Plan Activated</h5>
-              </div>
-              <button type="button" class="btn-close" (click)="paymentReceipt = null"></button>
-            </div>
+                <!-- Step 3: Complete Financial Breakdown -->
+                <div class="vb-subtle-card p-3 rounded-4 border small">
+                  <div class="fw-semibold text-navy mb-2">Step 3 — Review Subscription Summary (INR)</div>
+                  <div class="d-flex justify-content-between py-1">
+                    <span class="text-slate">Selected Plan</span>
+                    <strong class="text-navy">{{ plan.name }} ({{ plan.code }})</strong>
+                  </div>
+                  <div class="d-flex justify-content-between py-1">
+                    <span class="text-slate">Billing Cycle &amp; Duration</span>
+                    <strong class="text-navy">{{ wizardBillingCycle() }} • {{ wizardDurationLabel() }}</strong>
+                  </div>
+                  <div class="d-flex justify-content-between py-1">
+                    <span class="text-slate">Base Subscription Price</span>
+                    <strong class="text-navy font-mono">{{ wizardBaseAmount() | inrCurrency }}</strong>
+                  </div>
+                  <div class="d-flex justify-content-between py-1">
+                    <span class="text-slate">GST (18%)</span>
+                    <strong class="text-navy font-mono">{{ wizardGstAmount() | inrCurrency }}</strong>
+                  </div>
+                  <div class="d-flex justify-content-between pt-2 mt-2 border-top">
+                    <strong class="text-navy">Total Payable Amount (INR)</strong>
+                    <strong class="fs-5 text-gold font-mono">{{ wizardTotalAmount() | inrCurrency }}</strong>
+                  </div>
+                </div>
 
-            <p class="text-slate small mb-3">
-              Server-side payment verification succeeded. Your subscription is now active and your GST invoice has been generated.
-            </p>
+                <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                  <button type="button" class="btn btn-pill-subtle px-3" (click)="closeWizard()">Cancel</button>
+                  <button type="button" class="btn btn-gold px-4" (click)="wizardStep.set('DETAILS')">
+                    Continue to Customer Details →
+                  </button>
+                </div>
+              </div>
+            }
 
-            <div class="p-3 bg-light rounded-3 mb-3 small">
-              <div class="d-flex justify-content-between mb-1">
-                <span class="text-muted">Tax Invoice No:</span>
-                <strong class="text-navy font-monospace">{{ paymentReceipt.invoiceNumber }}</strong>
-              </div>
-              <div class="d-flex justify-content-between mb-1">
-                <span class="text-muted">Transaction ID:</span>
-                <span class="font-monospace text-slate">{{ paymentReceipt.transactionId }}</span>
-              </div>
-              <div class="d-flex justify-content-between mb-1">
-                <span class="text-muted">Plan Activated:</span>
-                <span class="text-gold fw-semibold">{{ paymentReceipt.planName }}</span>
-              </div>
-              <div class="d-flex justify-content-between mb-1">
-                <span class="text-muted">Platform GSTIN:</span>
-                <code>{{ paymentReceipt.gstNumber }}</code>
-              </div>
-              <div class="d-flex justify-content-between pt-2 border-top mt-2">
-                <span class="fw-bold text-navy">Total Paid (Incl. 18% GST):</span>
-                <strong class="fs-6 text-navy">{{ paymentReceipt.amountInr | inrCurrency }}</strong>
-              </div>
-            </div>
+            <!-- STEP 4 & 5: CUSTOMER BILLING DETAILS & CONFIRM REQUEST -->
+            @if (wizardStep() === 'DETAILS' && wizardPlan(); as plan) {
+              <div class="d-flex flex-column gap-3">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-navy">Founder Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" [(ngModel)]="detailForm.customerName" placeholder="Full Name" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-navy">Registered Email <span class="text-danger">*</span></label>
+                    <input type="email" class="form-control" [(ngModel)]="detailForm.customerEmail" placeholder="name@startup.in" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-navy">Phone Number <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" [(ngModel)]="detailForm.customerPhone" placeholder="+91 98XXXXXXXX" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-navy">Startup Name</label>
+                    @if (startups().length > 0) {
+                      <select class="form-select" [(ngModel)]="detailForm.startupId">
+                        <option [ngValue]="null">Account-level Membership</option>
+                        @for (st of startups(); track st.id) {
+                          <option [ngValue]="st.id">{{ st.name }}</option>
+                        }
+                      </select>
+                    } @else {
+                      <input type="text" class="form-control" value="Founder Account" readonly />
+                    }
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-navy">Selected Plan &amp; Cycle</label>
+                    <input type="text" class="form-control" [value]="plan.name + ' (' + wizardBillingCycle() + ')'" readonly />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-navy">Company GSTIN (Optional)</label>
+                    <input type="text" class="form-control text-uppercase font-mono" maxlength="15" [(ngModel)]="detailForm.gstin" placeholder="29AABCV2026B1Z5" />
+                  </div>
+                </div>
 
-            <div class="d-flex justify-content-end gap-2 pt-2 border-top">
-              <button type="button" class="btn btn-pill-subtle py-2 px-3" (click)="paymentReceipt = null">Done</button>
-              <a routerLink="/founder/payments" class="btn btn-gold py-2 px-4" (click)="paymentReceipt = null">
-                View All Invoices
-              </a>
-            </div>
+                <div class="vb-subtle-card p-3 rounded-3 border small">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-slate">Total Payable (incl. 18% GST):</span>
+                    <strong class="fs-5 text-gold font-mono">{{ wizardTotalAmount() | inrCurrency }}</strong>
+                  </div>
+                  <div class="text-slate mt-1" style="font-size: 0.76rem;">
+                    Submitting this request generates a unique reference ID in <strong>PENDING_PAYMENT</strong> state. Your plan will activate only after platform payment verification.
+                  </div>
+                </div>
+
+                <div class="d-flex justify-content-between gap-2 pt-2 border-top">
+                  <button type="button" class="btn btn-pill-subtle px-3" (click)="wizardStep.set('REVIEW')">
+                    ← Back to Review
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-gold px-4 fw-semibold"
+                    [disabled]="isSubmittingRequest()"
+                    (click)="submitRequest()">
+                    {{ isSubmittingRequest() ? 'Submitting Request...' : 'Confirm Subscription Request' }}
+                  </button>
+                </div>
+              </div>
+            }
+
+            <!-- CONFIRMATION SCREEN -->
+            @if (wizardStep() === 'CONFIRMATION' && requestConfirmation(); as conf) {
+              <div class="d-flex flex-column gap-3">
+                <div class="alert alert-warning border rounded-4 p-3 small mb-0">
+                  <strong>Status: {{ conf.subscriptionStatus }}</strong> — {{ conf.message }}
+                </div>
+
+                <div class="vb-subtle-card p-3 rounded-4 border small">
+                  <div class="d-flex justify-content-between py-1">
+                    <span class="text-slate">Request Reference ID</span>
+                    <strong class="text-navy font-mono">{{ conf.requestReference }}</strong>
+                  </div>
+                  <div class="d-flex justify-content-between py-1">
+                    <span class="text-slate">Billing Reference</span>
+                    <code class="text-navy">{{ conf.transactionReference }}</code>
+                  </div>
+                  <div class="d-flex justify-content-between py-1">
+                    <span class="text-slate">Plan &amp; Billing Cycle</span>
+                    <strong class="text-navy">{{ conf.planName }} ({{ conf.billingCycle }} • {{ conf.durationLabel }})</strong>
+                  </div>
+                  @if (conf.startupName) {
+                    <div class="d-flex justify-content-between py-1">
+                      <span class="text-slate">Startup</span>
+                      <strong class="text-navy">{{ conf.startupName }}</strong>
+                    </div>
+                  }
+                  <div class="d-flex justify-content-between py-1">
+                    <span class="text-slate">Base + {{ conf.gstPercentage }}% GST</span>
+                    <span class="text-navy font-mono">{{ conf.baseAmount | inrCurrency }} + {{ conf.gstAmount | inrCurrency }}</span>
+                  </div>
+                  <div class="d-flex justify-content-between py-1">
+                    <span class="text-slate">Payment Status</span>
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill">{{ conf.paymentStatus }}</span>
+                  </div>
+                  <div class="d-flex justify-content-between py-1">
+                    <span class="text-slate">Subscription Status</span>
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill">{{ conf.subscriptionStatus }}</span>
+                  </div>
+                  <div class="d-flex justify-content-between pt-2 mt-2 border-top">
+                    <strong class="text-navy">Total Payable Amount</strong>
+                    <strong class="fs-5 text-gold font-mono">{{ conf.totalAmount | inrCurrency }}</strong>
+                  </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                  <a routerLink="/founder/payments" class="btn btn-outline-navy px-3" (click)="closeWizard()">
+                    View Billing History
+                  </a>
+                  <button type="button" class="btn btn-gold px-4" (click)="closeWizard()">Done</button>
+                </div>
+              </div>
+            }
           </div>
         </div>
       }
@@ -354,31 +483,47 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
   styles: [`
     .plan-card {
       transition: transform 0.2s ease, box-shadow 0.2s ease;
-      border: 1px solid var(--border-light) !important;
+      border: 1px solid var(--vb-border) !important;
+      background-color: var(--vb-surface) !important;
+      color: var(--vb-ink);
     }
     .plan-card:hover {
       transform: translateY(-3px);
-      box-shadow: var(--shadow-md) !important;
+      box-shadow: var(--vb-shadow-md) !important;
     }
     .featured-card {
-      border: 2px solid rgba(197, 138, 40, 0.55) !important;
+      border: 2px solid var(--vb-accent) !important;
     }
     .current-active-card {
-      border: 2px solid #059669 !important;
-      background: linear-gradient(180deg, #ffffff 0%, #f9fdfb 100%);
+      border: 2px solid var(--vb-emerald) !important;
+      background: linear-gradient(180deg, var(--vb-surface) 0%, var(--vb-surface-subtle) 100%) !important;
     }
-    .text-gold-dark {
-      color: var(--color-gold-dark);
+    .status-banner-card {
+      border-left: 4px solid var(--vb-ink-muted) !important;
     }
-    .btn-navy {
-      background-color: var(--color-text-navy);
-      border-color: var(--color-text-navy);
-      color: #ffffff;
+    .status-banner-active {
+      border-left: 4px solid var(--vb-accent) !important;
     }
-    @media (min-width: 992px) {
-      .border-lg-start {
-        border-left: 1px solid var(--border-light) !important;
-      }
+    .status-banner-expired {
+      border-left: 4px solid var(--vb-rose) !important;
+    }
+    .active-plan-details {
+      background-color: var(--vb-emerald-bg);
+      border-color: var(--vb-emerald-border) !important;
+    }
+    .tier-code-pill {
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+    }
+    .tier-code-accent {
+      background-color: var(--vb-accent-tint);
+      color: var(--vb-accent);
+      border: 1px solid var(--vb-border-strong);
+    }
+    .tier-code-neutral {
+      background-color: var(--vb-surface-subtle);
+      color: var(--vb-ink);
+      border: 1px solid var(--vb-border);
     }
   `]
 })
@@ -393,13 +538,23 @@ export class FounderSubscriptionComponent implements OnInit {
   plans = signal<SubscriptionPlan[]>([]);
   overview = signal<SubscriptionOverview | null>(null);
   isLoading = signal<boolean>(true);
-  isProcessingPayment = signal<boolean>(false);
+  isSubmittingRequest = signal<boolean>(false);
   errorMessage = signal<string | null>(null);
   selectedBillingCycle = signal<'MONTHLY' | 'ANNUAL'>('MONTHLY');
 
-  planPendingConfirmation: SubscriptionPlan | null = null;
-  selectedPlanForOrder: SubscriptionPlan | null = null;
-  paymentReceipt: PaymentReceipt | null = null;
+  wizardPlan = signal<SubscriptionPlan | null>(null);
+  wizardStep = signal<'REVIEW' | 'DETAILS' | 'CONFIRMATION'>('REVIEW');
+  wizardBillingCycle = signal<'MONTHLY' | 'ANNUAL'>('MONTHLY');
+  wizardError = signal<string | null>(null);
+  requestConfirmation = signal<SubscriptionRequestConfirmation | null>(null);
+
+  detailForm = {
+    customerName: '',
+    customerEmail: '',
+    customerPhone: '',
+    startupId: null as number | null,
+    gstin: ''
+  };
 
   private pendingPlanCodeFromRoute: string | null = null;
   private autoStartFromRoute = false;
@@ -409,6 +564,17 @@ export class FounderSubscriptionComponent implements OnInit {
     const ov = this.overview();
     return !!ov && ov.hasActiveSubscription && ov.effectiveStatus === 'ACTIVE';
   });
+
+  wizardBaseAmount = computed(() => {
+    const plan = this.wizardPlan();
+    if (!plan) return 0;
+    return this.getPlanCyclePrice(plan, this.wizardBillingCycle());
+  });
+  wizardGstAmount = computed(() => Math.round(this.wizardBaseAmount() * 0.18 * 100) / 100);
+  wizardTotalAmount = computed(() => Math.round((this.wizardBaseAmount() + this.wizardGstAmount()) * 100) / 100);
+  wizardDurationLabel = computed(() =>
+    this.wizardBillingCycle() === 'ANNUAL' ? '12 Months (1 Year)' : '1 Month (30 Days)'
+  );
 
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
@@ -459,12 +625,13 @@ export class FounderSubscriptionComponent implements OnInit {
             if (ovRes.success && ovRes.data) {
               this.overview.set(ovRes.data);
             }
-            if (this.autoStartFromRoute && this.pendingPlanCodeFromRoute) {
+            if (this.pendingPlanCodeFromRoute) {
               const targetPlan = this.plans().find(p => p.code.toUpperCase() === this.pendingPlanCodeFromRoute);
-              this.autoStartFromRoute = false;
+              const autoStart = this.autoStartFromRoute;
               this.pendingPlanCodeFromRoute = null;
-              if (targetPlan && !this.isCurrentActivePlan(targetPlan)) {
-                this.openConfirmModal(targetPlan);
+              this.autoStartFromRoute = false;
+              if (targetPlan && !this.isCurrentActivePlan(targetPlan) && (autoStart || targetPlan)) {
+                this.openUpgradeWizard(targetPlan);
               }
             }
           },
@@ -499,124 +666,80 @@ export class FounderSubscriptionComponent implements OnInit {
   getActionLabel(plan: SubscriptionPlan): string {
     const ov = this.overview();
     if (!ov || !ov.subscription || ov.effectiveStatus === 'NONE' || ov.effectiveStatus === 'CANCELLED') {
-      return 'Subscribe to ' + plan.name;
+      return 'Request ' + plan.name;
     }
     if (ov.effectiveStatus === 'EXPIRED') {
-      return ov.subscription.plan?.code === plan.code ? 'Renew Expired Plan' : 'Subscribe & Switch Plan';
+      return ov.subscription.plan?.code === plan.code ? 'Renew ' + plan.name : 'Switch to ' + plan.name;
     }
     const currentPrice = this.getPlanCyclePrice(ov.subscription.plan, 'MONTHLY');
     const targetPrice = this.getPlanCyclePrice(plan, 'MONTHLY');
     return targetPrice > currentPrice ? 'Upgrade to ' + plan.name : 'Switch to ' + plan.name;
   }
 
-  openConfirmModal(plan: SubscriptionPlan): void {
+  openUpgradeWizard(plan: SubscriptionPlan): void {
     if (this.isCurrentActivePlan(plan)) return;
+    const user = this.authService.currentUser();
     this.errorMessage.set(null);
-    this.planPendingConfirmation = plan;
+    this.wizardError.set(null);
+    this.requestConfirmation.set(null);
+    this.wizardPlan.set(plan);
+    this.wizardBillingCycle.set(this.selectedBillingCycle());
+    this.wizardStep.set('REVIEW');
+    this.detailForm = {
+      customerName: user?.fullName || '',
+      customerEmail: user?.email || '',
+      customerPhone: user?.phoneNumber || '',
+      startupId: this.selectedStartupId(),
+      gstin: ''
+    };
   }
 
-  proceedWithSelectedPlan(): void {
-    const plan = this.planPendingConfirmation;
+  switchWizardPlan(planId: number): void {
+    const found = this.plans().find(p => p.id === Number(planId));
+    if (found) this.wizardPlan.set(found);
+  }
+
+  closeWizard(): void {
+    this.wizardPlan.set(null);
+    this.wizardError.set(null);
+    this.requestConfirmation.set(null);
+  }
+
+  submitRequest(): void {
+    const plan = this.wizardPlan();
     if (!plan) return;
-    if (this.getPlanCyclePrice(plan, this.selectedBillingCycle()) <= 0) {
-      this.isProcessingPayment.set(true);
-      this.errorMessage.set(null);
-      this.paymentService.activateFreePlan(plan.code, this.selectedBillingCycle(), this.selectedStartupId()).subscribe({
-        next: () => {
-          this.isProcessingPayment.set(false);
-          this.planPendingConfirmation = null;
-          this.loadData(true);
-        },
-        error: (err) => {
-          this.isProcessingPayment.set(false);
-          this.planPendingConfirmation = null;
-          this.errorMessage.set(err?.error?.message || 'Failed to activate free plan.');
-        }
-      });
+
+    if (!this.detailForm.customerName.trim() || !this.detailForm.customerEmail.trim() || !this.detailForm.customerPhone.trim()) {
+      this.wizardError.set('Please enter Founder Name, Registered Email, and Phone Number.');
       return;
     }
-    this.proceedToRazorpay();
-  }
 
-  proceedToRazorpay(): void {
-    const plan = this.planPendingConfirmation;
-    if (!plan) return;
+    this.wizardError.set(null);
+    this.isSubmittingRequest.set(true);
 
-    this.isProcessingPayment.set(true);
-    this.errorMessage.set(null);
-
-    this.paymentService.createOrder(plan.id, this.selectedBillingCycle(), plan.code, this.selectedStartupId()).subscribe({
+    this.paymentService.submitSubscriptionRequest({
+      planCode: plan.code,
+      planId: plan.id,
+      startupId: this.detailForm.startupId,
+      billingCycle: this.wizardBillingCycle(),
+      customerName: this.detailForm.customerName.trim(),
+      customerEmail: this.detailForm.customerEmail.trim(),
+      customerPhone: this.detailForm.customerPhone.trim(),
+      gstin: this.detailForm.gstin.trim() || undefined
+    }).subscribe({
       next: (res) => {
-        this.planPendingConfirmation = null;
+        this.isSubmittingRequest.set(false);
         if (res.success && res.data) {
-          const order = res.data;
-          this.selectedPlanForOrder = plan;
-
-          this.paymentService.openCheckout(
-            order,
-            (verifyReq) => this.verifyOrder({
-              ...verifyReq,
-              planCode: plan.code,
-              startupId: order.startupId ?? this.selectedStartupId()
-            }),
-            () => this.recordCancelledOrFailedOrder(
-              order.orderId,
-              'Payment checkout was cancelled before completion. No subscription was activated — you may retry anytime.'
-            ),
-            (reason) => this.recordCancelledOrFailedOrder(
-              order.orderId,
-              reason || 'Payment failed at Razorpay gateway. Subscription was not activated.'
-            )
-          );
-        } else {
-          this.isProcessingPayment.set(false);
-          this.errorMessage.set(res.message || 'Could not initiate payment order.');
-        }
-      },
-      error: (err) => {
-        this.isProcessingPayment.set(false);
-        this.planPendingConfirmation = null;
-        this.errorMessage.set(err?.error?.message || 'Failed to create Razorpay order on server.');
-      }
-    });
-  }
-
-  private recordCancelledOrFailedOrder(orderId: string, notice: string): void {
-    this.paymentService.markPaymentFailed(orderId).subscribe({
-      next: () => {
-        this.isProcessingPayment.set(false);
-        this.selectedPlanForOrder = null;
-        this.errorMessage.set(notice);
-        this.loadData(false);
-      },
-      error: () => {
-        this.isProcessingPayment.set(false);
-        this.selectedPlanForOrder = null;
-        this.errorMessage.set(notice);
-        this.loadData(false);
-      }
-    });
-  }
-
-  private verifyOrder(verifyReq: PaymentVerifyRequest): void {
-    this.isProcessingPayment.set(true);
-    this.paymentService.verifyPayment(verifyReq).subscribe({
-      next: (vRes) => {
-        this.isProcessingPayment.set(false);
-        this.selectedPlanForOrder = null;
-        if (vRes.success && vRes.data) {
-          this.paymentReceipt = vRes.data;
-          this.loadData(true);
-        } else {
-          this.errorMessage.set(vRes.message || 'Server payment verification failed.');
+          this.requestConfirmation.set(res.data);
+          this.wizardStep.set('CONFIRMATION');
           this.loadData(false);
+        } else {
+          this.wizardError.set(res.message || 'Could not submit subscription request.');
         }
       },
       error: (err) => {
-        this.isProcessingPayment.set(false);
-        this.selectedPlanForOrder = null;
-        this.errorMessage.set(err?.error?.message || 'Payment verification failed on server. Subscription was not activated.');
-        this.loadData(false);
+        this.isSubmittingRequest.set(false);
+        this.wizardError.set(err?.error?.message || 'Unable to submit subscription request.');
       }
     });
   }

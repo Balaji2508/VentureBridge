@@ -18,59 +18,83 @@ export interface SubscriptionPlan {
 
 export interface SubscriptionRecord {
   id: number;
+  userId?: number;
+  userName?: string;
+  userEmail?: string;
   plan: SubscriptionPlan;
   startupId?: number | null;
   startupName?: string | null;
   billingCycle: 'MONTHLY' | 'ANNUAL';
   startDate: string;
   endDate: string;
-  status: 'ACTIVE' | 'EXPIRED' | 'CANCELLED' | string;
+  status: 'PENDING_PAYMENT' | 'ACTIVE' | 'EXPIRED' | 'CANCELLED' | string;
   autoRenew: boolean;
+  requestReference?: string | null;
+  customerName?: string | null;
+  customerEmail?: string | null;
+  customerPhone?: string | null;
+  gstin?: string | null;
+  requestedAt?: string | null;
   createdAt?: string;
 }
 
 export interface SubscriptionOverview {
   subscription: SubscriptionRecord | null;
-  effectiveStatus: 'ACTIVE' | 'EXPIRED' | 'CANCELLED' | 'NONE' | string;
+  effectiveStatus: 'ACTIVE' | 'PENDING_PAYMENT' | 'EXPIRED' | 'CANCELLED' | 'NONE' | string;
   hasActiveSubscription: boolean;
   hasPendingPayment: boolean;
+  pendingSubscriptionId?: number | null;
   pendingPlanName?: string | null;
   pendingPlanCode?: string | null;
   pendingOrderId?: string | null;
+  pendingTransactionReference?: string | null;
   pendingAmountInr?: number | null;
 }
 
-export interface RazorpayOrderResponse {
-  orderId: string;
-  amount: number; // in paise
-  amountInPaise?: number;
-  currency: string;
-  keyId: string;
-  planName: string;
-  subscriptionPlanId: number;
+export interface SubscriptionRequestPayload {
+  planCode: string;
+  planId: number;
   startupId?: number | null;
-  startupName?: string | null;
-  billingCycle?: string;
-  baseAmount: number;
-  taxAmount?: number;
-  totalAmount?: number;
-  gstAmount?: number;
-  transactionReference?: string;
+  billingCycle: 'MONTHLY' | 'ANNUAL';
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
   gstin?: string;
+  notes?: string;
 }
 
-export interface PaymentVerifyRequest {
-  razorpayOrderId: string;
-  razorpayPaymentId: string;
-  razorpaySignature: string;
-  subscriptionPlanId: number;
+export interface SubscriptionRequestConfirmation {
+  requestReference: string;
+  transactionReference: string;
+  subscriptionId: number;
+  paymentTransactionId: number;
+  planName: string;
+  planCode: string;
+  billingCycle: 'MONTHLY' | 'ANNUAL';
+  durationLabel: string;
+  baseAmount: number;
+  gstPercentage: number;
+  gstAmount: number;
+  totalAmount: number;
+  currency: string;
+  paymentStatus: 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED' | string;
+  subscriptionStatus: 'PENDING_PAYMENT' | 'ACTIVE' | 'EXPIRED' | 'CANCELLED' | string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
   startupId?: number | null;
-  planCode?: string;
-  billingCycle?: string;
+  startupName?: string | null;
+  gstin?: string | null;
+  requestedAt: string;
+  message: string;
 }
 
 export interface PaymentReceipt {
   id?: number;
+  userId?: number;
+  subscriptionId?: number | null;
+  subscriptionStatus?: string | null;
+  requestReference?: string | null;
   transactionId: string;
   invoiceNumber?: string;
   hasInvoice?: boolean;
@@ -84,12 +108,27 @@ export interface PaymentReceipt {
   customerEmail?: string;
   userName?: string;
   userEmail?: string;
-  razorpayOrderId?: string;
-  razorpayPaymentId?: string;
+  paymentMethod?: string | null;
+  paymentReferenceExternal?: string | null;
+  paymentNotes?: string | null;
+  verifiedByUserId?: number | null;
+  verifiedByName?: string | null;
+  verifiedAt?: string | null;
   amountInr: number;
   baseAmountInr: number;
   gstAmountInr: number; // 18% GST
   gstNumber: string;
   currency: string;
-  status: string;
+  status: 'PENDING' | 'PAID' | 'SUCCESS' | 'FAILED' | 'REFUNDED' | string;
+}
+
+export interface PaymentAuditLogRecord {
+  id: number;
+  paymentTransactionId: number;
+  subscriptionId?: number | null;
+  action: string;
+  actorUserId?: number | null;
+  actorName?: string | null;
+  details?: string | null;
+  createdAt: string;
 }

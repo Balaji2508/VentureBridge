@@ -99,7 +99,7 @@ public class ProcurementQueryService {
                 .orElseThrow(() -> new ResourceNotFoundException("ProcurementQuery", "id", queryId));
 
         if (!query.getCustomer().getId().equals(customerId)) {
-            throw new BadRequestException("You are not authorized to view this procurement query.");
+            throw new org.springframework.security.access.AccessDeniedException("You are not authorized to view this procurement query.");
         }
 
         return mapToCustomerDto(query);

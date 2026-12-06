@@ -341,8 +341,9 @@ public class PaymentService {
         if (!user.getId().equals(userId)) {
             throw new BadRequestException("You are not authorized to view this payment receipt.");
         }
-        if (!"SUCCESS".equalsIgnoreCase(tx.getStatus()) || tx.getInvoiceNumber() == null || tx.getInvoiceNumber().isBlank()) {
-            throw new BadRequestException("Tax invoice is only generated for verified successful payments.");
+        if ((!"PAID".equalsIgnoreCase(tx.getStatus()) && !"SUCCESS".equalsIgnoreCase(tx.getStatus()))
+                || tx.getInvoiceNumber() == null || tx.getInvoiceNumber().isBlank()) {
+            throw new BadRequestException("Tax invoice is only generated for verified paid transactions.");
         }
 
         return PaymentDto.ReceiptResponse.builder()
